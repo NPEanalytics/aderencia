@@ -1965,11 +1965,13 @@ function renderDiaria(){
     <b class="fnome">${esc(p.nome)}</b><span class="fcargo">${fxSelo(p.cargo)}${esc(p.cargo?cargoBase(p.cargo):"—")}</span></div>`}).join("")||`<span class="dauv">${RO?"Ninguém":"Arraste aqui quem faltou"}</span>`}</div></div>`:""}</div>`})():`<div class="empty" style="padding:14px 0">${RO?"Nenhuma pessoa cadastrada.":"Cadastre o efetivo em “+ Pessoa” (nome, cargo e foto)."}</div>`}</aside>`;
  el.innerHTML=top+`<div class="dgrid"><div>${corpo}</div>${lado}</div>`}
 // animação ao passar o mouse, de acordo com a função
+// volante (não existe emoji de volante): desenho no mesmo tamanho do emoji
+const VOLANTE_SVG=`<svg viewBox="0 0 24 24" width="1em" height="1em" style="vertical-align:-.12em" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#2b2b2b" stroke-width="3"/><circle cx="12" cy="12" r="2.6" fill="#2b2b2b"/><path d="M3.5 11h6.2M14.3 11h6.2M12 14.5v7" stroke="#2b2b2b" stroke-width="2.6" stroke-linecap="round"/></svg>`;
 const FXF={pintor:"🖌️",soldador:"✨",mecanico:"⚙️",ajudante:"📦",caldeireiro:"🔨",encarregado:"📋",supervisor:"🔍",tecnico:"⛑️","tec. seguranca":"🦺",
- "operador de munck":"🏗️",motorista:"🚚",jatista:"💨",analista:"📊",eletricista:"⚡",montador:"🔩",engenheiro:"📐",almoxarife:"🗃️",inspetor:"🔎",operador:"🎛️",planejador:"🗓️",lider:"🧭",tecnica:"⛑️"};
+ "operador de munck":"🚛",motorista:VOLANTE_SVG,jatista:"💨",analista:"📊",eletricista:"⚡",montador:"🔩",engenheiro:"📐",almoxarife:"🗃️",inspetor:"🔎",operador:"🎛️",planejador:"🗓️",lider:"🧭",tecnica:"⛑️"};
 // selo animado ao lado do cargo (cartinhas do PC): tipo de animação por cargo; cargo novo sem emoji próprio usa ⭐ pulsando
-const FXA={pintor:"bal",caldeireiro:"bal",encarregado:"bal","operador de munck":"bal",engenheiro:"bal",lider:"bal",soldador:"pul",tecnico:"pul",tecnica:"pul","tec. seguranca":"pul",eletricista:"pul",operador:"pul",
- mecanico:"gir",montador:"gir",ajudante:"pula",analista:"pula",almoxarife:"pula",planejador:"pula",supervisor:"tre",motorista:"tre",jatista:"tre",inspetor:"tre"};
+const FXA={pintor:"bal",caldeireiro:"bal",encarregado:"bal","operador de munck":"tre",engenheiro:"bal",lider:"bal",soldador:"pul",tecnico:"pul",tecnica:"pul","tec. seguranca":"pul",eletricista:"pul",operador:"pul",
+ mecanico:"gir",montador:"gir",ajudante:"pula",analista:"pula",almoxarife:"pula",planejador:"pula",supervisor:"tre",motorista:"bal",jatista:"tre",inspetor:"tre"};
 const fxSelo=c=>{const f=funcFx(c);return c?`<span class="fsel s-${FXA[f.k]||"pul"}" aria-hidden="true">${f.e}</span>`:""};
 const funcFx=c=>{const k=cargoBase(c).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");return {k,e:FXF[k]||"⭐"}};
 // Efetivo separado por cargo, pelo primeiro nome do cargo: "Mecânico Montador III" fica em "Mecânico"
