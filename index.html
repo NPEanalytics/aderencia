@@ -2051,7 +2051,7 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
  const rr=(x,y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)};
  // medidas de um bloco, em unidades próprias (largura do bloco = BW); a escala é aplicada no desenho
  // cada atividade: faixa de cima (encarregado e "nota - descrição") e, embaixo, o efetivo disponível em largura total (8 por linha); o total fica na bolinha do cabeçalho do site
- const LA=440,RX=LA+14,SH=58,PAD=18,GAP=12,NM=46,EW=74,EH=92,SG=24,CG=28;
+ const LA=440,RX=LA+14,SH=66,PAD=18,GAP=12,NM=46,EW=74,EH=92,SG=24,CG=28;
  let BW,RW,COLS,CW,CH;const setBW=b=>{BW=b;RW=BW-RX-18;COLS=Math.max(5,Math.round(8*b/1000));CW=(BW-2*PAD-(COLS-1)*GAP)/COLS;CH=CW/.82};setBW(1000);
  // largura do bloco: com pouco conteúdo usa um bloco mais estreito (menos cartinhas por linha), que é ampliado e ocupa a altura da imagem
  const fNA=F(700,34,1),fSEC=F(600,17),fTX=F(400,22);
@@ -2081,7 +2081,7 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
  const arruma=(n,C)=>{const cols=[[]];let ch=0;for(const e of ent){let c=custo(e,!cols[cols.length-1].length);
    if(cols[cols.length-1].length&&ch+c>C){cols.push([]);ch=0;c=custo(e,true)}cols[cols.length-1].push(e);ch+=c}return cols.length<=n?cols:null};
  const altCol=col=>col.reduce((a,e,i)=>a+custo(e,i===0),0);
- const X0=40,Y0=150+36,AW=XDW-2*X0,AH=XDMAX-Y0-70;let best=null,bestB=null;
+ const X0=40,XM=14,Y0=150+30,AW=XDW-2*XM,AH=XDMAX-Y0-24;let best=null,bestB=null;
  for(const b of [1000,920,840,760,700]){setBW(b);monta();best=null;
  for(let n=1;n<=4;n++){let lo=Math.max(...ent.map(e=>custo(e,true))),hi=ent.reduce((a,e,i)=>a+custo(e,i===0),0)+1;
   if(n>1)while(hi-lo>4){const m=(lo+hi)/2;if(arruma(n,m))hi=m;else lo=m}
@@ -2096,7 +2096,7 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
  T("Programação NPE",XDW-X0,72,F(700,58,1),"#fff","right"); // título e data à direita do logo, um embaixo do outro (cabe na largura do celular)
  T(xdDataTxt()+(XD.eq?" · Equipe "+eqNome(XD.eq):""),XDW-X0,116,F(600,30),"#d6daed","right");
  const ag=new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
- T(`Gerado em ${ag}`+(best.k<.999?` · reduzido para caber (${Math.round(best.k*100)}%)`:""),X0,XDH-28,F(400,22),XC.ft);T("Developer by Pedro Santos",XDW-X0,XDH-28,F(400,22),XC.ft,"right");
+ 
  // desenho das colunas
  const foto=(p,x,y,w,h,cor)=>{g.save();rr(x,y,w,h,12);g.clip();const im=p&&IM[p.id];if(im&&im.naturalWidth){const s=Math.max(w/im.naturalWidth,h/im.naturalHeight),sw=w/s,sh=h/s;g.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)*.25,sw,sh,x,y,w,h)}
   else{g.fillStyle=XC.bg;g.fillRect(x,y,w,h);g.fillStyle=XC.ph;const r=Math.min(w,h)*.2;g.beginPath();g.arc(x+w/2,y+h*.38,r,0,Math.PI*2);g.fill();g.beginPath();g.ellipse(x+w/2,y+h*.9,r*1.7,h*.22,0,Math.PI,0);g.fill()}
@@ -2106,7 +2106,7 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
   else{g.moveTo(x,y+26);g.lineTo(x,y);g.lineTo(x+36,y);g.lineTo(x+52,y+12);g.lineTo(x+52,y+26);g.closePath();g.stroke();g.beginPath();g.moveTo(x,y+12);g.lineTo(x+50,y+12);g.moveTo(x+22,y);g.lineTo(x+22,y+12);g.stroke()}
   [12,42].forEach(d=>{g.beginPath();g.arc(x+d,y+30,5,0,Math.PI*2);g.fillStyle=XC.teal;g.fill();g.stroke()})};
  const cab=(e,y,cont)=>{g.fillStyle=XC.teal;rr(0,y,BW,SH,12);g.fill();g.fillRect(0,y+SH-12,BW,12);
-  T(corta(e.nome.toUpperCase()+(cont?" (continuação)":""),BW-300,F(700,28,1)),BW/2,y+39,F(700,28,1),"#fff","center");if(!e.semTr)veiculo(BW-80,y+12,e.np>=13);
+  T(corta(e.nome.toUpperCase()+(cont?" (continuação)":""),BW-300,F(700,40,1)),BW/2,y+48,F(700,40,1),"#fff","center");if(!e.semTr)veiculo(BW-80,y+16,e.np>=13);
   const bx=e.semTr?BW-46:e.np>=13?BW-128:BW-118,by=y+SH/2;g.fillStyle="#fff";g.beginPath();g.arc(bx,by,23,0,Math.PI*2);g.fill();T(String(e.np),bx,by+10,F(700,28,1),XC.teal,"center")}; // bolinha com o total do efetivo do site, ao lado da van // canteiro/Pipe shop: sem transporte; van até 12 pessoas no site, ônibus a partir de 13
  const item=(it,y,h)=>{const r=it.r,ex=PAD,{lab,lx,d,t}=dir(it),C=cartas(it);
   let ry=y+PAD+32;d.forEach((l,i)=>{if(i)ry+=38;T(l,lx,ry,fNA)});ry+=30; // "nota - descrição da atividade" ao lado de Efetivo disponível
@@ -2117,12 +2117,12 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
    T(corta((c.nome||"").toUpperCase(),CW,F(700,15)),cx2+CW/2,cy+CH+19,F(700,15),XC.ink,"center");T(corta(String(c.cargo||"").toUpperCase(),CW,F(400,13)),cx2+CW/2,cy+CH+37,F(400,13),XC.mut,"center")});
   const rows=Math.ceil(C.length/COLS);gy+=(rows?rows*(CH+NM)+(rows-1)*GAP:34);
   if(t.length){gy+=14;t.forEach((L,i)=>{if(i)gy+=6;L.forEach((l,k)=>{gy+=22;if(!k){g.fillStyle=XC.teal;g.beginPath();g.arc(ex+9,gy-8,5,0,Math.PI*2);g.fill()}T(l,TPX,gy,fTP);gy+=6})})}};
- const resumo=y=>{const by=y;g.fillStyle=XC.teal;rr(0,y,BW,SH,12);g.fill();g.fillRect(0,y+SH-12,BW,12);T("RESUMO",BW/2,y+39,F(700,28,1),"#fff","center");y+=SH+44; // mesmo layout dos sites: faixa azul com o título e o card embaixo
+ const resumo=y=>{const by=y;g.fillStyle=XC.teal;rr(0,y,BW,SH,12);g.fill();g.fillRect(0,y+SH-12,BW,12);T("RESUMO",BW/2,y+48,F(700,40,1),"#fff","center");y+=SH+44; // mesmo layout dos sites: faixa azul com o título e o card embaixo
 T(`Equipe selecionada: ${XD.eq?eqNome(XD.eq):"LTREC e LTPAC (todas)"}`,24,y,F(600,25));y+=36;
   T(`Escalados: ${D.pessoas.length}   ·   Atividades: ${D.atv}   ·   Férias: ${D.fer}`,24,y,F(400,22),XC.mut);y+=30;
   RL.forEach(l=>{y+=36;T(l.t,l.b?24:44,y,F(l.b?700:400,l.b?25:24),l.b?XC.teal:XC.ink)});y+=20;
   g.strokeStyle=XC.teal;g.lineWidth=2.5;rr(0,by,BW,y-by,12);g.stroke()};
- const {k,cols,uw}=best,ox=X0+(AW-uw*k)/2;
+ const {k,cols,uw}=best,ox=XM+(AW-uw*k)/2;
  if(!D.sites.length){g.setTransform(1,0,0,1,0,0);T(XD.eq?"Nenhuma atividade da equipe "+eqNome(XD.eq)+" neste dia.":"Nenhuma atividade programada para este dia.",XDW/2,Y0+40,"italic "+F(400,30),XC.mut,"center")}
  cols.forEach((col,ci)=>{g.setTransform(k,0,0,k,ox+ci*(BW+CG)*k,Y0);let y=0,seg=null;
   const fecha=()=>{if(seg===null)return;g.strokeStyle=XC.teal;g.lineWidth=2.5;rr(0,seg,BW,y-seg,12);g.stroke();seg=null};
