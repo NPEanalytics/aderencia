@@ -65,17 +65,14 @@ A conta do Claude é usada por mais de uma pessoa, e outra pessoa pode pedir alt
 - Não envie alterações parciais ou inconsistentes.
 - Agrupe as alterações relacionadas à mesma solicitação em um commit.
 
-### 11.5 Relatório obrigatório
-Ao finalizar cada solicitação, informe:
+### 11.5 Relatório obrigatório (curto)
+Ao finalizar cada solicitação, informe em no máximo 3 linhas:
 
-- Arquivos criados.
-- Arquivos modificados.
-- Arquivos excluídos.
-- Testes realizados.
-- Número e mensagem do commit.
-- Branch utilizada.
-- Resultado do push.
-- Link do commit ou Pull Request.
+- O que mudou (arquivos e resumo) e o teste feito.
+- Commit (hash curto) e link do Pull Request mergeado.
+- Qualquer falha, pendência ou risco (só se houver).
+
+Seja breve em todas as respostas para economizar uso: sem explicações longas, sem repetir o que o usuário já sabe.
 
 ### 11.6 Falha no envio
 Se não conseguir acessar o GitHub ou realizar o push:
