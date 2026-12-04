@@ -2057,8 +2057,8 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
  const fEF=F(700,19),fTP=F(400,22),TPX=PAD+26;
  const topicos=t=>String(t||"").split("\n").map(l=>l.replace(/^\s*[•\-*]\s*/,"").trim()).filter(Boolean);
  const cartas=it=>{const L=it.eq.filter(p=>!it.enc||p.id!==it.enc.id).map(p=>({p,nome:p.nome||"",cargo:cargoBase(p.cargo)}));
-  if(it.enc)L.unshift({p:it.enc,nome:it.enc.nome||"",cargo:it.enc.cargo||"Encarregado"});else if(it.r.lider)L.unshift({p:null,nome:it.r.lider,cargo:"Líder (não escalado)"});return L};
- const dir=it=>{const n=cartas(it).length,lab="EFETIVO DISPONÍVEL"+(n?` (${n})`:""),lx=PAD+tw(lab,fEF)+22;
+  if(it.enc)L.unshift({p:it.enc,nome:it.enc.nome||"",cargo:it.enc.cargo||"Encarregado",enc:"ENCARREGADO"});else if(it.r.lider)L.unshift({p:null,nome:it.r.lider,cargo:"Não escalado",enc:"LÍDER"});return L};
+ const dir=it=>{const lab="",lx=PAD;
   return {lab,lx,d:quebra(xdTit(it.r),BW-PAD-lx,fNA),t:topicos(it.txt).map(l=>quebra(l,BW-PAD-TPX,fTP))}};
  const altTopo=it=>{const {d}=dir(it);return PAD+32+(d.length-1)*38+30+16};
  const altItem=it=>{const rows=Math.ceil(cartas(it).length/COLS),{t}=dir(it);return altTopo(it)+(rows?rows*(CH+NM)+(rows-1)*GAP:34)+(t.length?14+t.reduce((a,l)=>a+l.length*28,0)+(t.length-1)*6:0)+PAD};
@@ -2099,11 +2099,12 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
   T(corta(e.nome.toUpperCase()+(cont?" (continuação)":""),BW-300,F(700,28,1)),BW/2,y+39,F(700,28,1),"#fff","center");if(!e.semTr)veiculo(BW-80,y+12,e.np>=13);
   const bx=e.semTr?BW-46:e.np>=13?BW-128:BW-118,by=y+SH/2;g.fillStyle="#fff";g.beginPath();g.arc(bx,by,23,0,Math.PI*2);g.fill();T(String(e.np),bx,by+10,F(700,28,1),XC.teal,"center")}; // bolinha com o total do efetivo do site, ao lado da van // canteiro/Pipe shop: sem transporte; van até 12 pessoas no site, ônibus a partir de 13
  const item=(it,y,h)=>{const r=it.r,ex=PAD,{lab,lx,d,t}=dir(it),C=cartas(it);
-  let ry=y+PAD+32;T(lab,ex,ry-6,fEF,XC.teal);d.forEach((l,i)=>{if(i)ry+=38;T(l,lx,ry,fNA)});ry+=30; // "nota - descrição da atividade" ao lado de Efetivo disponível
+  let ry=y+PAD+32;d.forEach((l,i)=>{if(i)ry+=38;T(l,lx,ry,fNA)});ry+=30; // "nota - descrição da atividade" ao lado de Efetivo disponível
   T(corta(it.sec.toUpperCase()+(r.ativo&&r.ativo!=="-"?"  ·  ATIVO "+String(r.ativo).toUpperCase():"")+(r.lider?"  ·  LÍDER "+String(r.lider).toUpperCase():""),BW-PAD-lx,fSEC),lx,ry,fSEC,XC.mut);
   let gy=y+altTopo(it);
   if(!C.length)T("Nenhuma pessoa escalada.",ex,gy+24,"italic "+F(400,19),XC.mut);
   C.forEach((c,i)=>{const cx2=ex+(i%COLS)*(CW+GAP),cy=gy+Math.floor(i/COLS)*(CH+NM+GAP);foto(c.p,cx2,cy,CW,CH);
+   if(c.enc){g.strokeStyle=XC.amb;g.lineWidth=5;g.strokeRect(cx2-1.5,cy-1.5,CW+3,CH+3);g.fillStyle=XC.amb;g.fillRect(cx2-4,cy+CH-24,CW+8,24);T(c.enc,cx2+CW/2,cy+CH-7,F(700,14,1),XC.ink,"center")} // encarregado em destaque
    T(corta((c.nome||"").toUpperCase(),CW,F(700,15)),cx2+CW/2,cy+CH+19,F(700,15),XC.ink,"center");T(corta(String(c.cargo||"").toUpperCase(),CW,F(400,13)),cx2+CW/2,cy+CH+37,F(400,13),XC.mut,"center")});
   const rows=Math.ceil(C.length/COLS);gy+=(rows?rows*(CH+NM)+(rows-1)*GAP:34);
   if(t.length){gy+=14;t.forEach((L,i)=>{if(i)gy+=6;L.forEach((l,k)=>{gy+=22;if(!k){g.fillStyle=XC.teal;g.beginPath();g.arc(ex+9,gy-8,5,0,Math.PI*2);g.fill()}T(l,TPX,gy,fTP);gy+=6})})}};
@@ -2124,7 +2125,7 @@ T(`Equipe selecionada: ${XD.eq?eqNome(XD.eq):"LTREC e LTPAC (todas)"}`,24,y,F(60
  g.setTransform(1,0,0,1,0,0);
  return {cv,k,cols:cols.length}}
 // exportação separada por equipe: um JPG para LTREC e outro para LTPAC (cada um com o seu resumo); equipe sem atividade no dia não gera arquivo
-const XD_EQS=["REC","PAC"];
+const XD_EQS=[""],xdEqN=e=>e?eqNome(e):"LTREC e LTPAC"; // uma imagem só com LTREC e LTPAC juntos ("" = todas as equipes)
 async function xdGerarTudo(){const k=DIA+"|"+XD.v;if(XD.lista&&XD.chave===k)return XD.lista;if(XD.gerando&&XD.gk===k)return XD.gerando;
  XD.gk=k;const pr=XD.gerando=(async()=>{const out=[];
   for(const eq of XD_EQS){XD.eq=eq;const D=xdDados();if(!D||!D.sites.length)continue; // uma de cada vez: o desenho usa XD.eq
@@ -2132,9 +2133,9 @@ async function xdGerarTudo(){const k=DIA+"|"+XD.v;if(XD.lista&&XD.chave===k)retu
    out.push({eq,b,cv:r.cv,k:r.k,cols:r.cols,nome:xdNome("jpg"),txt:xdTexto()})}
   XD.eq="";if(XD.gk===k){XD.lista=out;XD.chave=k;xdPrevia(out)}return out})().finally(()=>{XD.eq="";if(XD.gerando===pr)XD.gerando=null});return pr}
 function xdPrevia(L){(XD.urls||[]).forEach(u=>URL.revokeObjectURL(u));XD.urls=[];const el=$("xdPrevs");
- el.innerHTML=L.length?L.map(o=>{const u=URL.createObjectURL(o.b);XD.urls.push(u);return `<figure class="${XD.sel.has(o.eq)?"on":""}"><label><img src="${u}" alt="Prévia ${eqNome(o.eq)}"><figcaption><input type="checkbox" data-xdsel="${o.eq}"${XD.sel.has(o.eq)?" checked":""}> <b>${eqNome(o.eq)}</b>${o.k<.999?` · reduzida para ${Math.round(o.k*100)}%`:""}${o.cols>1?` · ${o.cols} colunas`:""}</figcaption></label></figure>`}).join(""):`<small>Nenhuma atividade de LTREC ou LTPAC neste dia.</small>`;
- const sem=XD_EQS.filter(e=>!L.some(o=>o.eq===e));$("xdPrevInfo").textContent=L.length?`Marque a imagem que vai baixar ou enviar · uma por equipe, no formato do celular`+(sem.length&&L.length?` · ${sem.map(eqNome).join(" e ")} sem atividade neste dia`:""):""}
-const xdPdfNome=L=>limpaNome(`Programação NPE ${DIA.split("-").reverse().join("-")}${L&&L.length===1?" "+eqNome(L[0].eq):""}.pdf`);
+ el.innerHTML=L.length?L.map(o=>{const u=URL.createObjectURL(o.b);XD.urls.push(u);return `<figure class="${XD.sel.has(o.eq)?"on":""}"><label><img src="${u}" alt="Prévia ${xdEqN(o.eq)}"><figcaption><input type="checkbox" data-xdsel="${o.eq}"${XD.sel.has(o.eq)?" checked":""}> <b>${xdEqN(o.eq)}</b>${o.k<.999?` · reduzida para ${Math.round(o.k*100)}%`:""}${o.cols>1?` · ${o.cols} colunas`:""}</figcaption></label></figure>`}).join(""):`<small>Nenhuma atividade de LTREC ou LTPAC neste dia.</small>`;
+ const sem=XD_EQS.filter(e=>!L.some(o=>o.eq===e));$("xdPrevInfo").textContent=L.length?"":""}
+const xdPdfNome=L=>limpaNome(`Programação NPE ${DIA.split("-").reverse().join("-")}${L&&L.length===1&&L[0].eq?" "+eqNome(L[0].eq):""}.pdf`);
 async function xdPdfBlob(L){const {jsPDF}=await loadJsPDF();let doc=null; // uma página por equipe, no formato da imagem
  L.forEach(o=>{const ph=210*o.cv.height/o.cv.width;if(!doc)doc=new jsPDF({orientation:"portrait",unit:"mm",format:[210,ph],compress:true});else doc.addPage([210,ph],"portrait");
   doc.addImage(o.cv.toDataURL("image/jpeg",.92),"JPEG",0,0,210,ph,undefined,"SLOW")});
@@ -2148,7 +2149,7 @@ function xdTexto(){const D=xdDados();if(!D||!D.sites.length)return "";const L=[`
  D.grupos.forEach(g=>L.push(`${g.g}: ${g.cargos.map(([c,n])=>n+" "+c).join(", ")}`));return L.join("\n")}
 const xdMsg=t=>{$("xdMsg").textContent=t||""};
 function xdOcupado(on,t){["xdJpg","xdPdf","xdWa","xdTxt","xdPasta"].forEach(i=>$(i).disabled=on);if(t!==undefined)xdMsg(t)}
-function xdResumo(){const p=[];XD_EQS.forEach(e=>{XD.eq=e;const D=xdDados();if(D)p.push(`${eqNome(e)}: ${D.atv} ${D.atv===1?"atividade":"atividades"}, ${D.pessoas.length} ${D.pessoas.length===1?"pessoa":"pessoas"}`)});XD.eq="";
+function xdResumo(){const p=[];XD_EQS.forEach(e=>{XD.eq=e;const D=xdDados();if(D)p.push(`${xdEqN(e)}: ${D.atv} ${D.atv===1?"atividade":"atividades"}, ${D.pessoas.length} ${D.pessoas.length===1?"pessoa":"pessoas"}`)});XD.eq="";
  $("xdRes").textContent=p.length?p.join("  ·  "):"Não há programação para este dia."}
 function xdPastaUI(){const b=$("xdPasta");b.hidden=!FS_OK;b.textContent=PASTA?"📁 "+PASTA.name:"📁 Escolher pasta";
  const sub=FS_OK?(PASTA?"Salva na pasta "+PASTA.name:"Você escolhe a pasta"):"Neste navegador vai para Downloads";$("xdJpgSub").textContent=sub;$("xdPdfSub").textContent=sub}
