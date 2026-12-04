@@ -2095,9 +2095,10 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
  XDH=XDMAX;cv.height=XDH; // sempre no formato da tela do celular (9:19,5); o conteúdo é ampliado ou reduzido para caber
  // fundo, cabeçalho e rodapé (fora da escala)
  g.fillStyle="#fff";g.fillRect(0,0,XDW,XDH);g.fillStyle=XC.teal;g.fillRect(0,0,XDW,150);
- if(logo&&logo.naturalWidth){let h=80,w=h*logo.naturalWidth/logo.naturalHeight;if(w>300){w=300;h=w*logo.naturalHeight/logo.naturalWidth}g.drawImage(logo,X0,75-h/2,w,h)}
- T("Programação NPE",XDW-X0,72,F(700,58,1),"#fff","right"); // título e data à direita do logo, um embaixo do outro (cabe na largura do celular)
- T(xdDataTxt()+(XD.eq?" · Equipe "+eqNome(XD.eq):""),XDW-X0,116,F(600,30),"#d6daed","right");
+ // cabeçalho: "Programação Diária" e a data ao lado (mesmo tamanho) à esquerda; logo da NPE à direita
+ let lw0=0;if(logo&&logo.naturalWidth){let h=80,w=h*logo.naturalWidth/logo.naturalHeight;if(w>300){w=300;h=w*logo.naturalHeight/logo.naturalWidth}g.drawImage(logo,XDW-X0-w,75-h/2,w,h);lw0=w}
+ {const t1="Programação Diária",t2=xdDataTxt()+(XD.eq?" · "+eqNome(XD.eq):""),livre=XDW-2*X0-lw0-40;let fs=56;while(fs>26&&tw(t1,F(700,fs,1))+tw(t2,F(500,fs,1))+fs*.6>livre)fs--;
+  T(t1,X0,75+fs*.36,F(700,fs,1),"#fff");T(t2,X0+tw(t1,F(700,fs,1))+fs*.6,75+fs*.36,F(500,fs,1),"#d6daed")}
  const ag=new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
  
  // desenho das colunas
