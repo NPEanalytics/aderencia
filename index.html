@@ -2185,18 +2185,18 @@ $("liOk").onclick=()=>{if(RO)return;const E=EFET(),tk=t=>semAc(t).replace(/[^a-z
   let p=mat?E.find(x=>!usados.has(x.id)&&String(x.mat||"").replace(/^0+/,"")===mat.replace(/^0+/,"")):null;
   if(!p)p=E.find(x=>!usados.has(x.id)&&semAc(x.nome)===semAc(nm));
   if(!p){const c=E.filter(x=>!usados.has(x.id)).map(x=>({x,T:tk(x.nome)})).filter(o=>o.T.length&&o.T[0]===S[0]&&o.T.every(w=>S.includes(w))),m=Math.max(0,...c.map(o=>o.T.length)),top=c.filter(o=>o.T.length===m);if(top.length===1)p=top[0].x}
-  if(!p){if(!comTipo){sem.push(nm);return} // lista com MOD: cadastra quem falta
-   const n={id:"p"+newUid().slice(1),nome:nm,cargo:cargoTc(cargo0),foto:""};if(mat&&!E.some(x=>String(x.mat||"").replace(/^0+/,"")===mat.replace(/^0+/,"")))n.mat=mat;E.push(n);usados.add(n.id);novos.push(nm);return}
+  if(!p){novos.push({nome:nm,mat,cargo:cargoTc(cargo0||"")});return} // quem não tem cadastro fica guardado (config/site.lista) para o “+ Pessoa”
   usados.add(p.id);const antes=p.nome||"",ac={};antes.split(/\s+/).forEach(w=>{if(w)ac[semAc(w)]=w});
   const nf=nm.split(" ").map(w=>ac[semAc(w)]&&/^[a-zà-ú]/i.test(w)&&w[0]===w[0].toUpperCase()?ac[semAc(w)]:w).join(" "); // mantém os acentos do cadastro (José, Ítalo…)
   p.nome=nf;if(mat)p.mat=mat;ok.push(antes===nf?nf:`${antes} → ${nf}`)});
+ {const k=new Set(novos.map(x=>semAc(x.nome)));S.site.lista=novos.concat((Array.isArray(S.site.lista)?S.site.lista:[]).filter(x=>!k.has(semAc(x.nome))))}
  save();render();
- $("liRes").innerHTML=(comTipo?`<div class="cgsec">Cadastrados agora (MOD) <small>${novos.length}</small></div><div class="cgl">${novos.map(t=>`<span>${esc(t)}</span>`).join("")||"<small class='note'>Nenhum.</small>"}</div>`:"")+`<div class="cgsec">Atualizados <small>${ok.length}</small></div><div class="cgl">${ok.map(t=>`<span>${esc(t)}</span>`).join("")||"<small class='note'>Nenhum.</small>"}</div>
-  <div class="cgsec">Sem cadastro (não criados) <small>${sem.length}</small></div><div class="cgl">${sem.map(t=>`<span>${esc(t)}</span>`).join("")||"<small class='note'>Nenhum.</small>"}</div>`+(comTipo?`<p class="note">${moi} linha(s) MOI ignorada(s).</p>`:"")};
+ $("liRes").innerHTML=`<div class="cgsec">Atualizados <small>${ok.length}</small></div><div class="cgl">${ok.map(t=>`<span>${esc(t)}</span>`).join("")||"<small class='note'>Nenhum.</small>"}</div>
+  <div class="cgsec">Na lista do + Pessoa <small>${novos.length}</small></div><div class="cgl">${novos.map(t=>`<span>${esc(t.nome)}</span>`).join("")||"<small class='note'>Nenhum.</small>"}</div>`};
 const cargoTc=c=>cgNomeTc(c).replace(/\b(i{1,3}|iv|vi{0,3}|ix|x)\b/gi,m=>m.toUpperCase()).replace(/€/g,"ç"); // "Pintor Industrial III"
 // nome com setinha: lista de quem foi ignorado na planilha do ponto; escolher preenche o nome completo e o CPF
 $("peNome").addEventListener("input",()=>{if(PEID)return;const v=semAc($("peNome").value),l=cgIgn().find(x=>semAc(cgNomeTc(x.nome))===v);if(!l)return;
- $("peNome").value=cgNomeTc(l.nome);if(l.cpf)$("peCpf").value=l.cpf;$("peCpfSt").textContent="";$("peCargo").focus()});
+ $("peNome").value=cgNomeTc(l.nome);if(l.cpf)$("peCpf").value=l.cpf;if(l.mat)$("peMat").value=l.mat;if(l.cargo)$("peCargo").value=l.cargo;$("peCpfSt").textContent="";$("peCargo").focus()});
 // juntar cadastros duplicados da mesma pessoa: o cadastro escolhido (o outro) passa tudo para o que está aberto e é apagado
 function peJuntaUI(p){const box=$("peJunta"),outros=p?EFET().filter(x=>x.id!==p.id).sort((a,b)=>String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR")):[];box.hidden=!p||!outros.length||RO;
  $("peJSel").innerHTML=`<option value="">Escolha o cadastro duplicado…</option>`+outros.map(x=>`<option value="${esc(x.id)}">${esc(x.nome||"(sem nome)")}${x.cargo?" · "+esc(x.cargo):""}</option>`).join("");
@@ -2274,7 +2274,9 @@ let CG=null,CG_IGN=[];try{CG_IGN=JSON.parse(sessionStorage.getItem("progsem-ign"
 const cgNomeTc=n=>String(n||"").toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace(/\s(D[aeo]s?|E)(?=\s)/g,m=>m.toLowerCase());
 // junta a lista desta aba com a salva no dia (w.ign[d] = só os nomes, sem CPF), para quem carregou a planilha em outro aparelho
 const cgIgnDia=()=>{const sd=semanaDoDia(DIA),l=sd&&sd.w.ign&&sd.w.ign[sd.d];const v=CG_IGN.slice(),k=new Set(v.map(x=>semAc(cgNomeTc(x.nome))));(Array.isArray(l)?l:[]).forEach(n=>{if(!k.has(semAc(cgNomeTc(n)))){k.add(semAc(cgNomeTc(n)));v.push({nome:n,cpf:""})}});return v};
-const cgIgn=()=>cgIgnDia().filter(l=>cgPessoa(l.nome)&&!EFET().some(x=>(l.cpf&&x.mat===l.cpf)||semAc(x.nome)===semAc(cgNomeTc(l.nome)))); // CG_IGN: pessoas da última planilha sem cadastro (só na memória deste aparelho), para o “+ Pessoa”
+const liPool=()=>(S.site&&Array.isArray(S.site.lista)?S.site.lista:[]).map(x=>({nome:x.nome,cpf:"",mat:x.mat||"",cargo:x.cargo||""}));
+const cgIgn=()=>{const v=liPool(),k=new Set(v.map(x=>semAc(cgNomeTc(x.nome))));cgIgnDia().forEach(x=>{if(!k.has(semAc(cgNomeTc(x.nome))))v.push(x)}); // lista do ⟳ Lista (banco) + nomes sem cadastro da planilha do ponto
+ const m0=t=>String(t||"").replace(/^0+/,""),E=EFET();return v.filter(l=>cgPessoa(l.nome)&&!E.some(x=>(l.cpf&&x.mat===l.cpf)||(l.mat&&m0(x.mat)===m0(l.mat))||semAc(x.nome)===semAc(cgNomeTc(l.nome))))};
 async function cgCarregar(f){const sd=semanaDoDia(DIA);if(!sd||RO||sd.d>6)return;$("cgMsg").textContent="";$("cgCorpo").innerHTML="<p class='note'>Lendo a planilha…</p>";$("cgTit").textContent="Carregar efetivo · "+ddmm(DIA);open("pCarga");
  try{const {linhas:L,data}=await cgLinhas(f);
   if(!data)throw 0;
