@@ -2031,7 +2031,7 @@ function xdDados(){const sd=semanaDoDia(DIA);if(!sd||sd.d>6)return null;const {w
 /* Imagem da programação do dia (canvas): sempre UMA imagem com TODAS as atividades, pensada para ver no celular (WhatsApp).
    Altura até a tela do celular (1240×2687, proporção 9:19,5); com pouco conteúdo a imagem fica mais curta; se não couber, reduz e divide os sites em 2, 3 ou 4 colunas
    (escolhe o arranjo que deixa tudo maior). O JPG é esta imagem; o PDF é a mesma imagem numa página do mesmo formato. */
-const XDW=1240,XDMAX=Math.round(1240*19.5/9),XDF="Barlow,'Segoe UI',Arial,sans-serif",XDC="'Barlow Condensed',Barlow,'Arial Narrow',Arial,sans-serif";
+const XDW=1240,XDMAX=Math.round(1240*16/9),XDF="Barlow,'Segoe UI',Arial,sans-serif",XDC="'Barlow Condensed',Barlow,'Arial Narrow',Arial,sans-serif";
 const XC={teal:"#324587",amb:"#e9a912",ink:"#1e212e",mut:"#5c6070",bg:"#eceff6",ph:"#afb6cd",ft:"#969aa6"};
 async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há programação diária neste dia");
  if(document.fonts&&document.fonts.load){try{await Promise.all(["700 20px Barlow","600 20px Barlow","400 20px Barlow","700 20px 'Barlow Condensed'"].map(f=>document.fonts.load(f)))}catch(e){}}
@@ -2069,7 +2069,7 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
   if(n>1)while(hi-lo>4){const m=(lo+hi)/2;if(arruma(n,m))hi=m;else lo=m}
   const cols=arruma(n,hi);if(!cols)continue;const H=Math.max(...cols.map(altCol)),uw=cols.length*BW+(cols.length-1)*CG,k=Math.min(AW/uw,AH/H);
   if(!best||k>best.k+.01)best={k,cols,uw,H}}
- XDH=Math.min(XDMAX,Math.max(900,Math.ceil(Y0+best.H*best.k+70)));cv.height=XDH; // no máximo a tela do celular (9:19,5); com pouco conteúdo, a altura acompanha o conteúdo (sem espaço em branco)
+ XDH=XDMAX;cv.height=XDH; // sempre 9:16; o conteúdo é ampliado ou reduzido para caber
  // fundo, cabeçalho e rodapé (fora da escala)
  g.fillStyle="#fff";g.fillRect(0,0,XDW,XDH);g.fillStyle=XC.teal;g.fillRect(0,0,XDW,150);
  if(logo&&logo.naturalWidth){let h=80,w=h*logo.naturalWidth/logo.naturalHeight;if(w>300){w=300;h=w*logo.naturalHeight/logo.naturalWidth}g.drawImage(logo,X0,75-h/2,w,h)}
