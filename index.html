@@ -405,7 +405,9 @@ body.vdiaria #main,body.vdiaria .tabbar,body.vdiaria .wtabs,body.vdiaria .hist{d
 .who{font-size:13px;color:var(--ink);font-weight:600;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* conta: ícone de perfil com menu (e-mail + Sair) */
 .perfil{position:relative;display:flex}
-.btn.av{border-radius:50%;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center}
+.btn.av{border-radius:50%;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-height:34px;padding:0;overflow:hidden;flex:none}
+.btn.av img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.btn.av svg{width:20px;height:20px}
 .btn.tg svg{display:block;margin:auto}
 .pmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,.25);padding:10px 12px;min-width:220px;display:flex;flex-direction:column;gap:8px}
 .pmenu[hidden]{display:none}
@@ -2500,6 +2502,9 @@ async function bootFirebase(){
   FBU=u;stop();DENIED=false;ready=false;SYNC={};S.semanas=[];hist=[];fut=[];histUI();RO=!u;ROSTOS={};EFETIVO_INICIAL=[];_matNome=null;BASE.ok=false;
   bL.hidden=!!u;bL.textContent="Entrar com Google";$("perfil").hidden=!u;$("pMenu").hidden=true;who.textContent=u?(u.email||""):"";who.title=who.textContent;
 $("bPerfil").title=u?"Conta: "+(u.email||""):"Conta";
+  { // foto da conta Google no ícone (volta ao ícone padrão se não houver ou não carregar)
+   const bp=$("bPerfil"),ic=bp.dataset.ic||(bp.dataset.ic=bp.innerHTML),fu=u&&u.photoURL;bp.innerHTML=ic;
+   if(fu){const im=new Image();im.alt="";im.referrerPolicy="no-referrer";im.onload=()=>{bp.innerHTML="";bp.appendChild(im)};im.src=fu}}
   $("bSair").onclick=()=>{$("pMenu").hidden=true;auth.signOut()};
   const bI=$("bImp"),fI=$("fImp");bI.hidden=!u;
   bI.onclick=()=>{$("pMenu").hidden=true;fI.value="";fI.click()};
