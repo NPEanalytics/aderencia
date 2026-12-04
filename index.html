@@ -1101,7 +1101,7 @@ function expLista(){
  const M=EXP=modeloExp(pg());let n=0;
  const item=(x,i)=>{const e=x.tipo==="prog"?`executada em ${x.exec} de ${x.tot} dia${x.tot>1?"s":""}`:(x.exec?"executada":x.nao?"não executada":"sem resposta");
   return `<div class="ei${x.off?" off":""}"><div class="eih"><div><b>${x.off?"":++n+" · "}${esc(x.r.desc||"(sem descrição)")}</b><span class="note">${x.r.ativo&&x.r.ativo!=="-"?"Ativo "+esc(x.r.ativo)+" · ":""}${x.r.nota&&x.r.nota!=="-"?esc(x.r.nota)+" · ":""}${x.dias.map(esc).join(", ")} · ${e}</span></div><label><input type="checkbox" data-gi="${i}" data-ex="off"${x.off?"":" checked"}> incluir</label></div>
-  <div class="eif">${x.fotos.map(f=>fotoMini(f,"Foto")).join("")}<label class="fadd">+ Foto<input type="file" accept="image/*" multiple hidden data-foto="${esc(M.p.id)}|${esc(x.its[0].k)}"></label></div>
+  <div class="eif">${x.fotos.map(f=>fotoMini(f,"Foto")).join("")}${x.fotos.length>=FOTOMAX?"":`<label class="fadd">+ Foto<input type="file" accept="image/*" multiple hidden data-foto="${esc(M.p.id)}|${esc(x.its[0].k)}"></label>`}</div>
   <div class="eis">${Object.entries(EST).map(([k,v])=>`<button type="button" class="sg2 st-${k}${x.st===k?" on":""}" data-gi="${i}" data-ex="st" data-v="${k}">${v[0]}</button>`).join("")}</div></div>`};
  const P=M.G.map((x,i)=>[x,i]).filter(([x])=>x.tipo==="prog"),X=M.G.map((x,i)=>[x,i]).filter(([x])=>x.tipo==="extra");
  $("expList").innerHTML=(P.length?`<div class="eg">Atividades programadas</div>${P.map(([x,i])=>item(x,i)).join("")}`:`<p class="empty">Nenhuma atividade programada nesta aderência.</p>`)+(X.length?`<div class="eg">Oportunidades / Extra</div>${X.map(([x,i])=>item(x,i)).join("")}`:"");
@@ -1147,8 +1147,8 @@ function img(im,x,y,w,h,r){cx.save();rrx(x,y,w,h,r);cx.clip();if(im){const q=(im
 function fotosBox(ims,extra,x,y,w,h){
  if(!ims.length){cx.fillStyle=CK.track;rrx(x,y,w,h,12);cx.fill();tx("Sem foto",x+w/2,y+h/2+8,FX(600,22),"#9498a8","center");return}
  if(ims.length===1)return img(ims[0],x,y,w,h,12);
- if(ims.length===2){const g=8,ww=(w-g)/2;img(ims[0],x,y,ww,h,12);img(ims[1],x+ww+g,y,ww,h,12);return}
- const g=8,bw=Math.round((w-g)*.64),sw=w-g-bw,sh=(h-g)/2;img(ims[0],x,y,bw,h,12);img(ims[1],x+bw+g,y,sw,sh,12);img(ims[2],x+bw+g,y+sh+g,sw,sh,12);
+ // a 1ª foto é a principal: grande em cima; as outras dividem a faixa de baixo, lado a lado
+ const g=8,o=ims.slice(1,3),bh=Math.round((h-g)*.62),sh=h-g-bh,sw=(w-(o.length-1)*g)/o.length;img(ims[0],x,y,w,bh,12);o.forEach((m,i)=>img(m,x+i*(sw+g),y+bh+g,sw,sh,12));
 }
 function seloX(s,x,y,cor,sz=18){const f=FX(700,sz),w=twx(s,f)+26,h=sz+14;cx.fillStyle=cor;rrx(x,y,w,h,8);cx.fill();tx(s,x+13,y+h/2+sz*.36,f,"#fff");return w}
 /* JPG = a própria página da aderência (velocímetro, colunas, números e listas);
@@ -1203,14 +1203,17 @@ async function expDesenhar(){
  cv.width=1600;cv.height=200;cx=cv.getContext("2d");
  const GH=450,CH=360,SIGH=96; // velocímetro, colunas e campo de assinatura (pequeno) na coluna da esquerda
  const leftH=GH+16+CH+12+SIGH,ASP=(PDF_A.pw-2*PDF_A.mg)/(PDF_A.ph-2*PDF_A.mg); // proporção da folha A4 deitada
- const med=(W2,cols)=>{const RW=W2-RX-MG,cwid=(RW-40-(cols-1)*cg)/cols,chh=Math.min(Math.round((cwid-20)*.6),360)+ATX,rows=Math.ceil(nA/cols),fotoH=70+(nA?rows*chh+(rows-1)*cg:60)+20;
+ const med=(W2,cols)=>{const RW=W2-RX-MG,cwid=(RW-40-(cols-1)*cg)/cols,chh=Math.min(Math.round((cwid-20)*.9),520)+ATX,rows=Math.ceil(nA/cols),fotoH=70+(nA?rows*chh+(rows-1)*cg:60)+20;
   const lw=(RW-2*16)/3,altL=it=>{let h=0;it.forEach(i=>{h+=quebra(i.t,lw-40-24,FX(700,17)).length*22;(i.sub||[]).forEach(sb=>h+=quebra(sb.t,lw-40-24,FX(400,15)).length*20);h+=12});return h};
   const listH=Math.max(160,96+Math.max(altL(LE),altL(LN),altL(LX),40)),rightH=KH+16+fotoH+16+listH;
   return {W2,RW,cols,cwid,chh,rows,fotoH,lw,listH,rightH,H:TOP+Math.max(rightH,leftH)+56}};
- const c0=nA<=4?Math.max(1,nA):Math.max(3,Math.ceil(nA/2)); // 1→1, 2→2, 3→3, 4→4, 5–6→3, 7–8→4, 9–10→5…
- let G=med(1600,c0);for(let c=c0+1;c<=Math.min(Math.max(nA,1),Math.max(c0,5))&&G.H*ASP>G.W2+1;c++)G=med(1600,c); // se não couber: mais cartões por linha
- for(let k=0;k<8&&G.H*ASP>G.W2+1;k++)G=med(Math.ceil(G.H*ASP),G.cols);         // ainda alto: alarga até ficar no formato da folha
- const {W2,RW,cols,cwid,chh,rows,fotoH,lw,listH,rightH}=G,H=Math.max(G.H,Math.round(W2/ASP));
+ // escolhe quantos cartões por linha deixam as fotos maiores na folha A4 (alarga a imagem quando fica alta demais)
+ const cM=Math.max(1,Math.min(nA,6));let G=null;
+ for(let c=1;c<=cM&&!G;c++){const g=med(1600,c);if(g.H*ASP<=g.W2+1)G=g}  // menos cartões por linha que caibam = fotos maiores
+ if(!G){G=med(1600,cM);for(let k=0;k<8&&G.H*ASP>G.W2+1;k++)G=med(Math.ceil(G.H*ASP),cM)} // não coube: alarga até ficar no formato da folha
+ const H=Math.max(G.H,Math.round(G.W2/ASP)),sob=nA?Math.max(0,H-56-TOP-G.rightH):0,cres=Math.min(Math.floor(sob/G.rows),Math.round((G.cwid-20)*1.1));
+ if(cres>0){G.chh+=cres;G.fotoH+=cres*G.rows;G.rightH+=cres*G.rows}
+ const {W2,RW,cols,cwid,chh,rows,fotoH,lw,listH,rightH}=G;
  // desenha em resolução dobrada: o PDF fica nítido
  cv.width=W2*EXP_SC;cv.height=H*EXP_SC;cx=cv.getContext("2d");cx.setTransform(EXP_SC,0,0,EXP_SC,0,0);cx.textBaseline="alphabetic";cx.fillStyle=CK.bg;cx.fillRect(0,0,W2,H);
  // faixa do topo (como o cabeçalho do site)
