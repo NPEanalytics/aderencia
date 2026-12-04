@@ -2237,14 +2237,16 @@ const cgPessoa=n=>!/^(nome|funcion|colaborador|empregad|relat|ponto|data|empresa
 const PONTO=/[?&]ponto\b/i.test(location.search)||/^#ponto$/i.test(location.hash);
 function pontoIniciar(){document.documentElement.classList.add("ponto-on");$("ponto").hidden=false;$("ptDia").value=hojeIso();
  const entrar=async()=>{let e=$("ptEmail").value.trim(),sn=$("ptSenha").value;if(e&&!e.includes("@"))e+="@local";if(!e||!sn){$("ptMsgL").textContent="Informe usuário e senha.";return}
-  $("ptMsgL").textContent="Entrando…";try{if(!window.firebase||!firebase.apps.length)throw new Error("Firebase não carregou (sem internet?)");await firebase.auth().signInWithEmailAndPassword(e,sn);$("ptSenha").value="";$("ptMsgL").textContent=""}
-  catch(x){$("ptMsgL").textContent=/wrong-password|invalid-credential|user-not-found|invalid-email|invalid-login/.test(x.code||"")?"Usuário ou senha incorretos.":"Não foi possível entrar: "+(x.message||x.code)}};
+  $("ptMsgL").textContent="Entrando…";try{if(!window.firebase||!firebase.apps.length)throw new Error("Firebase não carregou (sem internet?)");try{sessionStorage.setItem("ponto-ok","1")}catch(_){}await firebase.auth().signInWithEmailAndPassword(e,sn);$("ptSenha").value="";$("ptMsgL").textContent=""}
+  catch(x){try{sessionStorage.removeItem("ponto-ok")}catch(_){}$("ptMsgL").textContent=/wrong-password|invalid-credential|user-not-found|invalid-email|invalid-login/.test(x.code||"")?"Usuário ou senha incorretos.":"Não foi possível entrar: "+(x.message||x.code)}};
  $("ptEntrar").onclick=entrar;$("ptSenha").addEventListener("keydown",e=>{if(e.key==="Enter")entrar()});
- $("ptSair").onclick=()=>{try{firebase.auth().signOut()}catch(e){}};
+ $("ptSair").onclick=()=>{try{sessionStorage.removeItem("ponto-ok");firebase.auth().signOut()}catch(e){}};
+ // sempre pede usuário e senha nesta tela: uma sessão que já estava aberta (ex.: Google) é encerrada
+ let ok=false;try{ok=sessionStorage.getItem("ponto-ok")==="1"}catch(_){}const fora=()=>{if(ok||!window.firebase||!firebase.apps.length)return false;const u=firebase.auth().currentUser;if(u){firebase.auth().signOut();return true}return false};
  $("ptCarga").onclick=()=>{const d=$("ptDia").value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){$("ptMsg").textContent="Escolha o dia.";return}
   if(!ready){$("ptMsg").textContent="Aguarde: carregando a programação…";return}if(RO||DENIED){$("ptMsg").textContent="Esta conta não tem permissão para gravar.";return}
   const sd=semanaDoDia(d);if(!sd){$("ptMsg").textContent="Esse dia não pertence a uma semana cadastrada na programação.";return}DIA=d;$("ptMsg").textContent="";$("cgFile").click()};
- const ui=()=>{const on=!!FBU;$("ptLogin").hidden=on;$("ptApp").hidden=!on;$("ptSair").hidden=!on;if(!on)return;
+ const ui=()=>{try{ok=sessionStorage.getItem("ponto-ok")==="1"}catch(_){}if(FBU&&!ok){fora();$("ptLogin").hidden=false;$("ptApp").hidden=true;$("ptSair").hidden=true;return}const on=!!FBU;$("ptLogin").hidden=on;$("ptApp").hidden=!on;$("ptSair").hidden=!on;if(!on)return;
   $("ptWho").textContent="Conectado como "+(FBU.email||"")+" · "+(DENIED?"sem acesso à programação (peça a liberação do e-mail)":ready?"programação carregada":"carregando a programação…");$("ptCarga").disabled=!ready||DENIED||RO};
  ui();setInterval(ui,700)}
 let CG=null,CG_IGN=[];try{CG_IGN=JSON.parse(sessionStorage.getItem("progsem-ign")||"[]")||[]}catch(e){} // só nesta aba do navegador
