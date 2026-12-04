@@ -2077,7 +2077,7 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
  const RL=[];D.grupos.forEach(gr=>{RL.push({b:1,t:`${gr.g} - ${gr.n} ${gr.n===1?"pessoa disponível":"pessoas disponíveis"}`});
   gr.cargos.forEach(([c,n])=>RL.push({t:n+" "+c}))}); // um cargo por linha
  if(!RL.length)RL.push({t:"Ninguém disponível neste dia."});
- const SUMH=SH+44+RL.length*36+20-36+30;
+ const RG=D.grupos.length?D.grupos:[null],RLIN=Math.max(...RG.map(gr=>gr?1+gr.cargos.length:1)),SUMH=SH+8+RLIN*36+28; // equipes lado a lado
  // lista corrida: cada atividade é uma linha; o cabeçalho do site entra no início do site e no topo de cada coluna
  let ent=[];const monta=()=>{ent=[];D.sites.forEach(([nome,its],si)=>{const np=new Set(its.flatMap(it=>it.ps.map(p=>p.id))).size;its.forEach((it,i)=>ent.push({nome,np,it,h:altItem(it),ini:i===0,si,semTr:/canteiro|pipe[\s-]*shop/i.test(nome)}))});
  ent.push({sum:1,h:SUMH,ini:1,si:-1})};
@@ -2127,7 +2127,11 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
   if(t.length){gy+=14;const {cw,cg,ind}=dir(it);t.forEach((L,i)=>{const c=Math.floor(i/3),x0=ex+c*(cw+cg);let yy=gy+t.slice(c*3,i).reduce((a,M)=>a+6+M.length*28,0);
    L.forEach((l,k)=>{yy+=22;if(!k){g.fillStyle=XC.teal;g.beginPath();g.arc(x0+8,yy-8,5,0,Math.PI*2);g.fill()}T(l,x0+ind,yy,fTP);yy+=6})})}};
  const resumo=y=>{const by=y;g.fillStyle=XC.teal;rr(0,y,BW,SH,12);g.fill();g.fillRect(0,y+SH-12,BW,12);T("RESUMO",BW/2,y+48,F(700,40,1),"#fff","center");y+=SH+8; // mesmo layout dos sites: faixa azul com o título e o card embaixo (só as equipes e os cargos)
-  RL.forEach(l=>{y+=36;T(l.t,l.b?24:44,y,F(l.b?700:400,l.b?25:24),l.b?XC.teal:XC.ink)});y+=20;
+  const cw=(BW-48)/RG.length;RG.forEach((gr,i)=>{const x=24+i*cw;let yy=y;
+   if(!gr){yy+=36;T("Ninguém disponível neste dia.",x,yy,F(400,24),XC.ink);return}
+   yy+=36;T(corta(`${gr.g} - ${gr.n} ${gr.n===1?"pessoa disponível":"pessoas disponíveis"}`,cw-16,F(700,25)),x,yy,F(700,25),XC.teal);
+   gr.cargos.forEach(([c,n])=>{yy+=36;T(corta(n+" "+c,cw-36,F(400,24)),x+20,yy,F(400,24),XC.ink)})});
+  y+=RLIN*36+20;
   g.strokeStyle=XC.teal;g.lineWidth=2.5;rr(0,by,BW,y-by,12);g.stroke()};
  const {k,cols,uw}=best,ox=XM+(AW-uw*k)/2;
  if(!D.sites.length){g.setTransform(1,0,0,1,0,0);T(XD.eq?"Nenhuma atividade da equipe "+eqNome(XD.eq)+" neste dia.":"Nenhuma atividade programada para este dia.",XDW/2,Y0+40,"italic "+F(400,30),XC.mut,"center")}
@@ -2405,19 +2409,24 @@ function setST(t){ST=t;const f=$("foot");if(f)f.textContent=t}
 const typing=()=>{const a=document.activeElement;return !!a&&(a.isContentEditable||a.classList?.contains("mot"))};
 function rerender(){if(typing()){needRender=true;return}
  const sh=document.querySelector(".sheet"),sc=sh?sh.scrollTop:0;render();const s2=document.querySelector(".sheet");if(s2)s2.scrollTop=sc}
+// grava sem esperar a resposta do servidor: cada alteração entra na fila do Firestore (que fica guardada no aparelho quando está offline)
 async function flush(){
- if(writing){again=true;return}writing=true;
- try{do{again=false;
-  const ids=new Set();
-  for(const w of S.semanas){const id=wid(w),j=stab(w);ids.add(id);if(SYNC[id]!==j){await DB.doc("semanas/"+id).set(JSON.parse(j));SYNC[id]=j}}
-  for(const id of Object.keys(SYNC))if(id!=="__site"&&!ids.has(id)){await DB.doc("semanas/"+id).delete();delete SYNC[id]}
-  const sj=stab(S.site);if(SYNC.__site!==sj){await DB.doc("config/site").set(JSON.parse(sj));SYNC.__site=sj}
- }while(again);agendaEscala();
- setST("Compartilhado · todas as alterações salvas")}
+ const ps=[],mexi=[];
+ try{for(const w of S.semanas){const id=wid(w),j=stab(w);if(SYNC[id]!==j){ps.push(DB.doc("semanas/"+id).set(JSON.parse(j)));SYNC[id]=j;mexi.push(id)}}
+  const ids=new Set(S.semanas.map(wid));
+  for(const id of Object.keys(SYNC))if(id!=="__site"&&!ids.has(id)){ps.push(DB.doc("semanas/"+id).delete());delete SYNC[id]}
+  const sj=stab(S.site);if(SYNC.__site!==sj){ps.push(DB.doc("config/site").set(JSON.parse(sj)));SYNC.__site=sj;mexi.push("__site")}}
+ catch(e){setST("Não foi possível salvar agora · tentando de novo…");mexi.forEach(id=>{SYNC[id]=undefined});setTimeout(flush,4000);return}
+ if(!ps.length)return;
+ if(!navigator.onLine)setST("Offline · alterações guardadas neste aparelho; serão enviadas quando a internet voltar");
+ writing=true;
+ try{await Promise.all(ps);agendaEscala();setST("Compartilhado · todas as alterações salvas")}
  catch(e){if(e&&(e.code==="invalid_argument"||e.code==="permission-denied")){RO=true;setST("Somente visualização");render()}
   else if(e&&e.code==="quota_exceeded")setST("Não foi possível salvar: limite de espaço atingido. Exclua semanas antigas.");
-  else{setST("Não foi possível salvar agora · tentando de novo…");setTimeout(flush,4000)}}
+  else{mexi.forEach(id=>{SYNC[id]=undefined});setST("Não foi possível salvar agora · tentando de novo…");setTimeout(flush,4000)}}
  finally{writing=false}}
+addEventListener("offline",()=>{if(FB)setST("Offline · você pode continuar; as alterações serão enviadas quando a internet voltar")});
+addEventListener("online",()=>{if(FB)setST("Conexão de volta · sincronizando…")});
 function onWeeks(q){
  clearTimeout(lt);if(q.metadata.fromCache&&!ready)return;
  const first=!ready;ready=true;if(first)setTimeout(agendaEscala,4000);
@@ -2469,7 +2478,9 @@ async function bootFirebase(){
  FB=true;MODE="nuvem";S.semanas=[];RO=true;try{localStorage.removeItem(KEY)}catch(e){}
  setST("Conectando ao Firebase…");render();
  let fs,auth;
- try{npeInitFB();fs=firebase.firestore();auth=firebase.auth()}
+ try{npeInitFB();fs=firebase.firestore();auth=firebase.auth();
+   // modo offline: guarda a programação neste aparelho; sem internet dá para ver e editar, e as alterações são enviadas quando a conexão volta
+   try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}}
  catch(e){setST("Configuração do Firebase inválida · confira o arquivo firebase-config.js");return}
  DB=fs;
  const bL=$("bLogin"),who=$("who"),prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:"select_account"});
