@@ -269,6 +269,7 @@ header{background:var(--head);color:#fff}
 .pess{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;max-height:calc(100vh - 210px);overflow-y:auto;scrollbar-gutter:stable;padding:20px 6px 18px}
 .dsplit{display:grid;grid-template-columns:minmax(0,1fr) 146px;align-items:start}.dsplit.semaus{grid-template-columns:1fr}
 .dsplit>.pess{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));justify-content:start;overflow-x:hidden}.dsplit>.pess>.pes.fig{width:auto;max-width:none;flex:none;min-width:0} /* as cartinhas se ajustam à largura: sem rolagem lateral */
+.pess{contain:paint}.pess .pes.fig .ffx{right:-2px;bottom:-4px} /* o ícone animado não sai da cartinha nem da lista (evitava barra de rolagem e o layout 'crescendo' no hover) */
 .dsplit>.empty{padding:14px 6px!important}
 .dausc{border-left:2px solid var(--line);padding:0 0 0 10px;align-self:stretch;min-height:200px;display:flex;flex-direction:column}
 .daush{font:700 12px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:#b23b3b;text-align:center;padding:2px 0 0}.daush small{background:#fdf1f1;border:1px solid #e5b4b4;border-radius:999px;padding:0 6px;margin-left:3px}
@@ -503,8 +504,8 @@ footer{padding:0 16px 10px;color:var(--muted);font-size:12px;display:flex;gap:12
  body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
  header,.tabbar,.wtabs,footer{flex:0 0 auto}
  main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding-block:10px 8px}
- #diaria{flex:1 1 auto;min-height:0;overflow-y:auto} /* diária: a página rola por dentro (a tela inteira não rola) */
- #diaria .dside{max-height:calc(100dvh - 140px);overflow-y:auto}
+ #diaria{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable} /* diária: a página rola por dentro (a tela inteira não rola) */
+ #diaria .dside{max-height:calc(100dvh - 140px);overflow-y:auto;scrollbar-gutter:stable}
  .sheetc{flex:1 1 auto;min-height:0}
  .sheet{flex:1 1 0;min-height:0}
  .ader{flex:1 1 auto;min-height:0;grid-template-rows:auto minmax(0,1fr)}
