@@ -705,6 +705,12 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 <div id="efv" hidden><div class="efv-top"><div class="brand"><img src="imagens/npelogob.png" alt="NPE"></div><span class="efv-t">Programação</span><button type="button" id="efvSair" hidden>Sair</button></div><div id="efvC"></div></div>
 <!-- Programação diária: ainda sem dados (só a estrutura da página) -->
 <section class="wrap" id="diaria"></section>
+<div class="panel" id="pLista"><div class="card">
+ <h3>Atualizar efetivo pela lista</h3>
+ <textarea id="liTxt" rows="10" style="width:100%;font:inherit;font-size:13px" placeholder="Cole aqui: nome completo, matrícula e cargo (uma pessoa por linha, como sai do Excel)"></textarea>
+ <div id="liRes"></div><div class="msg" id="liMsg"></div>
+ <div class="row" style="justify-content:flex-end;gap:6px"><button class="pb" data-close type="button">Fechar</button><button class="pb pri" id="liOk" type="button">Atualizar</button></div>
+</div></div>
 <div class="panel" id="pCarga"><div class="card">
  <h3 id="cgTit">Carregar efetivo</h3>
  <input type="file" id="cgFile" accept=".xlsx,.xls,.csv,.txt" hidden>
@@ -1881,7 +1887,7 @@ function renderDiaria(){
    return `<div class="ferpop" id="ferPop" role="tooltip"><div class="fph"><span class="fpn">${FEL.length}</span><span>${FEL.length===1?"pessoa de férias":"pessoas de férias"}<small>em ${ddmm(DIA)}</small></span></div>
     ${FEL.length?`<ul>${FEL.map(p=>li(p,"até "+ddmm(FE.get(p.id).fim))).join("")}</ul>`:`<div class="fpv">Ninguém de férias neste dia.</div>`}
     ${prox.length?`<div class="fpsub">Próximas (${prox.length})</div><ul>${prox.slice(0,5).map(f=>li(E.find(p=>p.id===f.pid),ddmm(f.ini)+" a "+ddmm(f.fim))).join("")}</ul>${prox.length>5?`<div class="fpv">+${prox.length-5}…</div>`:""}`:""}
-    ${RO?"":`<div class="fpft">Clique para lançar ou tirar férias</div>`}</div>`})()}</span><button class="pb" type="button" id="dAddP">+ Pessoa</button></span>`}</h3>
+    ${RO?"":`<div class="fpft">Clique para lançar ou tirar férias</div>`}</div>`})()}</span><button class="pb" type="button" id="dLista" title="Colar a lista oficial do efetivo (nome, matrícula, cargo) para corrigir nomes completos e matrículas">⟳ Lista</button><button class="pb" type="button" id="dAddP">+ Pessoa</button></span>`}</h3>
   ${E.length?(()=>{const G=grupos(livres),todos=grupos(E),nomes=todos.map(x=>x[0]);if(CARGO===AUS||(CARGO!==FER&&!nomes.includes(CARGO)))CARGO=nomes[0]||"";const ps=CARGO===FER?FEL:CARGO===AUS?AU.map(id=>E.find(p=>p.id===id)):(G.find(x=>x[0]===CARGO)||[,[]])[1];return `<nav class="cnav" role="tablist">${todos.map(([g])=>{const n=((G.find(x=>x[0]===g)||[,[]])[1]).length;return `<button type="button" role="tab" class="${g===CARGO?"on":""}" data-cargo="${esc(g)}" aria-selected="${g===CARGO}">${esc(g)} <small>${n}</small></button>`}).join("")}<button type="button" role="tab" class="ferb2${CARGO===FER?" on":""}" data-cargo="${FER}" aria-selected="${CARGO===FER}" title="De férias neste dia">Férias <small>${FEL.length}</small></button></nav><div class="dsplit${sd&&sd.d<=6?"":" semaus"}">${ps.length?`<div class="pess">${ps.map(p=>`<div class="pes fig${SELP===p.id?" sel":""}${CARGO===AUS?" aus":""}${CARGO===FER?" fer":""}" data-fx="${funcFx(p.cargo).k}"${RO||CARGO===FER?"":` draggable="true" data-arr="${esc(p.id)}" data-pes="${esc(p.id)}"${CARGO===AUS?` data-de="${AUS}"`:""}`} title="${esc(p.nome)}${p.cargo?" · "+esc(p.cargo):""}${RO?"":" — arraste para uma atividade (ou toque aqui e depois na atividade)"}">
  ${CARGO===FER?`<span class="fertag">até ${ddmm(FE.get(p.id).fim)}</span>${RO?"":`<button type="button" class="x volta" data-ferx="${esc(p.id)}" title="Tirar das férias (volta a ficar disponível)">×</button>`}`:""}${CARGO===AUS&&!RO?`<button type="button" class="x volta" data-volta="${esc(p.id)}" title="Não está mais ausente (volta para a lista)">×</button>`:""}<span class="ftop">${eqTxt(p)}<span class="fmat">${esc(p.mat||"")}</span>${RO?"":`<button type="button" class="ed" data-edp="${esc(p.id)}" title="Editar">✎</button>`}</span>
  <span class="ffoto">${fotoPes(p)?`<img src="${fotoPes(p)}" alt="" draggable="false">`:PESSOA_SVG}<span class="ffx" aria-hidden="true">${funcFx(p.cargo).e}</span><span class="ffull" aria-hidden="true">${esc(p.nome)}</span></span>
@@ -1928,6 +1934,7 @@ function tirar(id,uid){const sd=semanaDoDia(DIA);if(!sd||RO)return;const al=aloc
   const z=t.closest("[data-zona]");if(z&&SELP&&!t.closest(".chip")){alocar(SELP,z.dataset.zona);return}
   const cg=t.closest("[data-cargo]");if(cg){CARGO=cg.dataset.cargo;try{localStorage.setItem("progsem-cargo",CARGO)}catch(err){}renderDiaria();return}
   const dd=t.closest("[data-d]");if(dd){const n=+dd.dataset.d;DIA=n?addDays(DIA,n):hojeIso();SELP=null;renderDiaria();return}
+  if(t.id==="dLista"){$("liTxt").value="";$("liRes").innerHTML="";$("liMsg").textContent="";open("pLista");$("liTxt").focus();return}
   if(t.id==="dAddP"){abrePessoa(null);return}
   const ta=t.closest("[data-tiraatv]");if(ta){tiraDaDiaria(ta.dataset.tiraatv);return}
   if(t.id==="dAddE"){listaExist();open("pDExist");return}
@@ -2137,9 +2144,25 @@ $("peDel").onclick=()=>{const b=$("peDel");if(b.dataset.c!=="1"){b.dataset.c="1"
  snap();S.site.efetivos=EFET().filter(x=>x.id!==PEID);if(Array.isArray(S.site.ferias))S.site.ferias=S.site.ferias.filter(f=>f.pid!==PEID);
  S.semanas.forEach(w=>{if(w.ausente)Object.keys(w.ausente).forEach(d=>{w.ausente[d]=w.ausente[d].filter(x=>x!==PEID);if(!w.ausente[d].length)delete w.ausente[d]});if(w.diaria)Object.values(w.diaria).forEach(al=>Object.keys(al).forEach(k=>{al[k]=al[k].filter(x=>x!==PEID);if(!al[k].length)delete al[k]}))});
  close();save();render()};
-// nome com setinha: lista de quem foi ignorado na planilha do ponto; escolher preenche o CPF (e a matrícula com o CPF)
+/* ---------- Atualizar efetivo pela lista oficial (colada do Excel: nome, matrícula, cargo) ----------
+   Para cada linha acha o cadastro pela matrícula; senão pelo nome (mesma regra da planilha do ponto). Atualiza o nome completo
+   e a matrícula (troca o CPF que estava na matrícula). Não cria ninguém e não mexe em cargo, equipe, foto nem escalas. */
+$("liOk").onclick=()=>{if(RO)return;const E=EFET(),tk=t=>semAc(t).replace(/[^a-z ]/g," ").split(" ").filter(Boolean),usados=new Set(),ok=[],sem=[];
+ const L=$("liTxt").value.split(/\r?\n/).map(l=>l.split("\t").map(c=>c.trim())).filter(c=>c[0]&&/[a-zà-ú]/i.test(c[0]));
+ if(!L.length){$("liMsg").textContent="Cole a lista (nome, matrícula e cargo).";return}
+ snap();L.forEach(([nome,mat0])=>{const mat=String(mat0||"").replace(/\D/g,""),S=tk(nome),nm=cgNomeTc(nome);
+  let p=mat?E.find(x=>!usados.has(x.id)&&String(x.mat||"").replace(/^0+/,"")===mat.replace(/^0+/,"")):null;
+  if(!p)p=E.find(x=>!usados.has(x.id)&&semAc(x.nome)===semAc(nm));
+  if(!p){const c=E.filter(x=>!usados.has(x.id)).map(x=>({x,T:tk(x.nome)})).filter(o=>o.T.length&&o.T[0]===S[0]&&o.T.every(w=>S.includes(w))),m=Math.max(0,...c.map(o=>o.T.length)),top=c.filter(o=>o.T.length===m);if(top.length===1)p=top[0].x}
+  if(!p){sem.push(nm);return}usados.add(p.id);const antes=p.nome||"",ac={};antes.split(/\s+/).forEach(w=>{if(w)ac[semAc(w)]=w});
+  const nf=nm.split(" ").map(w=>ac[semAc(w)]&&/^[a-zà-ú]/i.test(w)&&w[0]===w[0].toUpperCase()?ac[semAc(w)]:w).join(" "); // mantém os acentos do cadastro (José, Ítalo…)
+  p.nome=nf;if(mat)p.mat=mat;ok.push(antes===nf?nf:`${antes} → ${nf}`)});
+ save();render();
+ $("liRes").innerHTML=`<div class="cgsec">Atualizados <small>${ok.length}</small></div><div class="cgl">${ok.map(t=>`<span>${esc(t)}</span>`).join("")||"<small class='note'>Nenhum.</small>"}</div>
+  <div class="cgsec">Sem cadastro (não criados) <small>${sem.length}</small></div><div class="cgl">${sem.map(t=>`<span>${esc(t)}</span>`).join("")||"<small class='note'>Nenhum.</small>"}</div>`};
+// nome com setinha: lista de quem foi ignorado na planilha do ponto; escolher preenche o nome completo e o CPF
 $("peNome").addEventListener("input",()=>{if(PEID)return;const v=semAc($("peNome").value),l=cgIgn().find(x=>semAc(cgNomeTc(x.nome))===v);if(!l)return;
- $("peNome").value=cgNomeTc(l.nome);if(l.cpf){$("peCpf").value=l.cpf;$("peMat").value=l.cpf}$("peCpfSt").textContent="";$("peCargo").focus()});
+ $("peNome").value=cgNomeTc(l.nome);if(l.cpf)$("peCpf").value=l.cpf;$("peCpfSt").textContent="";$("peCargo").focus()});
 // juntar cadastros duplicados da mesma pessoa: o cadastro escolhido (o outro) passa tudo para o que está aberto e é apagado
 function peJuntaUI(p){const box=$("peJunta"),outros=p?EFET().filter(x=>x.id!==p.id).sort((a,b)=>String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR")):[];box.hidden=!p||!outros.length||RO;
  $("peJSel").innerHTML=`<option value="">Escolha o cadastro duplicado…</option>`+outros.map(x=>`<option value="${esc(x.id)}">${esc(x.nome||"(sem nome)")}${x.cargo?" · "+esc(x.cargo):""}</option>`).join("");
@@ -2184,7 +2207,8 @@ async function cgCarregar(f){const sd=semanaDoDia(DIA);if(!sd||RO||sd.d>6)return
   if(data!==DIA){const br=iso=>iso.split("-").reverse().join("/"),m=`A planilha é do dia ${br(data)}, mas o dia aberto é ${br(DIA)}. Nada foi carregado: abra o dia ${br(data)} ou escolha a planilha certa.`;$("cgCorpo").innerHTML="";$("cgMsg").textContent=m;CG=null;aviso(m);return}
   if(!L.length)throw new Error("não encontrei nomes na planilha");
   const E=EFET(),tk=t=>semAc(t).replace(/[^a-z ]/g," ").split(" ").filter(Boolean),fe=feriasNoDia(DIA),lig=new Map(),sem=[],amb=[],semL=[];
-  for(const l of L){const h=l.cpf?await cpfHash(l.cpf):"",S=tk(l.nome);let p=h?E.find(x=>x.cpfh===h):null,via="CPF";
+  for(const l of L){const h=l.cpf?await cpfHash(l.cpf):"",S=tk(l.nome);let p=E.find(x=>!lig.has(x.id)&&semAc(x.nome)===semAc(l.nome)),via="nome"; // 1º nome completo igual; 2º CPF; 3º nome parcial
+   if(!p&&h){p=E.find(x=>x.cpfh===h);via="CPF"}
    if(!p){via="nome";const c=E.filter(x=>!x.cpfh||!h).map(x=>({x,T:tk(x.nome)})).filter(o=>o.T.length&&o.T[0]===S[0]&&o.T.every(w=>S.includes(w)));
     const m=Math.max(0,...c.map(o=>o.T.length)),top=c.filter(o=>o.T.length===m);if(top.length===1)p=top[0].x;else if(top.length>1){amb.push(l.nome);semL.push(l);continue}}
    if(!p||lig.has(p.id)){if(!p){sem.push(l.nome);semL.push(l)}continue}lig.set(p.id,{p,l,via,h})}
