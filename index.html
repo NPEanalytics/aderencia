@@ -668,7 +668,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 <main class="wrap" id="main"></main>
 <!-- Celular: o app mostra SÓ a visualização do efetivo (entra com a matrícula e vê em qual atividade vai estar) -->
 <div id="pres" aria-hidden="true"></div>
-<div id="efvZ" class="efvz" hidden><div class="efvz-m"><div class="efvz-st"><div class="efvz-c"><div class="efvz-f fr"></div><div class="efvz-f bk"><img src="imagens/npelogob.png" alt=""><img src="imagens/valelogob.png" alt=""><span>Programação NPE</span></div></div></div></div><div class="efvz-dica">Toque para fechar</div></div>
+<div id="efvZ" class="efvz" hidden><div class="efvz-m"><div class="efvz-st"><div class="efvz-c"><div class="efvz-f fr"></div><div class="efvz-f bk"><img src="imagens/npelogob.png" alt=""><span>Programação NPE</span></div></div></div></div><div class="efvz-dica">Toque para fechar</div></div>
 <div id="efv" hidden><div class="efv-top"><div class="brand"><img src="imagens/npelogob.png" alt="NPE"></div><span class="efv-t">Programação</span><button type="button" id="efvSair" hidden>Sair</button></div><div id="efvC"></div></div>
 <!-- Programação diária: ainda sem dados (só a estrutura da página) -->
 <section class="wrap" id="diaria"></section>
@@ -1102,7 +1102,7 @@ function listaX(x,y,w,itens,f,lh){ // itens: [{t,sub[],cor}] -> desenha e devolv
 async function expDesenhar(){
  const M=EXP||modeloExp(pg()),p=M.p,cv=$("expCv");BRK=[];RECT_NOVO=[];
  try{await Promise.all(["700 72px \"Barlow Condensed\"","600 20px \"Barlow Condensed\"","400 20px Barlow","600 20px Barlow","700 20px Barlow"].map(f=>document.fonts.load(f)))}catch(e){}
- const logos=await Promise.all([...document.querySelectorAll(".brand img")].map(i=>carregaImg(i.src)));
+ const logos=await Promise.all([carregaImg("imagens/npelogob.png"),carregaImg("imagens/valelogob.png")]);
  const fotos={};for(const x of M.on){fotos[x.g]=(await Promise.all(x.fotos.slice(0,3).map(f=>fotoCheia(f.id)))).filter(Boolean)}
  // listas (mesmo conteúdo dos cartões da página)
  const st=k=>p.status[k]||{},xs=k=>p.extStatus[k],L=itens(p),XA=extrasAuto(p);
@@ -1457,8 +1457,8 @@ async function gerarPDF(o,dy){
  // centraliza a tabela na altura da folha: 1º monta só para medir, depois desenha deslocada para o meio
  if(dy===undefined){const r=await gerarPDF(Object.assign({},o,{medir:true}),0);dy=r.n===1?Math.max(0,(210-12-r.y)/2):0}
  const {jsPDF}=await loadJsPDF(),w=W(),p=pg(),doc=new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
- const PW=297,PH=210,M=8,TEAL=[0,119,107],TINT=[215,237,232],ZEB=[246,249,249],GRID=[198,208,209],INK=[29,43,47];
- const logos=await Promise.all([...document.querySelectorAll(".brand img")].map(toData));
+ const PW=297,PH=210,M=8,TEAL=[50,69,135],TINT=[216,220,236],ZEB=[246,247,249],GRID=[199,201,208],INK=[30,33,46];
+ const logos=await Promise.all([carregaImg("imagens/npelogob.png")].map(toData));
  const ADS=w.pages.filter(q=>q.tipo==="aderencia"),short=q=>q.nome.replace(/^ader[eê]ncia\s*/i,"")||q.nome;
  const dates=DN.map((_,i)=>ddmm(addDays(w.ini,i)));
  const cols=[["ID",8,"c"],["Nota",21,"l"],["Descrição das atividades",58,"l"],["Ativo",16,"l"],["Site",17,"l"],["RAC's envolvidas",21,"l"],["Obs. cadeia de ajuda",23,"l"],...DN.map((d,i)=>[d+"\n"+dates[i],8.5,"d"]),["Total dias",10,"c"],["Liderança enc./sup.",22,"l"],["Aderência",14,"c"]];
@@ -1486,7 +1486,7 @@ async function gerarPDF(o,dy){
    const lines=vals.map((v,i)=>cols[i][2]==="d"?[]:doc.splitTextToSize(String(v??""),cols[i][1]-2*pad+.4));
    const h=Math.max(6,Math.max(...lines.map(l=>l.length))*lh+2*pad);need(h);
    let x=M;cols.forEach((c,i)=>{const on=c[2]==="d"&&r.dias[i-7];
-    doc.setFillColor(...(on?[227,243,238]:ri%2?ZEB:[255,255,255]));doc.setDrawColor(...GRID);doc.rect(x,y,c[1],h,"FD");
+    doc.setFillColor(...(on?[228,231,242]:ri%2?ZEB:[255,255,255]));doc.setDrawColor(...GRID);doc.rect(x,y,c[1],h,"FD");
     if(c[2]==="d"){if(on){doc.setFillColor(...TEAL);doc.rect(x+c[1]/2-1.6,y+h/2-1.6,3.2,3.2,"F")}}
     else{doc.setTextColor(...INK);doc.setFont("helvetica",i===2?"bold":"normal");doc.setFontSize(fs);
      const t=lines[i],ty=y+pad+2.3;if(c[2]==="c")doc.text(t,x+c[1]/2,ty,{align:"center"});else doc.text(t,x+pad,ty)}
