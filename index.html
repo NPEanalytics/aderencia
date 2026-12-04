@@ -2201,7 +2201,7 @@ async function cgLinhas(f){let rows;
  const out=[];rows.forEach(r=>{let nome="",cpf="";(r||[]).forEach(c=>{const t=typeof c==="number"?String(Math.round(c)):String(c??"").trim();
    if(!nome&&/[a-zà-ú]/i.test(t)&&/\S\s+\S/.test(t)&&!/\d/.test(t))nome=t.replace(/\s+/g," ");
    else if(!cpf){const d=t.replace(/[.\-\s\/]/g,"");if(/^\d{9,11}$/.test(d))cpf=d.padStart(11,"0")}}); // o Excel corta os zeros do começo
-  if(nome&&!/^(nome|funcion|colaborador|empregad|relat|ponto|data|empresa|setor|total|p[aá]gina|per[ií]odo|assinatura)/i.test(semAc(nome))&&cgTk(nome).length>=2)out.push({nome,cpf})});
+  if(nome&&cgPessoa(nome))out.push({nome,cpf})});
  let data="";for(const r of rows.slice(0,6)){for(const c of (r||[])){data=cgData(c);if(data)break}if(data)break} // a planilha começa com a data do ponto
  return {linhas:out,data}}
 /* Liga um nome da planilha a um cadastro, do mais seguro ao mais tolerante (só liga se houver UM candidato):
@@ -2217,9 +2217,11 @@ function cgAcha(nome,E){const S=cgTk(nome),k=S.join(" "),C=E.map(x=>({x,T:cgTk(x
  r=um(C.filter(o=>{const t=o.T.join(" ");return Math.min(o.T.length,S.length)>=3&&o.T[0]===S[0]&&(k.startsWith(t)||t.startsWith(k)||(()=>{const n=Math.min(o.T.length,S.length);return o.T.slice(0,n-1).join(" ")===S.slice(0,n-1).join(" ")&&(o.T[n-1].startsWith(S[n-1])||S[n-1].startsWith(o.T[n-1]))})())}));if(r)return r;
  const pc=C.filter(o=>o.T[0]===S[0]&&o.T.every(w=>S.includes(w))),m=Math.max(0,...pc.map(o=>o.T.length));r=um(pc.filter(o=>o.T.length===m));if(r)return r;
  if(k.length>=12){r=um(C.filter(o=>cgLev(o.T.join(" "),k)<=2));if(r)return r}return {}}
+// linhas de cabeçalho/rodapé do relatório do ponto não são pessoas
+const cgPessoa=n=>!/^(nome|funcion|colaborador|empregad|relat|ponto|data|empresa|setor|total|pagina|periodo|assinatura|modo|marcac|batida|registro|horario|jornada|departamento|cargo|turno|entrada|saida|situac|observ|legenda|emitido|gerado)/.test(semAc(n))&&cgTk(n).length>=2;
 let CG=null,CG_IGN=[];try{CG_IGN=JSON.parse(sessionStorage.getItem("progsem-ign")||"[]")||[]}catch(e){} // só nesta aba do navegador
 const cgNomeTc=n=>String(n||"").toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace(/\s(D[aeo]s?|E)(?=\s)/g,m=>m.toLowerCase());
-const cgIgn=()=>CG_IGN.filter(l=>!EFET().some(x=>(l.cpf&&x.mat===l.cpf)||semAc(x.nome)===semAc(cgNomeTc(l.nome)))); // CG_IGN: pessoas da última planilha sem cadastro (só na memória deste aparelho), para o “+ Pessoa”
+const cgIgn=()=>CG_IGN.filter(l=>cgPessoa(l.nome)&&!EFET().some(x=>(l.cpf&&x.mat===l.cpf)||semAc(x.nome)===semAc(cgNomeTc(l.nome)))); // CG_IGN: pessoas da última planilha sem cadastro (só na memória deste aparelho), para o “+ Pessoa”
 async function cgCarregar(f){const sd=semanaDoDia(DIA);if(!sd||RO||sd.d>6)return;$("cgMsg").textContent="";$("cgCorpo").innerHTML="<p class='note'>Lendo a planilha…</p>";$("cgTit").textContent="Carregar efetivo · "+ddmm(DIA);open("pCarga");
  try{const {linhas:L,data}=await cgLinhas(f);
   if(!data)throw new Error("não encontrei a data no início da planilha. Nada foi carregado.");
