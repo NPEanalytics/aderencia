@@ -1809,6 +1809,12 @@ function efvAbrir(m,auto){EFV.mat=m;if(!auto){const b=$("efvB");if(b){b.disabled
    efvLogin(!navigator.onLine?"Sem internet. Conecte e tente de novo.":e&&e.code==="permission-denied"?"Não foi possível abrir.":"Não foi possível abrir.")})}
  else{const tenta=(n=0)=>{const p=(EFET().length?EFET():EFETIVO_INICIAL).find(x=>matN(x.mat)===m);if(p){const o=escalaDe(p);o.gerado=Date.now();ok(o)}else if(n<20&&!S.semanas.length)setTimeout(()=>tenta(n+1),300);else nao()};tenta()}}
 const eqLT=e=>e==="REC"?"LTREC":e==="PAC"?"LTPAC":(e||""); // fichas antigas ainda podem trazer REC/PAC
+// ordem das cartinhas por função (mesma da exportação): LTREC, LTPAC e caminhão; quem não se encaixa vai para o fim
+const ORDEQ={REC:[/encarreg/,/soldad/,/caldeir/,/mecan/,/ajudant/,/seguran|analist/],PAC:[/encarreg/,/jatist/,/pintor/,/ajudant/,/seguran|analist/],CAM:[/motorist|munck/,/mecan/,/ajudant/]};
+const efvOrd=a=>{const L=(a.equipe||[]).slice(),pac=L.filter(q=>/PAC/i.test(q.e||"")).length,
+  o=ORDEQ[/caminh/i.test(a.sec||"")?"CAM":/PAC/i.test(a.sec||"")?"PAC":/REC/i.test(a.sec||"")?"REC":pac*2>L.length?"PAC":"REC"],
+  lid=semAc(a.lider||"").trim(),ix=q=>{if(lid&&semAc(q.n)===lid)return -1;const i=o.findIndex(r=>r.test(semAc(q.c||"")));return i<0?o.length:i};
+ return L.sort((x,y)=>ix(x)-ix(y)||(x.n||"").localeCompare(y.n||"","pt-BR"))};
 const efvCarta=(q,meu)=>{if(typeof q==="string")return `<span class="efv-q"><b>${esc(q)}</b></span>`;const eu=q.eu||(meu&&q.m===meu);
  const f=fotoPes({mat:q.m,nome:q.n}),k=funcFx(q.c).k;return `<div class="efv-q fig${eu?" eu":""}" data-fx="${esc(k)}" data-efz="1">${eu?`<i>você</i>`:""}<span class="efv-qf">${f?`<img src="${f}" alt="" loading="lazy">`:PESSOA_SVG}</span><span class="ffx" aria-hidden="true">${funcFx(q.c).e}</span><b>${esc(q.n)}</b><span class="efv-qc">${esc(q.c||"—")}</span>${q.e?`<small>${esc(eqLT(q.e))}</small>`:""}</div>`};
 function efvRender(){const o=EFV.doc;if(!o)return;efvRostos(o);$("efvSair").hidden=false;const hj=EHOJE(),ks=Object.keys(o.dias||{}).filter(k=>k>=addDays(hj,-1)&&(d=>(o.dom||d!==0)&&(o.sab||d!==6))(new Date(k+"T12:00:00").getDay())).sort(); // sábado e domingo só se estiverem abertos na semanal
@@ -1826,7 +1832,7 @@ function efvRender(){const o=EFV.doc;if(!o)return;efvRostos(o);$("efvSair").hidd
  else if(!v.atv||!v.atv.length)corpo=`<div class="efv-st"><b>A definir</b>Sua atividade deste dia ainda não foi definida.</div>`;
  else corpo=v.atv.map(a=>`<div class="efv-card">${a.sec?`<div class="sec">${esc(a.sec)}</div>`:""}<h3>${esc(a.desc||"(sem descrição)")}</h3>
   <dl>${a.ativo?`<dt>Ativo</dt><dd>${esc(a.ativo)}</dd>`:""}${a.local?`<dt>Local</dt><dd>${esc(a.local)}</dd>`:""}${a.lider?`<dt>Líder</dt><dd>${esc(a.lider)}</dd>`:""}${a.nota?`<dt>Nota</dt><dd>${esc(a.nota)}</dd>`:""}</dl>
-  ${a.txt?`<div class="tx">${esc(a.txt)}</div>`:""}${a.equipe&&a.equipe.length?`<div class="efv-h" style="font-size:13px;margin:6px 0 8px">Equipe escalada · ${a.equipe.length}</div><div class="efv-eq">${a.equipe.map(q=>efvCarta(q,o.mat)).join("")}</div>`:""}</div>`).join("");
+  ${a.txt?`<div class="tx">${esc(a.txt)}</div>`:""}${a.equipe&&a.equipe.length?`<div class="efv-eq" style="margin-top:8px">${efvOrd(a).map(q=>efvCarta(q,o.mat)).join("")}</div>`:""}</div>`).join("");
  // escalação completa do dia: todas as atividades com as cartinhas
  const T=null,meus=new Set(((v&&v.atv)||[]).map(a=>a.u).filter(Boolean));
  if(T&&T.atv&&T.atv.length){const outras=T.atv.filter(a=>!meus.has(a.u)),tot=T.atv.reduce((n,a)=>n+a.eq.length,0);
@@ -2061,7 +2067,7 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
  const fEF=F(700,19),fTP=F(400,22),TPX=PAD+26;
  const topicos=t=>String(t||"").split("\n").map(l=>l.replace(/^\s*[•\-*]\s*/,"").trim()).filter(Boolean);
  // ordem das cartinhas por função: LTREC, LTPAC e caminhão (quem não se encaixa vai para o fim)
- const ORD={REC:[/encarreg/,/soldad/,/caldeir/,/mecan/,/ajudant/,/seguran|analist/],PAC:[/encarreg/,/jatist/,/pintor/,/ajudant/,/seguran|analist/],CAM:[/motorist|munck/,/mecan/,/ajudant/]};
+ const ORD=ORDEQ;
  const tipoIt=it=>/caminh/i.test(it.sec||"")?"CAM":/PAC/i.test(it.sec||"")?"PAC":/REC/i.test(it.sec||"")?"REC":(eqPes(it.enc||it.eq[0]||{})==="PAC"?"PAC":"REC");
  const ordCarg=(it,c)=>{const o=ORD[tipoIt(it)],t=semAc(c||""),i=o.findIndex(r=>r.test(t));return i<0?o.length:i};
  const cartas=it=>{const L=it.eq.filter(p=>!it.enc||p.id!==it.enc.id).sort((a,b)=>ordCarg(it,a.cargo)-ordCarg(it,b.cargo)||(a.nome||"").localeCompare(b.nome||"","pt-BR")).map(p=>({p,nome:p.nome||"",cargo:cargoBase(p.cargo)}));
