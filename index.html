@@ -379,7 +379,7 @@ header{background:var(--head);color:#fff}
 .cgsec{margin:10px 0 4px;font:700 12px var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--teal)}.cgsec small{color:var(--muted);font-weight:600;margin-left:4px}
 .cgl{display:flex;flex-wrap:wrap;gap:6px}.cgl span,.cgl button{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;background:var(--bg);color:var(--ink)}
 .cgl button{cursor:pointer;border-color:#e5b4b4;background:#fdf1f1;color:#8a2c2c}.cgl button.on{border-color:#2e9e4f;background:#e8f6ee;color:#1e6b3d}.cgl em{font-style:normal;color:var(--muted);font-size:11px;margin-left:4px}
-.cgl.ign span{opacity:.7}
+.cgl.cgv button{border-color:#9fd3b2;background:#e8f6ee;color:#1e6b3d}
 .peign{display:grid;gap:4px;font-size:13px;margin:0 0 8px}.peign[hidden]{display:none}.peign select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 9px;font:inherit;font-size:14px}
 .pejunta{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:end;margin:0 0 10px;padding:8px 0 0;border-top:1px solid var(--line)}.pejunta[hidden]{display:none}.pejunta label{display:grid;gap:4px;font-size:13px}.pejunta select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 9px;font:inherit;font-size:14px}.pejunta small{grid-column:1/-1}
 .pecampos label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--muted)}
@@ -2187,17 +2187,21 @@ async function cgCarregar(f){const sd=semanaDoDia(DIA);if(!sd||RO||sd.d>6)return
     const m=Math.max(0,...c.map(o=>o.T.length)),top=c.filter(o=>o.T.length===m);if(top.length===1)p=top[0].x;else if(top.length>1){amb.push(l.nome);semL.push(l);continue}}
    if(!p||lig.has(p.id)){if(!p){sem.push(l.nome);semL.push(l)}continue}lig.set(p.id,{p,l,via,h})}
   const fer=E.filter(p=>!lig.has(p.id)&&fe.has(p.id)),fora=E.filter(p=>!lig.has(p.id)&&!fe.has(p.id));
-  CG={dia:DIA,lig,fora,pres:new Set()};CG_IGN=semL;cgAplicar();cgRender()}catch(e){$("cgCorpo").innerHTML="";$("cgMsg").textContent="Não foi possível ler a planilha: "+(e.message||e)}}
-function cgRender(){const o=CG,nm=p=>esc(p.nome||"(sem nome)"),ord=(a,b)=>String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR");
- $("cgCorpo").innerHTML=`<div class="cgsec">Vieram <small>${o.lig.size+o.pres.size}</small></div><div class="cgl">${[...o.lig.values()].map(v=>v.p).concat(o.fora.filter(p=>o.pres.has(p.id))).sort(ord).map(p=>`<span>${nm(p)}</span>`).join("")||"<small class='note'>Ninguém.</small>"}</div>
-  <div class="cgsec">Ausentes <small>${o.fora.length-o.pres.size}</small></div><div class="cgl">${o.fora.filter(p=>!o.pres.has(p.id)).sort(ord).map(p=>`<button type="button" data-cgp="${esc(p.id)}" title="Veio: deixar disponível">${nm(p)}</button>`).join("")||"<small class='note'>Ninguém.</small>"}</div>`}
+  CG={dia:DIA,lig,fora,pres:new Set(),falt:new Set()};CG_IGN=semL;cgAplicar();cgRender()}catch(e){$("cgCorpo").innerHTML="";$("cgMsg").textContent="Não foi possível ler a planilha: "+(e.message||e)}}
+function cgRender(){const o=CG,ord=(a,b)=>String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR"),E=EFET(),pe=id=>E.find(x=>x.id===id)||{id,nome:""};
+ const vi=[...o.lig.keys()].filter(id=>!o.falt.has(id)).concat([...o.pres]).map(pe).sort(ord),au=o.fora.map(p=>p.id).filter(id=>!o.pres.has(id)).concat([...o.falt]).map(pe).sort(ord);
+ const bt=(p,t)=>`<button type="button" data-cgp="${esc(p.id)}" title="${t}">${esc(p.nome||"(sem nome)")}</button>`;
+ $("cgCorpo").innerHTML=`<div class="cgsec">Vieram <small>${vi.length}</small></div><div class="cgl cgv">${vi.map(p=>bt(p,"Não veio: deixar ausente")).join("")||"<small class='note'>Ninguém.</small>"}</div>
+  <div class="cgsec">Ausentes <small>${au.length}</small></div><div class="cgl">${au.map(p=>bt(p,"Veio: deixar disponível")).join("")||"<small class='note'>Ninguém.</small>"}</div>`}
 // grava no dia: quem veio fica disponível; ausentes saem das atividades do dia. Usa a semana atual do banco (o objeto pode ter sido trocado pela sincronização)
 function cgAplicar(){const o=CG,sd=o&&semanaDoDia(o.dia);if(!sd||RO)return;snap();const al=alocDia(sd.w,sd.d,true),a=ausDia(sd.w,sd.d,true),E=EFET(),pe=id=>E.find(x=>x.id===id);
- o.lig.forEach(v=>{const i=a.indexOf(v.p.id);if(i>=0)a.splice(i,1);const p=pe(v.p.id);if(p&&v.h&&!p.cpfh&&!E.some(x=>x.cpfh===v.h))p.cpfh=v.h}); // aprende o CPF (hash) de quem foi ligado pelo nome
+ const sai=id=>{if(!a.includes(id))a.push(id);Object.keys(al).forEach(k=>{al[k]=al[k].filter(x=>x!==id);if(!al[k].length)delete al[k]})};
+ o.lig.forEach(v=>{if(o.falt.has(v.p.id)){sai(v.p.id);return}const i=a.indexOf(v.p.id);if(i>=0)a.splice(i,1);const p=pe(v.p.id);if(p&&v.h&&!p.cpfh&&!E.some(x=>x.cpfh===v.h))p.cpfh=v.h}); // aprende o CPF (hash) de quem foi ligado pelo nome
  o.fora.forEach(q=>{const id=q.id;if(o.pres.has(id)){const i=a.indexOf(id);if(i>=0)a.splice(i,1);return}
-  if(!a.includes(id))a.push(id);Object.keys(al).forEach(k=>{al[k]=al[k].filter(x=>x!==id);if(!al[k].length)delete al[k]})});
+  sai(id)});
  if(!a.length)delete sd.w.ausente[sd.d];save();render()}
-$("cgCorpo").addEventListener("click",e=>{const b=e.target.closest("[data-cgp]");if(!b||!CG||RO)return;CG.pres.add(b.dataset.cgp);cgAplicar();cgRender()}); // tocou no ausente: veio, volta a ficar disponível
+$("cgCorpo").addEventListener("click",e=>{const b=e.target.closest("[data-cgp]");if(!b||!CG||RO)return;const id=b.dataset.cgp,o=CG; // tocar troca: quem veio fica ausente; ausente volta a ficar disponível
+ if(o.lig.has(id)){if(o.falt.has(id))o.falt.delete(id);else o.falt.add(id)}else{if(o.pres.has(id))o.pres.delete(id);else o.pres.add(id)}cgAplicar();cgRender()});
 $("cgFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)cgCarregar(f)};
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#dCarga")){e.preventDefault();$("cgFile").click()}});
 // atividade extra do dia → seção Oportunidades/Extra da semana, marcada neste dia
