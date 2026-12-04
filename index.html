@@ -1870,16 +1870,12 @@ $("bPerfil").onclick=e=>{e.stopPropagation();const m=$("pMenu");m.hidden=!m.hidd
 document.addEventListener("click",e=>{if(!e.target.closest("#perfil")){$("pMenu").hidden=true;$("bPerfil").setAttribute("aria-expanded","false")}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("pMenu").hidden=true});
 $("bSla").onclick=()=>{renderSLA();open("pSla")};
-const MAX_SEMANAS=6; // ao chegar a 6 semanas, a mais antiga é apagada (ficam 5)
 function novaSemana(){
  const base=S.semanas.length?S.semanas.reduce((a,b)=>a.ini>b.ini?a:b):(ORIG.semanas[1]||ORIG.semanas[0]);
  const w=nextWeek(base,false);while(S.semanas.some(x=>x.ini===w.ini||x.n===w.n)){w.ini=addDays(w.ini,7);w.n=isoWeek(w.ini)}
  for(const p of w.pages)if(p.tipo==="aderencia")p.periodo=`${ddmm(w.ini)} a ${ddmm(addDays(w.ini,4))}`;
  snap();S.semanas.push(w);S.semanas.sort((a,b)=>a.ini<b.ini?-1:1);
- const velhas=[];while(S.semanas.length>=MAX_SEMANAS)velhas.push(S.semanas.shift()); // não deixa o banco pesar
- if(velhas.length)slaGuardar(velhas);
  setCur(w.n);save();render();
- if(velhas.length){velhas.forEach(v=>apagarFotosSemana(wid(v)));aviso(`Limite de ${MAX_SEMANAS-1} semanas: a semana ${velhas.map(v=>"S"+v.n).join(", ")} foi apagada, com as fotos.`)}
  const t=document.querySelector(".wtab.on"),rw=t&&t.parentElement;if(rw)rw.scrollLeft=rw.scrollWidth}
 $("wtabs").addEventListener("click",e=>{const t=e.target.closest("[data-w]");
  if(t){const n=+t.dataset.w;if(t.dataset.del){if(S.semanas.length<2)return;snap();S.semanas=S.semanas.filter(x=>x.n!==n);setCur(S.semanas[S.semanas.length-1].n);save();render();return}
