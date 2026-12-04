@@ -1822,9 +1822,9 @@ function salvaFerias(){const ini=$("frIni").value,fim=$("frFim").value,msg=$("fr
    const a=ausDia(w,d,false),i=a.indexOf(pid);if(i>=0){a.splice(i,1);if(!a.length)delete w.ausente[d]}}})});
  FRSEL=new Set();save();render();listaFerias();msg.textContent=ok.length+(ok.length>1?" pessoas escaladas":" pessoa escalada")+" para férias de "+ddmm(ini)+" a "+ddmm(fim)+"."}
 function tiraFerias(fid,pid){const L=FERIAS(),i=L.findIndex(f=>fid?f.id===fid:(f.pid===pid&&f.ini<=DIA&&DIA<=f.fim));if(i<0)return;snap();L.splice(i,1);save();render();if($("pFerias").classList.contains("open"))listaFerias()}
-/* Diária: só LTREC, LTPAC e extras (Rotina do canteiro não entra).
+/* Diária: só LTREC, LTPAC, Caminhão e extras (Rotina do canteiro não entra).
    w.diariaOff[d] = atividades retiradas só da diária daquele dia; w.diariaOn[d] = atividades da semana trazidas para o dia. */
-const secDiaria=s=>!!s.extra||(/\b(LT\s*)?(REC|PAC)\b/i.test(s.nome||"")&&!/rotina/i.test(s.nome||""));
+const secCam=s=>/caminh/i.test(s.nome||""),secDiaria=s=>!!s.extra||secCam(s)||(/\b(LT\s*)?(REC|PAC)\b/i.test(s.nome||"")&&!/rotina/i.test(s.nome||""));
 const diaLista=(w,k,d,criar)=>{if(!w[k]||typeof w[k]!=="object"){if(!criar)return [];w[k]={}}if(!Array.isArray(w[k][d])){if(!criar)return [];w[k][d]=[]}return w[k][d]};
 function tiraDaDiaria(uid){const sd=semanaDoDia(DIA);if(!sd||RO)return;const {w,d}=sd;snap();
  const on=diaLista(w,"diariaOn",d,false),i=on.indexOf(uid);if(i>=0){on.splice(i,1);if(!on.length)delete w.diariaOn[d]}
@@ -1964,7 +1964,7 @@ function xdDados(){const sd=semanaDoDia(DIA);if(!sd||sd.d>6)return null;const {w
  const off=new Set(diaLista(w,"diariaOff",d,false)),on=new Set(diaLista(w,"diariaOn",d,false)),sites=new Map(),todos=new Map();
  (pr?pr.secoes:[]).filter(secDiaria).forEach(s=>s.linhas.forEach(r=>{if(!(((r.dias&&r.dias[d])||on.has(r.uid))&&!off.has(r.uid)))return; // as mesmas atividades que a diária mostra
   const ps=(al[r.uid]||[]).map(id=>E.find(p=>p.id===id)).filter(Boolean);
-  if(XD.eq){const n=s.nome||"";if(s.extra){if(!ps.some(p=>eqPes(p)===XD.eq))return} // extra: entra se alguém da equipe escolhida está nela
+  if(XD.eq){const n=s.nome||"";if(s.extra||secCam(s)){if(!ps.some(p=>eqPes(p)===XD.eq))return} // extra: entra se alguém da equipe escolhida está nela
    else if(!(XD.eq==="REC"?/REC/i:/PAC/i).test(n))return}
   if(!ps.length)return; // atividade sem nenhum efetivo escalado não aparece na exportação
   const enc=ps.find(xdEnc)||null;let k=String(r.site||"").trim()||"Sem site definido";if(/canteiro\s*externo/i.test(k))k="Pipe shop"; // canteiro externo é sempre o Pipe shop
