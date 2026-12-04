@@ -2193,7 +2193,7 @@ const cpfHash=async cpf=>{const b=await crypto.subtle.digest("SHA-256",new TextE
 const XLSXJS="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
 const loadXLSX=()=>window.XLSX?Promise.resolve(window.XLSX):new Promise((ok,ko)=>{const t=document.createElement("script");t.src=XLSXJS;t.onload=()=>window.XLSX?ok(window.XLSX):ko(new Error("leitor de planilha"));t.onerror=()=>ko(new Error("não foi possível carregar o leitor de planilha (sem internet?)"));document.head.append(t)});
 const cgData=c=>{if(c instanceof Date&&!isNaN(c))return `${c.getFullYear()}-${String(c.getMonth()+1).padStart(2,"0")}-${String(c.getDate()).padStart(2,"0")}`;
- const t=String(c??"");let m=t.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})\b/);if(m)return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+ const t=String(c??"");let m=t.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d{2})\b/);if(m)return `${m[3].length===2?"20"+m[3]:m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
  m=t.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);return m?`${m[1]}-${m[2]}-${m[3]}`:""};
 async function cgLinhas(f){let rows;
  if(/\.(xlsx|xls)$/i.test(f.name)){const X=await loadXLSX(),wb=X.read(await f.arrayBuffer(),{type:"array",cellDates:true});rows=[];wb.SheetNames.forEach(n=>rows.push(...X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:""})))}
@@ -2201,9 +2201,22 @@ async function cgLinhas(f){let rows;
  const out=[];rows.forEach(r=>{let nome="",cpf="";(r||[]).forEach(c=>{const t=typeof c==="number"?String(Math.round(c)):String(c??"").trim();
    if(!nome&&/[a-zà-ú]/i.test(t)&&/\S\s+\S/.test(t)&&!/\d/.test(t))nome=t.replace(/\s+/g," ");
    else if(!cpf){const d=t.replace(/[.\-\s\/]/g,"");if(/^\d{9,11}$/.test(d))cpf=d.padStart(11,"0")}}); // o Excel corta os zeros do começo
-  if(nome&&!/^nome\b/i.test(nome))out.push({nome,cpf})});
+  if(nome&&!/^(nome|funcion|colaborador|empregad|relat|ponto|data|empresa|setor|total|p[aá]gina|per[ií]odo|assinatura)/i.test(semAc(nome))&&cgTk(nome).length>=2)out.push({nome,cpf})});
  let data="";for(const r of rows.slice(0,6)){for(const c of (r||[])){data=cgData(c);if(data)break}if(data)break} // a planilha começa com a data do ponto
  return {linhas:out,data}}
+/* Liga um nome da planilha a um cadastro, do mais seguro ao mais tolerante (só liga se houver UM candidato):
+   1) nome completo igual (sem acento, maiúsculas, hífen nem "de/da/do/dos/das/e");
+   2) nome cortado: um é o começo do outro (o sistema do ponto corta nomes longos), com pelo menos 3 palavras;
+   3) parcial: mesmo primeiro nome e todas as palavras do cadastro estão na planilha (cadastros com nome curto);
+   4) aproximado: até 2 letras de diferença no nome inteiro (erro de digitação), com nome de 12+ letras. */
+const cgPart=new Set(["de","da","do","das","dos","e"]),cgTk=t=>semAc(t).replace(/[^a-z ]/g," ").split(" ").filter(w=>w&&!cgPart.has(w));
+const cgLev=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 9;let v=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const u=[i];for(let j=1;j<=b.length;j++)u[j]=Math.min(v[j]+1,u[j-1]+1,v[j-1]+(a[i-1]===b[j-1]?0:1));v=u}return v[b.length]};
+function cgAcha(nome,E){const S=cgTk(nome),k=S.join(" "),C=E.map(x=>({x,T:cgTk(x.nome)})).filter(o=>o.T.length);if(!S.length)return {};
+ const um=L=>L.length===1?{p:L[0].x}:L.length>1?{amb:1}:null;
+ let r=um(C.filter(o=>o.T.join(" ")===k));if(r)return r;
+ r=um(C.filter(o=>{const t=o.T.join(" ");return Math.min(o.T.length,S.length)>=3&&o.T[0]===S[0]&&(k.startsWith(t)||t.startsWith(k)||(()=>{const n=Math.min(o.T.length,S.length);return o.T.slice(0,n-1).join(" ")===S.slice(0,n-1).join(" ")&&(o.T[n-1].startsWith(S[n-1])||S[n-1].startsWith(o.T[n-1]))})())}));if(r)return r;
+ const pc=C.filter(o=>o.T[0]===S[0]&&o.T.every(w=>S.includes(w))),m=Math.max(0,...pc.map(o=>o.T.length));r=um(pc.filter(o=>o.T.length===m));if(r)return r;
+ if(k.length>=12){r=um(C.filter(o=>cgLev(o.T.join(" "),k)<=2));if(r)return r}return {}}
 let CG=null,CG_IGN=[];try{CG_IGN=JSON.parse(sessionStorage.getItem("progsem-ign")||"[]")||[]}catch(e){} // só nesta aba do navegador
 const cgNomeTc=n=>String(n||"").toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace(/\s(D[aeo]s?|E)(?=\s)/g,m=>m.toLowerCase());
 const cgIgn=()=>CG_IGN.filter(l=>!EFET().some(x=>(l.cpf&&x.mat===l.cpf)||semAc(x.nome)===semAc(cgNomeTc(l.nome)))); // CG_IGN: pessoas da última planilha sem cadastro (só na memória deste aparelho), para o “+ Pessoa”
@@ -2213,10 +2226,10 @@ async function cgCarregar(f){const sd=semanaDoDia(DIA);if(!sd||RO||sd.d>6)return
   if(data!==DIA){const br=iso=>iso.split("-").reverse().join("/"),m=`A planilha é do dia ${br(data)}, mas o dia aberto é ${br(DIA)}. Nada foi carregado: abra o dia ${br(data)} ou escolha a planilha certa.`;$("cgCorpo").innerHTML="";$("cgMsg").textContent=m;CG=null;aviso(m);return}
   if(!L.length)throw new Error("não encontrei nomes na planilha");
   const E=EFET(),tk=t=>semAc(t).replace(/[^a-z ]/g," ").split(" ").filter(Boolean),fe=feriasNoDia(DIA),lig=new Map(),sem=[],amb=[],semL=[];
-  for(const l of L){const h=l.cpf?await cpfHash(l.cpf):"",S=tk(l.nome);let p=E.find(x=>!lig.has(x.id)&&semAc(x.nome)===semAc(l.nome)),via="nome"; // 1º nome completo igual; 2º CPF; 3º nome parcial
-   if(!p&&h){p=E.find(x=>x.cpfh===h);via="CPF"}
-   if(!p){via="nome";const c=E.filter(x=>!x.cpfh||!h).map(x=>({x,T:tk(x.nome)})).filter(o=>o.T.length&&o.T[0]===S[0]&&o.T.every(w=>S.includes(w)));
-    const m=Math.max(0,...c.map(o=>o.T.length)),top=c.filter(o=>o.T.length===m);if(top.length===1)p=top[0].x;else if(top.length>1){amb.push(l.nome);semL.push(l);continue}}
+  for(const l of L){const h=l.cpf?await cpfHash(l.cpf):"",S=tk(l.nome);let p=null,via="nome";
+   const r=cgAcha(l.nome,E.filter(x=>!lig.has(x.id)));if(r.p)p=r.p;          // 1º nome completo / cortado / parcial / aproximado
+   if(!p&&h){p=E.find(x=>!lig.has(x.id)&&x.cpfh===h)||null;via="CPF"}         // 2º CPF (hash)
+   if(!p&&r.amb){amb.push(l.nome);semL.push(l);continue}
    if(!p||lig.has(p.id)){if(!p){sem.push(l.nome);semL.push(l)}continue}lig.set(p.id,{p,l,via,h})}
   const fer=E.filter(p=>!lig.has(p.id)&&fe.has(p.id)),fora=E.filter(p=>!lig.has(p.id)&&!fe.has(p.id));
   CG={dia:DIA,lig,fora,pres:new Set(),falt:new Set()};CG_IGN=semL;try{sessionStorage.setItem("progsem-ign",JSON.stringify(semL))}catch(e){}cgAplicar();cgRender()}catch(e){$("cgCorpo").innerHTML="";$("cgMsg").textContent="Não foi possível ler a planilha: "+(e.message||e)}}
