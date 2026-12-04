@@ -1211,8 +1211,8 @@ async function expDesenhar(){
  // medidas
  const KH=96,MG=24,LW=340,RX=MG+LW+20,TOP=120,cg=14,nA=M.on.length;
  cv.width=1600;cv.height=200;cx=cv.getContext("2d");
- const GH=380,CH=300,SIGH=96; // velocímetro, colunas e campo de assinatura (pequeno) na coluna da esquerda
- const leftH=GH+16+CH+16+SIGH,ASP=(PDF_A.pw-2*PDF_A.mg)/(PDF_A.ph-2*PDF_A.mg); // proporção da folha A4 deitada
+ const GH=380,CH=220,SIGH=96; // CH = altura mínima do gráfico de colunas // velocímetro, colunas e campo de assinatura (pequeno) na coluna da esquerda
+ const leftH=GH+16+CH+16+SIGH*2+12,ASP=(PDF_A.pw-2*PDF_A.mg)/(PDF_A.ph-2*PDF_A.mg); // proporção da folha A4 deitada
  const med=(W2,cols)=>{const RW=W2-RX-MG,cwid=(RW-40-(cols-1)*cg)/cols,chh=Math.min(Math.round((cwid-20)*.9),520)+ATX,rows=Math.ceil(nA/cols),fotoH=70+(nA?rows*chh+(rows-1)*cg:60)+20;
   const lw=(RW-2*16)/3,altL=it=>{let h=0;it.forEach(i=>{h+=quebra(i.t,lw-40-24,FX(700,17)).length*22;(i.sub||[]).forEach(sb=>h+=quebra(sb.t,lw-40-24,FX(400,15)).length*20);h+=12});return h};
   const listH=Math.max(160,96+Math.max(altL(LE),altL(LN),altL(LX),40)),rightH=KH+16+fotoH+16+listH;
@@ -1234,11 +1234,11 @@ async function expDesenhar(){
  // coluna esquerda: velocímetro + colunas
  cartao(MG,TOP,LW,GH,"ADERÊNCIA SEMANAL",p.periodo||"");gaugeX(MG+20,TOP+52,LW-40,260,M);
  // assinatura: card pequeno (altura fixa) com a base alinhada aos cartões Executadas/Não executadas; o controle das atividades estica até ela
- const assina=yl=>{const ys=Math.max(yl+listH-SIGH,TOP+GH+16+CH+16),xs0=MG,w=LW,yb=ys+SIGH-30;
-  cartao(MG,TOP+GH+16,LW,ys-16-(TOP+GH+16),"CONTROLE DAS ATIVIDADES");colunasX(MG+24,TOP+GH+16+46,LW-48,ys-16-(TOP+GH+16)-70,M);
-  cartao(xs0,ys,w,SIGH,"ASSINATURA");
-  cx.fillStyle="#9b9eaa";cx.fillRect(xs0+20,yb,w-170,1.5);tx("Fiscalização Ger. Campo",xs0+20,yb+18,FX(400,14),CK.muted);
-  cx.fillRect(xs0+w-130,yb,110,1.5);tx("Data",xs0+w-130,yb+18,FX(400,14),CK.muted);tx("/       /",xs0+w-75,yb-6,FX(400,18),"#9b9eaa","center")};
+ const assina=yl=>{const SG=12,ys2=Math.max(yl+listH-SIGH,TOP+GH+16+CH+16+SIGH+SG),ys1=ys2-SG-SIGH,xs0=MG,w=LW,yc=TOP+GH+16;
+  cartao(MG,yc,LW,ys1-16-yc,"CONTROLE DAS ATIVIDADES");colunasX(MG+24,yc+46,LW-48,ys1-16-yc-70,M);
+  [[ys1,"Fiscalização Ger. Planejamento"],[ys2,"Fiscalização Ger. Campo"]].forEach(([ys,quem])=>{const yb=ys+SIGH-30;cartao(xs0,ys,w,SIGH,"ASSINATURA");
+   cx.fillStyle="#9b9eaa";cx.fillRect(xs0+20,yb,w-136,1.5);tx(quem,xs0+20,yb+18,FX(400,cabe(quem,w-140,400,14,0,10)),CK.muted);
+   cx.fillRect(xs0+w-100,yb,80,1.5);tx("Data",xs0+w-100,yb+18,FX(400,14),CK.muted);tx("/     /",xs0+w-60,yb-6,FX(400,18),"#9b9eaa","center")})};
  // direita: números
  cartao(RX,TOP,RW,KH,"");
  const kw=(RW-40)/4;[["Total de atividades programadas",M.prog,CK.ink],["Programadas executadas",M.exN,CK.green],["Programadas não executadas",M.naoN,CK.red],["Atividades extras",M.extN,CK.ink]].forEach(([l,v,c],i)=>{const x=RX+20+i*kw;
