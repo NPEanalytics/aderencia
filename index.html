@@ -381,6 +381,11 @@ header{background:var(--head);color:#fff}
 .cgl{display:flex;flex-wrap:wrap;gap:6px}.cgl span,.cgl button{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;background:var(--bg);color:var(--ink)}
 .cgl button{cursor:pointer;border-color:#e5b4b4;background:#fdf1f1;color:#8a2c2c}.cgl button.on{border-color:#2e9e4f;background:#e8f6ee;color:#1e6b3d}.cgl em{font-style:normal;color:var(--muted);font-size:11px;margin-left:4px}
 .cgl.cgv button{border-color:#9fd3b2;background:#e8f6ee;color:#1e6b3d}
+#ponto{position:fixed;inset:0;z-index:150;background:var(--bg,#eceff6);overflow:auto;padding:0 0 30px}#ponto[hidden]{display:none}
+.pt-top{display:flex;align-items:center;gap:12px;background:#324587;color:#fff;padding:12px 16px}.pt-top img{height:34px}.pt-top b{flex:1;font:700 18px var(--disp,inherit);letter-spacing:.04em;text-transform:uppercase}
+.pt-card{max-width:420px;margin:24px auto 0;background:var(--card,#fff);border-radius:12px;padding:18px;display:grid;gap:12px;box-shadow:0 2px 10px rgba(20,30,70,.1)}.pt-card[hidden]{display:none}
+.pt-card h3{margin:0}.pt-card label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}.pt-card input{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+.pt-card .pb{padding:11px;font-size:15px}html.ponto-on body>header,html.ponto-on body>.tabbar,html.ponto-on body>main,html.ponto-on body>footer,html.ponto-on #wtabs,html.ponto-on #side,html.ponto-on #sideBg{display:none!important}
 .pejunta{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:end;margin:0 0 10px;padding:8px 0 0;border-top:1px solid var(--line)}.pejunta[hidden]{display:none}.pejunta label{display:grid;gap:4px;font-size:13px}.pejunta select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 9px;font:inherit;font-size:14px}.pejunta small{grid-column:1/-1}
 .pecampos label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--muted)}
 .pecampos input{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 9px;font:inherit;font-size:14px}
@@ -705,6 +710,12 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 <div id="efv" hidden><div class="efv-top"><div class="brand"><img src="imagens/npelogob.png" alt="NPE"></div><span class="efv-t">Programação</span><button type="button" id="efvSair" hidden>Sair</button></div><div id="efvC"></div></div>
 <!-- Programação diária: ainda sem dados (só a estrutura da página) -->
 <section class="wrap" id="diaria"></section>
+<div id="ponto" hidden><div class="pt-top"><img src="imagens/npelogob.png" alt="NPE"><b>Carregar efetivo</b><button type="button" class="pb" id="ptSair" hidden>Sair</button></div>
+ <div class="pt-card" id="ptLogin"><h3>Entrar</h3><label>Usuário ou e-mail<input id="ptEmail" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex.: ponto@local"></label>
+  <label>Senha<input id="ptSenha" type="password" autocomplete="current-password"></label><button type="button" class="pb pri" id="ptEntrar">Entrar</button><div class="msg" id="ptMsgL"></div></div>
+ <div class="pt-card" id="ptApp" hidden><small id="ptWho"></small><label>Dia do ponto<input id="ptDia" type="date"></label>
+  <button type="button" class="pb pri" id="ptCarga">📋 Carregar planilha do ponto</button><div class="msg" id="ptMsg"></div>
+  <p class="note">Quem não estiver na planilha fica ausente no dia; a programação é atualizada na hora para os planejadores.</p></div></div>
 <div class="panel" id="pLista"><div class="card">
  <h3>Atualizar efetivo pela lista</h3>
  <textarea id="liTxt" rows="10" style="width:100%;font:inherit;font-size:13px" placeholder="Cole aqui: nome completo, matrícula e cargo (uma pessoa por linha, como sai do Excel)"></textarea>
@@ -1743,7 +1754,7 @@ function efvTrava(){ // sem zoom (pinça e toque duplo) e sem seleção/menu de 
  document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
  let ult=0;document.addEventListener("touchend",e=>{const t=Date.now();if(t-ult<320&&!(e.target.closest&&e.target.closest("input,button")))e.preventDefault();ult=t},{passive:false});
  document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false})}
-function efvIniciar(){if(!ehCelular())return;document.documentElement.classList.add("efv-on");$("efv").hidden=false;efvTrava();
+function efvIniciar(){if(!ehCelular()||PONTO)return;document.documentElement.classList.add("efv-on");$("efv").hidden=false;efvTrava();
  let m="";try{m=localStorage.getItem("progsem-mat")||""}catch(e){}
  $("efvSair").onclick=()=>{try{localStorage.removeItem("progsem-mat")}catch(e){}if(EFV.unsub){try{EFV.unsub()}catch(e){}EFV.unsub=null}EFV={mat:"",doc:null,dia:"",unsub:null};efvLogin()};
  if(m)efvAbrir(m,true);else efvLogin()}
@@ -2219,6 +2230,23 @@ function cgAcha(nome,E){const S=cgTk(nome),k=S.join(" "),C=E.map(x=>({x,T:cgTk(x
  if(k.length>=12){r=um(C.filter(o=>cgLev(o.T.join(" "),k)<=2));if(r)return r}return {}}
 // linhas de cabeçalho/rodapé do relatório do ponto não são pessoas
 const cgPessoa=n=>!/^(nome|funcion|colaborador|empregad|relat|ponto|data|empresa|setor|total|pagina|periodo|assinatura|modo|marcac|batida|registro|horario|jornada|departamento|cargo|turno|entrada|saida|situac|observ|legenda|emitido|gerado)/.test(semAc(n))&&cgTk(n).length>=2;
+/* ---------- Modo "ponto" (endereço com ?ponto): tela só para carregar o efetivo do dia ----------
+   Login por e-mail e senha do Firebase (contas criadas no console, ex.: ponto@local; digitar só "ponto" vira ponto@local).
+   Depois do login, escolhe o dia e carrega a planilha; grava na hora (mesma lógica do botão da diária). O acesso real
+   depende das regras do Firestore: a conta precisa estar liberada para ler e gravar a programação. */
+const PONTO=/[?&]ponto\b/i.test(location.search)||/^#ponto$/i.test(location.hash);
+function pontoIniciar(){document.documentElement.classList.add("ponto-on");$("ponto").hidden=false;$("ptDia").value=hojeIso();
+ const entrar=async()=>{let e=$("ptEmail").value.trim(),sn=$("ptSenha").value;if(e&&!e.includes("@"))e+="@local";if(!e||!sn){$("ptMsgL").textContent="Informe usuário e senha.";return}
+  $("ptMsgL").textContent="Entrando…";try{if(!window.firebase||!firebase.apps.length)throw new Error("Firebase não carregou (sem internet?)");await firebase.auth().signInWithEmailAndPassword(e,sn);$("ptSenha").value="";$("ptMsgL").textContent=""}
+  catch(x){$("ptMsgL").textContent=/wrong-password|invalid-credential|user-not-found|invalid-email|invalid-login/.test(x.code||"")?"Usuário ou senha incorretos.":"Não foi possível entrar: "+(x.message||x.code)}};
+ $("ptEntrar").onclick=entrar;$("ptSenha").addEventListener("keydown",e=>{if(e.key==="Enter")entrar()});
+ $("ptSair").onclick=()=>{try{firebase.auth().signOut()}catch(e){}};
+ $("ptCarga").onclick=()=>{const d=$("ptDia").value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){$("ptMsg").textContent="Escolha o dia.";return}
+  if(!ready){$("ptMsg").textContent="Aguarde: carregando a programação…";return}if(RO||DENIED){$("ptMsg").textContent="Esta conta não tem permissão para gravar.";return}
+  const sd=semanaDoDia(d);if(!sd){$("ptMsg").textContent="Esse dia não pertence a uma semana cadastrada na programação.";return}DIA=d;$("ptMsg").textContent="";$("cgFile").click()};
+ const ui=()=>{const on=!!FBU;$("ptLogin").hidden=on;$("ptApp").hidden=!on;$("ptSair").hidden=!on;if(!on)return;
+  $("ptWho").textContent="Conectado como "+(FBU.email||"")+" · "+(DENIED?"sem acesso à programação (peça a liberação do e-mail)":ready?"programação carregada":"carregando a programação…");$("ptCarga").disabled=!ready||DENIED||RO};
+ ui();setInterval(ui,700)}
 let CG=null,CG_IGN=[];try{CG_IGN=JSON.parse(sessionStorage.getItem("progsem-ign")||"[]")||[]}catch(e){} // só nesta aba do navegador
 const cgNomeTc=n=>String(n||"").toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace(/\s(D[aeo]s?|E)(?=\s)/g,m=>m.toLowerCase());
 const cgIgn=()=>CG_IGN.filter(l=>cgPessoa(l.nome)&&!EFET().some(x=>(l.cpf&&x.mat===l.cpf)||semAc(x.nome)===semAc(cgNomeTc(l.nome)))); // CG_IGN: pessoas da última planilha sem cadastro (só na memória deste aparelho), para o “+ Pessoa”
@@ -2405,7 +2433,8 @@ $("bPerfil").title=u?"Conta: "+(u.email||""):"Conta";
 }
 async function boot(){
  render();
- if(ehCelular()){ // celular: o app tem SÓ a visualização do efetivo (não entra no modo de edição)
+ if(PONTO)pontoIniciar();
+ if(ehCelular()&&!PONTO){ // celular: o app tem SÓ a visualização do efetivo (não entra no modo de edição)
   if(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey&&window.firebase){try{npeInitFB();DB=firebase.firestore();FB=true}catch(e){}}
   efvIniciar();return}
  const cfg=window.FIREBASE_CONFIG;if(cfg&&cfg.apiKey&&window.firebase){bootFirebase();return}
@@ -2437,7 +2466,7 @@ function presEnvia(ja){if(!PRES.on||!FBU||!DB)return;const agora=Date.now(),falt
  clearTimeout(PRES.tm);PRES.tm=null;PRES.last=agora;const a=agora-PRES.acaoT<4000?PRES.acao:"";
  DB.doc("presenca/"+presId()).set({n:presNome(FBU),x:+PRES.x.toFixed(4),y:Math.round(PRES.y),k:presCtx(),a,t:agora}).catch(e=>{if(e&&e.code==="permission-denied"){presPara();aviso("As setas de quem está mexendo não funcionam ainda: falta liberar “presenca” nas regras do Firestore.",null,null,10000)}})}
 function presPara(){PRES.on=false;if(PRES.unsub){try{PRES.unsub()}catch(e){}PRES.unsub=null}PRES.outros={};$("pres").innerHTML=""}
-function presInicia(){if(ehCelular()||!FB||!FBU||DENIED||PRES.on)return;PRES.on=true;
+function presInicia(){if(PONTO||ehCelular()||!FB||!FBU||DENIED||PRES.on)return;PRES.on=true;
  PRES.unsub=DB.collection("presenca").onSnapshot(q=>{const m={},me=presId(),agora=Date.now();q.docs.forEach(d=>{if(d.id===me)return;const v=d.data();
    if(!PRES.limpo&&agora-(v.t||0)>6*3600e3){d.ref.delete().catch(()=>{});return} // limpa setas velhas
    m[d.id]=v});PRES.limpo=true;PRES.outros=m;presDesenha()},e=>{presPara();if(e&&e.code==="permission-denied")aviso("As setas de quem está mexendo não funcionam ainda: falta liberar “presenca” nas regras do Firestore.",null,null,10000)});
