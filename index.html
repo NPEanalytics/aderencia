@@ -2104,7 +2104,7 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
   let gy=y+altTopo(it);
   if(!C.length)T("Nenhuma pessoa escalada.",ex,gy+24,"italic "+F(400,19),XC.mut);
   C.forEach((c,i)=>{const cx2=ex+(i%COLS)*(CW+GAP),cy=gy+Math.floor(i/COLS)*(CH+NM+GAP);foto(c.p,cx2,cy,CW,CH);
-   if(c.enc){g.strokeStyle=XC.amb;g.lineWidth=5;g.strokeRect(cx2-1.5,cy-1.5,CW+3,CH+3);g.fillStyle=XC.amb;g.fillRect(cx2-4,cy+CH-24,CW+8,24);T(c.enc,cx2+CW/2,cy+CH-7,F(700,14,1),XC.ink,"center")} // encarregado em destaque
+   if(c.enc){g.strokeStyle="#111";g.lineWidth=5;g.strokeRect(cx2-1.5,cy-1.5,CW+3,CH+3);g.fillStyle="#111";g.fillRect(cx2-4,cy+CH-24,CW+8,24);T(c.enc,cx2+CW/2,cy+CH-7,F(700,14,1),"#fff","center")} // encarregado em destaque
    T(corta((c.nome||"").toUpperCase(),CW,F(700,15)),cx2+CW/2,cy+CH+19,F(700,15),XC.ink,"center");T(corta(String(c.cargo||"").toUpperCase(),CW,F(400,13)),cx2+CW/2,cy+CH+37,F(400,13),XC.mut,"center")});
   const rows=Math.ceil(C.length/COLS);gy+=(rows?rows*(CH+NM)+(rows-1)*GAP:34);
   if(t.length){gy+=14;t.forEach((L,i)=>{if(i)gy+=6;L.forEach((l,k)=>{gy+=22;if(!k){g.fillStyle=XC.teal;g.beginPath();g.arc(ex+9,gy-8,5,0,Math.PI*2);g.fill()}T(l,TPX,gy,fTP);gy+=6})})}};
