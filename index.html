@@ -713,7 +713,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 <!-- Programação diária: ainda sem dados (só a estrutura da página) -->
 <section class="wrap" id="diaria"></section>
 <div id="ponto" hidden><div class="pt-top"><img src="imagens/npelogob.png" alt="NPE"><b>Carregar efetivo</b><button type="button" class="pb" id="ptSair" hidden>Sair</button></div>
- <div class="pt-card" id="ptLogin"><h3>Entrar</h3><label>Usuário<input id="ptEmail" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex.: adm"></label>
+ <div class="pt-card" id="ptLogin"><h3>Entrar</h3><label>Usuário<input id="ptEmail" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
   <label>Senha<input id="ptSenha" type="password" autocomplete="current-password"></label><button type="button" class="pb pri" id="ptEntrar">Entrar</button><div class="msg" id="ptMsgL"></div></div>
  <div class="pt-card" id="ptApp" hidden><small id="ptWho"></small><label>Dia do ponto<input id="ptDia" type="date"></label>
   <button type="button" class="pb pri" id="ptCarga">📋 Carregar planilha do ponto</button><div class="msg" id="ptMsg"></div>
@@ -1736,7 +1736,7 @@ function escalaDe(p,cache){const E=EFET(),hj=hojeIso(),dias={};cache=cache||{};
   dias[iso]=dias[iso]||{st:""};dias[iso].todos=L}
  return {sab:SAB?1:0,dom:DOMG?1:0,mat:matN(p.mat),nome:p.nome||"",cargo:p.cargo?cargoBase(p.cargo):"",eq:eqNome(eqPes(p)),dias}}
 const ESC={};let escT=null,escRun=false,escAviso=false;
-function agendaEscala(){if(!FB||!FBU||RO||DENIED||!DB)return;clearTimeout(escT);escT=setTimeout(publicaEscala,2500)}
+function agendaEscala(){if(PONTO||!FB||!FBU||RO||DENIED||!DB)return;clearTimeout(escT);escT=setTimeout(publicaEscala,2500)}
 let escOk=false;
 async function publicaEscala(){if(escRun){agendaEscala();return}escRun=true;let n=0,tot=0;const cache={};
  try{for(const p of EFET()){const m=matN(p.mat)||matN(matPorNome(p.nome));if(!m)continue;tot++;const o=escalaDe(p,cache);o.mat=m;const j=JSON.stringify(o);if(ESC[m]===j)continue;
@@ -1756,16 +1756,35 @@ function efvTrava(){ // sem zoom (pinça e toque duplo) e sem seleção/menu de 
  document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
  let ult=0;document.addEventListener("touchend",e=>{const t=Date.now();if(t-ult<320&&!(e.target.closest&&e.target.closest("input,button")))e.preventDefault();ult=t},{passive:false});
  document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false})}
+/* Celular do efetivo: cada colaborador entra com matrícula + PIN de 4 números (conta matrícula@npe.local no Firebase).
+   No primeiro acesso ele escolhe o PIN (e confirma). As regras do Firestore só deixam cada um ler a própria escala.
+   O Firebase exige senha de 6+ caracteres: o PIN é completado com um texto fixo. Esqueceu o PIN: o responsável apaga a conta
+   em Authentication e a pessoa cria de novo. */
+const efvAuth=()=>FB&&window.firebase&&firebase.apps.length?firebase.auth():null,efvEmail=m=>m+"@npe.local",efvSenha=pin=>"npe#"+pin+"#pin";
 function efvIniciar(){if(!ehCelular()||PONTO)return;document.documentElement.classList.add("efv-on");$("efv").hidden=false;efvTrava();
- let m="";try{m=localStorage.getItem("progsem-mat")||""}catch(e){}
- $("efvSair").onclick=()=>{try{localStorage.removeItem("progsem-mat")}catch(e){}if(EFV.unsub){try{EFV.unsub()}catch(e){}EFV.unsub=null}EFV={mat:"",doc:null,dia:"",unsub:null};efvLogin()};
- if(m)efvAbrir(m,true);else efvLogin()}
-function efvLogin(msg){$("efvSair").hidden=true;$("efvC").innerHTML=`<form class="efv-log" id="efvF"><h2>Olá!</h2><p>Digite sua matrícula para ver em qual atividade você vai estar.</p>
- <input id="efvM" inputmode="numeric" autocomplete="off" placeholder="Matrícula" aria-label="Matrícula"><button class="efv-btn" id="efvB">Entrar</button><div class="efv-msg" id="efvMsg">${msg?esc(msg):""}</div></form><div class="efv-dev">Developer by Pedro Santos</div>`;
- $("efvF").onsubmit=e=>{e.preventDefault();const m=matN($("efvM").value);if(!m){$("efvMsg").textContent="Digite a matrícula.";return}efvAbrir(m)}}
+ $("efvSair").onclick=()=>{try{localStorage.removeItem("progsem-mat")}catch(e){}if(EFV.unsub){try{EFV.unsub()}catch(e){}EFV.unsub=null}EFV={mat:"",doc:null,dia:"",unsub:null};const a=efvAuth();if(a)a.signOut();efvLogin()};
+ const a=efvAuth();if(!a){let m="";try{m=localStorage.getItem("progsem-mat")||""}catch(e){}if(m)efvAbrir(m,true);else efvLogin();return}
+ let primeira=true;a.onAuthStateChanged(u=>{const m=u&&(/^(\d+)@npe\.local$/i.exec(u.email||"")||[])[1];if(m){if(EFV.mat!==m||!EFV.doc)efvAbrir(m,true)}else if(primeira||!EFV.doc)efvLogin();primeira=false})}
+function efvLogin(msg){$("efvSair").hidden=true;let m0="";try{m0=localStorage.getItem("progsem-mat")||""}catch(e){}const comPin=!!efvAuth();
+ $("efvC").innerHTML=`<form class="efv-log" id="efvF"><h2>Olá!</h2><p>Digite sua matrícula${comPin?" e o seu PIN de 4 números":""} para ver em qual atividade você vai estar.</p>
+ <input id="efvM" inputmode="numeric" autocomplete="username" placeholder="Matrícula" aria-label="Matrícula" value="${esc(m0)}">
+ ${comPin?`<input id="efvP" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="PIN" aria-label="PIN de 4 números" style="margin-top:10px">
+ <input id="efvP2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="Confirme o PIN" aria-label="Confirme o PIN" style="margin-top:10px" hidden>`:""}
+ <button class="efv-btn" id="efvB">Entrar</button><div class="efv-msg" id="efvMsg">${msg?esc(msg):""}</div></form><div class="efv-dev">Developer by Pedro Santos</div>`;
+ const fim=t=>{$("efvMsg").textContent=t||"";const b=$("efvB");b.disabled=false;b.textContent=$("efvP2")&&!$("efvP2").hidden?"Criar PIN e entrar":"Entrar"};
+ $("efvF").onsubmit=async e=>{e.preventDefault();const m=matN($("efvM").value);if(!m){fim("Digite a matrícula.");return}const a=efvAuth();if(!a){efvAbrir(m);return}
+  const pin=$("efvP").value.trim(),p2=$("efvP2");if(!/^\d{4}$/.test(pin)){fim("O PIN tem 4 números.");return}
+  const b=$("efvB");b.disabled=true;b.textContent="Entrando…";try{localStorage.setItem("progsem-mat",m)}catch(x){}
+  if(p2.hidden){try{await a.signInWithEmailAndPassword(efvEmail(m),efvSenha(pin));return}
+   catch(x){const c=x.code||"";if(/too-many-requests/.test(c)){fim("Muitas tentativas. Aguarde alguns minutos.");return}
+    if(/network/.test(c)){fim("Sem internet. Conecte e tente de novo.");return}
+    p2.hidden=false;p2.value="";p2.focus();fim("Primeiro acesso? Confirme o PIN que você escolheu. (Se você já tem PIN, o PIN digitado está errado.)");return}}
+  if(p2.value!==pin){fim("Os PINs não são iguais. Digite de novo.");p2.value="";return}
+  try{const r=await a.createUserWithEmailAndPassword(efvEmail(m),efvSenha(pin));EFV.novo=r.user}
+  catch(x){const c=x.code||"";p2.hidden=true;fim(/email-already-in-use/.test(c)?"PIN incorreto. Esqueceu? Peça à programação para zerar o seu PIN.":/too-many-requests/.test(c)?"Muitas tentativas. Aguarde alguns minutos.":"Não foi possível criar o PIN ("+(c||"erro")+").")}}}
 function efvAbrir(m,auto){EFV.mat=m;if(!auto){const b=$("efvB");if(b){b.disabled=true;b.textContent="Entrando…"}}
  const ok=doc=>{EFV.doc=doc;try{localStorage.setItem("progsem-mat",m)}catch(e){}efvRender()};
- const nao=()=>{try{localStorage.removeItem("progsem-mat")}catch(e){}efvLogin("Matrícula "+m+" não encontrada. Confira o número. Se estiver certo, a programação ainda não publicou para o celular.")};
+ const nao=()=>{try{localStorage.removeItem("progsem-mat")}catch(e){}const a=efvAuth();if(a&&a.currentUser){const u=a.currentUser;(EFV.novo===u?u.delete():Promise.resolve()).catch(()=>{}).finally(()=>a.signOut())}EFV.novo=null;efvLogin("Matrícula "+m+" não encontrada. Confira o número. Se estiver certo, a programação ainda não publicou para o celular.")};
  if(FB&&DB){if(EFV.unsub){try{EFV.unsub()}catch(e){}}
   EFV.unsub=DB.doc("escala/"+m).onSnapshot(s=>{if(!s.exists){if(s.metadata&&s.metadata.fromCache&&navigator.onLine)return;if(!EFV.doc)nao();return}ok(s.data())},e=>{if(EFV.doc)return;try{localStorage.removeItem("progsem-mat")}catch(x){}
    efvLogin(!navigator.onLine?"Sem internet. Conecte e tente de novo.":e&&e.code==="permission-denied"?"O acesso pelo celular ainda não foi liberado. Avise a programação (regras do Firebase).":"Não consegui abrir agora ("+((e&&e.code)||"erro")+"). Tente de novo.")})}
@@ -2279,7 +2298,7 @@ function cgRender(){const o=CG,ord=(a,b)=>String(a.nome||"").localeCompare(Strin
 // grava no dia: quem veio fica disponível; ausentes saem das atividades do dia. Usa a semana atual do banco (o objeto pode ter sido trocado pela sincronização)
 function cgAplicar(){const o=CG,sd=o&&semanaDoDia(o.dia);if(!sd||RO)return;snap();const al=alocDia(sd.w,sd.d,true),a=ausDia(sd.w,sd.d,true),E=EFET(),pe=id=>E.find(x=>x.id===id);
  const sai=id=>{if(!a.includes(id))a.push(id);Object.keys(al).forEach(k=>{al[k]=al[k].filter(x=>x!==id);if(!al[k].length)delete al[k]})};
- o.lig.forEach(v=>{if(o.falt.has(v.p.id)){sai(v.p.id);return}const i=a.indexOf(v.p.id);if(i>=0)a.splice(i,1);const p=pe(v.p.id);if(p&&v.h&&!String(p.cpfh||"").startsWith("p2:")&&!E.some(x=>x.cpfh===v.h))p.cpfh=v.h}); // aprende o CPF (hash) de quem foi ligado pelo nome
+ o.lig.forEach(v=>{if(o.falt.has(v.p.id)){sai(v.p.id);return}const i=a.indexOf(v.p.id);if(i>=0)a.splice(i,1);const p=pe(v.p.id);if(!PONTO&&p&&v.h&&!String(p.cpfh||"").startsWith("p2:")&&!E.some(x=>x.cpfh===v.h))p.cpfh=v.h}); // aprende o CPF (hash) de quem foi ligado pelo nome
  o.fora.forEach(q=>{const id=q.id;if(o.pres.has(id)){const i=a.indexOf(id);if(i>=0)a.splice(i,1);return}
   sai(id)});
  if(!a.length)delete sd.w.ausente[sd.d];save();render()}
@@ -2410,6 +2429,8 @@ async function bootFirebase(){
  auth.getRedirectResult().catch(()=>{});
  const stop=()=>{unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];clearTimeout(lt);if(fotoUnsub){try{fotoUnsub()}catch(e){}fotoUnsub=null}fotoWeek=null;FOTOS={};if(outrasUnsub){try{outrasUnsub()}catch(e){}outrasUnsub=null}outrasKey=null;OUTRAS={}};
  auth.onAuthStateChanged(u=>{
+  if(u&&!PONTO&&/@npe\.local$/i.test(u.email||"")){ // contas internas (ponto e colaboradores) não usam o site de programação
+   if(/^\d+@/.test(u.email||"")){auth.signOut();return}location.replace(location.pathname+"?ponto");return}
   FBU=u;stop();DENIED=false;ready=false;SYNC={};S.semanas=[];hist=[];fut=[];histUI();RO=!u;ROSTOS={};EFETIVO_INICIAL=[];_matNome=null;BASE.ok=false;
   bL.hidden=!!u;bL.textContent="Entrar com Google";$("perfil").hidden=!u;$("pMenu").hidden=true;who.textContent=u?(u.email||""):"";who.title=who.textContent;
 $("bPerfil").title=u?"Conta: "+(u.email||""):"Conta";
