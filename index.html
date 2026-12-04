@@ -2098,9 +2098,9 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
  const ag=new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
  T(`Gerado em ${ag}`+(best.k<.999?` · reduzido para caber (${Math.round(best.k*100)}%)`:""),X0,XDH-28,F(400,22),XC.ft);T("Developer by Pedro Santos",XDW-X0,XDH-28,F(400,22),XC.ft,"right");
  // desenho das colunas
- const foto=(p,x,y,w,h)=>{const im=p&&IM[p.id];if(im&&im.naturalWidth){const s=Math.max(w/im.naturalWidth,h/im.naturalHeight),sw=w/s,sh=h/s;g.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)*.25,sw,sh,x,y,w,h)}
+ const foto=(p,x,y,w,h,cor)=>{g.save();rr(x,y,w,h,12);g.clip();const im=p&&IM[p.id];if(im&&im.naturalWidth){const s=Math.max(w/im.naturalWidth,h/im.naturalHeight),sw=w/s,sh=h/s;g.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)*.25,sw,sh,x,y,w,h)}
   else{g.fillStyle=XC.bg;g.fillRect(x,y,w,h);g.fillStyle=XC.ph;const r=Math.min(w,h)*.2;g.beginPath();g.arc(x+w/2,y+h*.38,r,0,Math.PI*2);g.fill();g.beginPath();g.ellipse(x+w/2,y+h*.9,r*1.7,h*.22,0,Math.PI,0);g.fill()}
-  g.strokeStyle=XC.teal;g.lineWidth=2;g.strokeRect(x,y,w,h)};
+  g.restore();g.strokeStyle=cor||XC.teal;g.lineWidth=cor?4:2;rr(x,y,w,h,12);g.stroke()}; // cartinha com bordas arredondadas
  const veiculo=(x,y,bus)=>{g.strokeStyle="#fff";g.lineWidth=2.5;g.beginPath();
   if(bus){x-=14;rr(x,y-3,72,30,6);g.stroke();[[4,13],[19,13],[34,13]].forEach(([d,w])=>{g.strokeRect(x+d,y+2,w,10)});g.strokeRect(x+51,y+2,7,20);g.strokeRect(x+62,y+2,7,10);g.beginPath();g.moveTo(x,y+17);g.lineTo(x+49,y+17);g.stroke();x+=8} // ônibus: corpo comprido, janelas, porta e para-brisa
   else{g.moveTo(x,y+26);g.lineTo(x,y);g.lineTo(x+36,y);g.lineTo(x+52,y+12);g.lineTo(x+52,y+26);g.closePath();g.stroke();g.beginPath();g.moveTo(x,y+12);g.lineTo(x+50,y+12);g.moveTo(x+22,y);g.lineTo(x+22,y+12);g.stroke()}
@@ -2113,8 +2113,7 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
   T(corta(it.sec.toUpperCase()+(r.ativo&&r.ativo!=="-"?"  ·  ATIVO "+String(r.ativo).toUpperCase():"")+(r.lider?"  ·  LÍDER "+String(r.lider).toUpperCase():""),BW-PAD-lx,fSEC),lx,ry,fSEC,XC.mut);
   let gy=y+altTopo(it);
   if(!C.length)T("Nenhuma pessoa escalada.",ex,gy+24,"italic "+F(400,19),XC.mut);
-  C.forEach((c,i)=>{const cx2=ex+(i%COLS)*(CW+GAP),cy=gy+Math.floor(i/COLS)*(CH+NM+GAP);foto(c.p,cx2,cy,CW,CH);
-   if(c.enc){g.strokeStyle="#111";g.lineWidth=5;g.strokeRect(cx2-1.5,cy-1.5,CW+3,CH+3);g.fillStyle="#111";g.fillRect(cx2-4,cy+CH-24,CW+8,24);T(c.enc,cx2+CW/2,cy+CH-7,F(700,14,1),"#fff","center")} // encarregado em destaque
+  C.forEach((c,i)=>{const cx2=ex+(i%COLS)*(CW+GAP),cy=gy+Math.floor(i/COLS)*(CH+NM+GAP);foto(c.p,cx2,cy,CW,CH,c.enc?"#111":""); // encarregado: só o contorno preto
    T(corta((c.nome||"").toUpperCase(),CW,F(700,15)),cx2+CW/2,cy+CH+19,F(700,15),XC.ink,"center");T(corta(String(c.cargo||"").toUpperCase(),CW,F(400,13)),cx2+CW/2,cy+CH+37,F(400,13),XC.mut,"center")});
   const rows=Math.ceil(C.length/COLS);gy+=(rows?rows*(CH+NM)+(rows-1)*GAP:34);
   if(t.length){gy+=14;t.forEach((L,i)=>{if(i)gy+=6;L.forEach((l,k)=>{gy+=22;if(!k){g.fillStyle=XC.teal;g.beginPath();g.arc(ex+9,gy-8,5,0,Math.PI*2);g.fill()}T(l,TPX,gy,fTP);gy+=6})})}};
