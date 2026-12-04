@@ -1732,8 +1732,6 @@ function escalaDe(p,cache){const E=EFET(),hj=hojeIso(),dias={};cache=cache||{};
    atv.push({sec:sc.nome||"",desc:r.desc||"",ativo:r.ativo&&r.ativo!=="-"?r.ativo:"",nota:r.nota&&r.nota!=="-"?r.nota:"",local:r.site||"",lider:r.lider||"",txt:tx[r.uid]||"",
     u:r.uid,equipe:ids.map(x=>E.find(q=>q.id===x)).filter(Boolean).map(q=>pesQ(q,q.id===p.id))})}));
   dias[iso]={st:"",atv}}
- for(let k=-1;k<=6;k++){const iso=addDays(hj,k);if(!(iso in cache))cache[iso]=linhaDia(iso);const L=cache[iso];if(!L||!L.atv.length)continue;
-  dias[iso]=dias[iso]||{st:""};dias[iso].todos=L}
  return {sab:SAB?1:0,dom:DOMG?1:0,mat:matN(p.mat),nome:p.nome||"",cargo:p.cargo?cargoBase(p.cargo):"",eq:eqNome(eqPes(p)),dias}}
 const ESC={};let escT=null,escRun=false,escAviso=false;
 function agendaEscala(){if(PONTO||!FB||!FBU||RO||DENIED||!DB)return;clearTimeout(escT);escT=setTimeout(publicaEscala,2500)}
@@ -1809,7 +1807,7 @@ function efvRender(){const o=EFV.doc;if(!o)return;efvRostos(o);$("efvSair").hidd
   <dl>${a.ativo?`<dt>Ativo</dt><dd>${esc(a.ativo)}</dd>`:""}${a.local?`<dt>Local</dt><dd>${esc(a.local)}</dd>`:""}${a.lider?`<dt>Líder</dt><dd>${esc(a.lider)}</dd>`:""}${a.nota?`<dt>Nota</dt><dd>${esc(a.nota)}</dd>`:""}</dl>
   ${a.txt?`<div class="tx">${esc(a.txt)}</div>`:""}${a.equipe&&a.equipe.length?`<div class="efv-h" style="font-size:13px;margin:6px 0 8px">Equipe escalada · ${a.equipe.length}</div><div class="efv-eq">${a.equipe.map(q=>efvCarta(q,o.mat)).join("")}</div>`:""}</div>`).join("");
  // escalação completa do dia: todas as atividades com as cartinhas
- const T=v&&v.todos,meus=new Set(((v&&v.atv)||[]).map(a=>a.u).filter(Boolean));
+ const T=null,meus=new Set(((v&&v.atv)||[]).map(a=>a.u).filter(Boolean));
  if(T&&T.atv&&T.atv.length){const outras=T.atv.filter(a=>!meus.has(a.u)),tot=T.atv.reduce((n,a)=>n+a.eq.length,0);
   corpo+=`<div class="efv-esc"><div class="efv-h efv-esch">Escalação do dia<small>${T.atv.length} ${T.atv.length>1?"atividades":"atividade"} · ${tot} ${tot>1?"pessoas":"pessoa"}</small></div>
    ${outras.map(a=>`<div class="efv-blk">${a.sec?`<div class="sec">${esc(a.sec)}</div>`:""}<h4>${esc(a.desc||"(sem descrição)")}</h4>${[a.ativo&&"Ativo "+a.ativo,a.local].filter(Boolean).length?`<div class="efv-bm">${esc([a.ativo&&"Ativo "+a.ativo,a.local].filter(Boolean).join(" · "))}</div>`:""}
