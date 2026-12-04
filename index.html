@@ -269,6 +269,7 @@ header{background:var(--head);color:#fff}
 .pess{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;max-height:calc(100vh - 210px);overflow-y:auto;scrollbar-gutter:stable;padding:20px 6px 18px}
 .dsplit{display:grid;grid-template-columns:minmax(0,1fr) 146px;align-items:start}.dsplit.semaus{grid-template-columns:1fr}
 .dsplit>.pess{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));justify-content:start;overflow-x:hidden}.dsplit>.pess>.pes.fig{width:auto;max-width:none;flex:none;min-width:0} /* as cartinhas se ajustam à largura: sem rolagem lateral */
+#diaria,#pCarga,.fig{-webkit-user-select:none;user-select:none}#diaria img,.fig img{-webkit-user-drag:none;user-drag:none}#diaria input,#diaria textarea,#diaria [contenteditable]{-webkit-user-select:text;user-select:text} /* sem selecionar texto/fotos ao clicar e arrastar (o arrastar das cartinhas continua) */
 .pess{contain:paint}.pess .pes.fig .ffx{right:-2px;bottom:-4px} /* o ícone animado não sai da cartinha nem da lista (evitava barra de rolagem e o layout 'crescendo' no hover) */
 .dsplit>.empty{padding:14px 6px!important}
 .dausc{border-left:2px solid var(--line);padding:0 0 0 10px;align-self:stretch;min-height:200px;display:flex;flex-direction:column}
