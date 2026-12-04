@@ -1233,10 +1233,12 @@ async function expDesenhar(){
  const sl=`SEMANA ${M.w.n}`,fs=FX(700,22,1),sw=twx(sl,fs)+36;cx.fillStyle=CK.amber;rrx(W2-MG-sw,26,sw,44,8);cx.fill();tx(sl,W2-MG-sw/2,56,fs,CK.ink,"center");
  // coluna esquerda: velocímetro + colunas
  cartao(MG,TOP,LW,GH,"ADERÊNCIA SEMANAL",p.periodo||"");gaugeX(MG+20,TOP+52,LW-40,260,M);
- cartao(MG,TOP+GH+16,LW,CH,"CONTROLE DAS ATIVIDADES");colunasX(MG+24,TOP+GH+16+46,LW-48,CH-70,M);
- const assina=yl=>{const ys=Math.max(yl,TOP+GH+16+CH+16),hs=Math.max(SIGH,yl+listH-ys),xs0=MG,w=LW,yb=ys+hs-36;cartao(xs0,ys,w,hs,"ASSINATURA");
-  cx.fillStyle="#9b9eaa";cx.fillRect(xs0+20,yb,w-170,1.5);tx("Fiscalização Ger. Campo",xs0+20,yb+20,FX(400,14),CK.muted);
-  cx.fillRect(xs0+w-130,yb,110,1.5);tx("Data",xs0+w-130,yb+20,FX(400,14),CK.muted);tx("/       /",xs0+w-75,yb-6,FX(400,18),"#9b9eaa","center")};
+ // assinatura: card pequeno (altura fixa) com a base alinhada aos cartões Executadas/Não executadas; o controle das atividades estica até ela
+ const assina=yl=>{const ys=Math.max(yl+listH-SIGH,TOP+GH+16+CH+16),xs0=MG,w=LW,yb=ys+SIGH-30;
+  cartao(MG,TOP+GH+16,LW,ys-16-(TOP+GH+16),"CONTROLE DAS ATIVIDADES");colunasX(MG+24,TOP+GH+16+46,LW-48,ys-16-(TOP+GH+16)-70,M);
+  cartao(xs0,ys,w,SIGH,"ASSINATURA");
+  cx.fillStyle="#9b9eaa";cx.fillRect(xs0+20,yb,w-170,1.5);tx("Fiscalização Ger. Campo",xs0+20,yb+18,FX(400,14),CK.muted);
+  cx.fillRect(xs0+w-130,yb,110,1.5);tx("Data",xs0+w-130,yb+18,FX(400,14),CK.muted);tx("/       /",xs0+w-75,yb-6,FX(400,18),"#9b9eaa","center")};
  // direita: números
  cartao(RX,TOP,RW,KH,"");
  const kw=(RW-40)/4;[["Total de atividades programadas",M.prog,CK.ink],["Programadas executadas",M.exN,CK.green],["Programadas não executadas",M.naoN,CK.red],["Atividades extras",M.extN,CK.ink]].forEach(([l,v,c],i)=>{const x=RX+20+i*kw;
