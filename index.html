@@ -1172,13 +1172,14 @@ function gaugeX(x,y,w,h,M){
  const ang=Math.PI+Math.min(1,Math.max(0,M.v))*Math.PI;cx.save();cx.translate(cxg,cyg);cx.rotate(ang);cx.fillStyle=CK.ink;cx.beginPath();cx.moveTo(0,-7);cx.lineTo(r*.86,0);cx.lineTo(0,7);cx.closePath();cx.fill();cx.restore();
  cx.beginPath();cx.fillStyle=CK.ink;cx.arc(cxg,cyg,12,0,Math.PI*2);cx.fill();
  tx(pct(M.v),cxg,cyg+86,FX(700,76,1),CK.ink,"center");tx(M.lv[0],cxg,cyg+124,FX(700,26),M.lv[2],"center");
- const Z=ZONES(),f=FX(400,18);let tw=0;Z.forEach(z=>tw+=22+twx(z[0],f)+18);let lx=cxg-tw/2;
- Z.forEach(z=>{cx.fillStyle=z[2];cx.fillRect(lx,cyg+152,13,13);tx(z[0],lx+19,cyg+164,f,CK.muted);lx+=22+twx(z[0],f)+18})}
+ const Z=ZONES(),f=FX(400,15);let tw=0;Z.forEach(z=>tw+=19+twx(z[0],f)+12);let lx=cxg-tw/2;
+ Z.forEach(z=>{cx.fillStyle=z[2];cx.fillRect(lx,cyg+152,12,12);tx(z[0],lx+17,cyg+163,f,CK.muted);lx+=19+twx(z[0],f)+12})}
 function colunasX(x,y,w,h,M){
- const V=[["Programadas",M.prog,CK.navy],["Executadas",M.exN,C.lgreen||"#8cc63f"],["Não exec.",M.naoN,CK.red],["Extras",M.extN,CK.amber],["Total exec.",M.exN+M.extN,CK.green]],mx=Math.max(1,...V.map(v=>v[1])),cw=(w-40)/5,base=y+h-40,top=y+40;
+ const V=[["Prog.",M.prog,CK.navy],["Exec.",M.exN,C.lgreen||"#8cc63f"],["Não exec.",M.naoN,CK.red],["Extras",M.extN,CK.amber],["Total exec.",M.exN+M.extN,CK.green]],mx=Math.max(1,...V.map(v=>v[1])),cw=(w-40)/5,base=y+h-40,top=y+40;
  cx.fillStyle="#c7c9d0";cx.fillRect(x,base,w,1.5);
+ const fl=Math.min(...V.map(([l])=>cabe(l,cw+10,600,15,0,9))); // mesmo tamanho de letra em todas
  V.forEach(([l,v,c],i)=>{const bx=x+i*(cw+10),bw=Math.min(62,cw),hh=v?Math.max(.16,v/mx)*(base-top-36):0;cx.fillStyle=c;rrx(bx+(cw-bw)/2,base-hh,bw,hh,4);if(hh)cx.fill();
-  tx(String(v),bx+cw/2,base-hh-10,FX(700,32,1),CK.ink,"center");tx(l,bx+cw/2,base+26,FX(600,cabe(l,cw+8,600,17,0,12)),CK.ink,"center")})}
+  tx(String(v),bx+cw/2,base-hh-10,FX(700,32,1),CK.ink,"center");tx(l,bx+cw/2,base+26,FX(600,fl),CK.ink,"center")})}
 const ATX=146; // altura do texto embaixo das fotos (nº, nome, ativo e status)
 function atvCard(x,y,w,h,a,n,ims){
  sombra(6,2,.06);cx.fillStyle="#fff";rrx(x,y,w,h,12);cx.fill();semS();cx.strokeStyle="#dedfe6";cx.lineWidth=1;rrx(x,y,w,h,12);cx.stroke();
@@ -1208,10 +1209,10 @@ async function expDesenhar(){
  const LX=[...grpU(XA).map(g=>({t:nomeN(g.r),sub:[{t:g.its.map(i=>`${i.dt} ${xs(i.k)===true?"✓":xs(i.k)===false?"✗":"?"}`).join(" · "),b:1,c:CK.teal}]})),...p.extrasItens.map(t=>({t}))];
  const npe=L.filter(i=>st(i.k).feito===false&&st(i.k).resp==="NPE").length,vale=L.filter(i=>st(i.k).feito===false&&st(i.k).resp==="VALE").length;
  // medidas
- const KH=96,MG=24,LW=470,RX=MG+LW+20,TOP=120,cg=14,nA=M.on.length;
+ const KH=96,MG=24,LW=340,RX=MG+LW+20,TOP=120,cg=14,nA=M.on.length;
  cv.width=1600;cv.height=200;cx=cv.getContext("2d");
- const GH=450,CH=360,SIGH=96; // velocímetro, colunas e campo de assinatura (pequeno) na coluna da esquerda
- const leftH=GH+16+CH+12+SIGH,ASP=(PDF_A.pw-2*PDF_A.mg)/(PDF_A.ph-2*PDF_A.mg); // proporção da folha A4 deitada
+ const GH=380,CH=300,SIGH=96; // velocímetro, colunas e campo de assinatura (pequeno) na coluna da esquerda
+ const leftH=GH+16+CH+16+SIGH,ASP=(PDF_A.pw-2*PDF_A.mg)/(PDF_A.ph-2*PDF_A.mg); // proporção da folha A4 deitada
  const med=(W2,cols)=>{const RW=W2-RX-MG,cwid=(RW-40-(cols-1)*cg)/cols,chh=Math.min(Math.round((cwid-20)*.9),520)+ATX,rows=Math.ceil(nA/cols),fotoH=70+(nA?rows*chh+(rows-1)*cg:60)+20;
   const lw=(RW-2*16)/3,altL=it=>{let h=0;it.forEach(i=>{h+=quebra(i.t,lw-40-24,FX(700,17)).length*22;(i.sub||[]).forEach(sb=>h+=quebra(sb.t,lw-40-24,FX(400,15)).length*20);h+=12});return h};
   const listH=Math.max(160,96+Math.max(altL(LE),altL(LN),altL(LX),40)),rightH=KH+16+fotoH+16+listH;
@@ -1231,11 +1232,11 @@ async function expDesenhar(){
  tx(`${p.nome} · Semana ${M.w.n}`,lx,52,FX(700,34,1),"#fff");tx(`Programação NPE · ${ddmm(M.w.ini)} a ${ddmm(addDays(M.w.ini,5))}/${M.w.ini.slice(0,4)}${p.periodo?" · medição "+p.periodo:""}`,lx,80,FX(400,19),"#d6daed");
  const sl=`SEMANA ${M.w.n}`,fs=FX(700,22,1),sw=twx(sl,fs)+36;cx.fillStyle=CK.amber;rrx(W2-MG-sw,26,sw,44,8);cx.fill();tx(sl,W2-MG-sw/2,56,fs,CK.ink,"center");
  // coluna esquerda: velocímetro + colunas
- cartao(MG,TOP,LW,GH,"ADERÊNCIA SEMANAL",p.periodo||"");gaugeX(MG+20,TOP+52,LW-40,320,M);
+ cartao(MG,TOP,LW,GH,"ADERÊNCIA SEMANAL",p.periodo||"");gaugeX(MG+20,TOP+52,LW-40,260,M);
  cartao(MG,TOP+GH+16,LW,CH,"CONTROLE DAS ATIVIDADES");colunasX(MG+24,TOP+GH+16+46,LW-48,CH-70,M);
- {const ys=TOP+GH+16+CH+12,xs0=MG,w=LW;cartao(xs0,ys,w,SIGH,"ASSINATURA");
-  cx.fillStyle="#9b9eaa";cx.fillRect(xs0+20,ys+64,w-190,1.5);tx("Fiscalização Ger. Campo",xs0+20,ys+84,FX(400,14),CK.muted);
-  cx.fillRect(xs0+w-150,ys+64,130,1.5);tx("Data",xs0+w-150,ys+84,FX(400,14),CK.muted);tx("/       /",xs0+w-85,ys+58,FX(400,18),"#9b9eaa","center")}
+ const assina=yl=>{const ys=Math.max(yl,TOP+GH+16+CH+16),hs=Math.max(SIGH,yl+listH-ys),xs0=MG,w=LW,yb=ys+hs-36;cartao(xs0,ys,w,hs,"ASSINATURA");
+  cx.fillStyle="#9b9eaa";cx.fillRect(xs0+20,yb,w-170,1.5);tx("Fiscalização Ger. Campo",xs0+20,yb+20,FX(400,14),CK.muted);
+  cx.fillRect(xs0+w-130,yb,110,1.5);tx("Data",xs0+w-130,yb+20,FX(400,14),CK.muted);tx("/       /",xs0+w-75,yb-6,FX(400,18),"#9b9eaa","center")};
  // direita: números
  cartao(RX,TOP,RW,KH,"");
  const kw=(RW-40)/4;[["Total de atividades programadas",M.prog,CK.ink],["Programadas executadas",M.exN,CK.green],["Programadas não executadas",M.naoN,CK.red],["Atividades extras",M.extN,CK.ink]].forEach(([l,v,c],i)=>{const x=RX+20+i*kw;
@@ -1246,7 +1247,7 @@ async function expDesenhar(){
  if(!nA)tx("Nenhuma atividade incluída.",RX+20,y+100,FX(400,18),CK.muted);
  M.on.forEach((a,i)=>{const r=Math.floor(i/cols),c=i%cols;atvCard(RX+20+c*(cwid+cg),y+60+r*(chh+cg),cwid,chh,a,i+1,fotos[a.g]||[])});
  for(let r=1;r<rows;r++)BRK.push(y+60+r*(chh+cg)-cg/2);
- y+=fotoH+16;BRK.push(y-8);
+ y+=fotoH+16;BRK.push(y-8);assina(y);
  // direita: listas
  [["EXECUTADAS",LE,String(M.exN)],["NÃO EXECUTADAS",LN,`NPE ${npe} · Vale ${vale}`],["OPORTUNIDADES / EXTRA",LX,String(M.extN)]].forEach(([t,it,d],i)=>{const x=RX+i*(lw+16),o=cartao(x,y,lw,listH,t,d);
   if(it.length)listaX(x+20,y+58+o,lw-40,it,17,22);else tx("Nenhuma.",x+20,y+80+o,FX(400,17),CK.muted)});
