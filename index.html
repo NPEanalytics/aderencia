@@ -381,7 +381,6 @@ header{background:var(--head);color:#fff}
 .cgl{display:flex;flex-wrap:wrap;gap:6px}.cgl span,.cgl button{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;background:var(--bg);color:var(--ink)}
 .cgl button{cursor:pointer;border-color:#e5b4b4;background:#fdf1f1;color:#8a2c2c}.cgl button.on{border-color:#2e9e4f;background:#e8f6ee;color:#1e6b3d}.cgl em{font-style:normal;color:var(--muted);font-size:11px;margin-left:4px}
 .cgl.cgv button{border-color:#9fd3b2;background:#e8f6ee;color:#1e6b3d}
-.peign{display:grid;gap:4px;font-size:13px;margin:0 0 8px}.peign[hidden]{display:none}.peign select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 9px;font:inherit;font-size:14px}
 .pejunta{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:end;margin:0 0 10px;padding:8px 0 0;border-top:1px solid var(--line)}.pejunta[hidden]{display:none}.pejunta label{display:grid;gap:4px;font-size:13px}.pejunta select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 9px;font:inherit;font-size:14px}.pejunta small{grid-column:1/-1}
 .pecampos label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--muted)}
 .pecampos input{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 9px;font:inherit;font-size:14px}
@@ -715,7 +714,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 </div></div>
 <div class="panel" id="pPessoa"><div class="card">
  <h3 id="peTit">Pessoa do efetivo</h3>
- <label class="peign" id="peIgnL" hidden>Da planilha do ponto (sem cadastro)<select id="peIgn"></select></label>
+ <datalist id="peIgnD"></datalist>
  <div class="pef"><label class="peft" title="Trocar a foto"><img id="peImg" alt=""><span id="peSem">+ Foto</span><input type="file" id="peFile" accept="image/*" hidden></label>
   <div class="pecampos"><label>Nome<input id="peNome" type="text" maxlength="60" autocomplete="off"></label><label>Cargo<input id="peCargo" type="text" maxlength="60" autocomplete="off"></label><label>Matrícula<input id="peMat" type="text" inputmode="numeric" maxlength="12" autocomplete="off"></label><label>CPF <small id="peCpfSt" style="font-weight:400"></small><input id="peCpf" type="text" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="só para ligar a planilha de ponto"></label><label>Equipe<select id="peEq"><option value="">Automático (pintores, Fábio e Gustavo ajudante: LTPAC; técnicos: nenhuma; demais: LTREC)</option><option value="REC">LTREC</option><option value="PAC">LTPAC</option><option value="-">Nenhuma</option></select></label></div></div>
  <div class="pejunta" id="peJunta"><label>Juntar com cadastro duplicado da mesma pessoa<select id="peJSel"></select></label><button class="pb" id="peJOk" type="button">Juntar</button>
@@ -2124,7 +2123,7 @@ $("xdWa").onclick=async()=>{
 $("xdTxt").onclick=xdWaTexto;
 // cadastro de pessoa
 function abrePessoa(id){PEID=id;const p=id?EFET().find(x=>x.id===id):null;peFoto=p&&p.foto||"";const peRosto=p&&!peFoto?fotoPes(p):"";
- $("peTit").textContent=p?"Editar pessoa":"Nova pessoa do efetivo";$("peNome").value=p?p.nome||"":"";$("peCargo").value=p?p.cargo||"":"";$("peMat").value=p?p.mat||"":"";$("peCpf").value="";const ign=p?[]:cgIgn();$("peIgnL").hidden=!ign.length;$("peIgn").innerHTML=`<option value="">Escolha quem foi ignorado na planilha…</option>`+ign.map((l,i)=>`<option value="${i}">${esc(l.nome)}</option>`).join("");$("peCpfSt").textContent=p&&p.cpfh?"· cadastrado (oculto); digite para trocar":"";$("peEq").value=p&&p.eq||"";
+ $("peTit").textContent=p?"Editar pessoa":"Nova pessoa do efetivo";$("peNome").value=p?p.nome||"":"";$("peCargo").value=p?p.cargo||"":"";$("peMat").value=p?p.mat||"":"";$("peCpf").value="";const ign=p?[]:cgIgn();$("peIgnD").innerHTML=ign.map(l=>`<option value="${esc(cgNomeTc(l.nome))}">`).join("");if(ign.length)$("peNome").setAttribute("list","peIgnD");else $("peNome").removeAttribute("list");$("peCpfSt").textContent=p&&p.cpfh?"· cadastrado (oculto); digite para trocar":"";$("peEq").value=p&&p.eq||"";
  $("peImg").src=peFoto||peRosto;$("peSem").hidden=!!(peFoto||peRosto);$("peDel").hidden=!p;$("peDel").dataset.c="";$("peDel").textContent="Excluir pessoa";peJuntaUI(p);$("peMsg").textContent="";open("pPessoa");$("peNome").focus()}
 $("peFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const im=await lerImagem(f);peFoto=reduzir(im,160,.8);URL.revokeObjectURL(im.src);$("peImg").src=peFoto;$("peSem").hidden=true}catch(err){$("peMsg").textContent="Não foi possível ler a foto."}e.target.value=""};
 $("peOk").onclick=async()=>{const nome=$("peNome").value.trim(),cargo=$("peCargo").value.trim(),mat=$("peMat").value.replace(/\D/g,""),cpf=$("peCpf").value.replace(/\D/g,"");if(!nome){$("peMsg").textContent="Informe o nome.";$("peNome").focus();return}
@@ -2138,9 +2137,9 @@ $("peDel").onclick=()=>{const b=$("peDel");if(b.dataset.c!=="1"){b.dataset.c="1"
  snap();S.site.efetivos=EFET().filter(x=>x.id!==PEID);if(Array.isArray(S.site.ferias))S.site.ferias=S.site.ferias.filter(f=>f.pid!==PEID);
  S.semanas.forEach(w=>{if(w.ausente)Object.keys(w.ausente).forEach(d=>{w.ausente[d]=w.ausente[d].filter(x=>x!==PEID);if(!w.ausente[d].length)delete w.ausente[d]});if(w.diaria)Object.values(w.diaria).forEach(al=>Object.keys(al).forEach(k=>{al[k]=al[k].filter(x=>x!==PEID);if(!al[k].length)delete al[k]}))});
  close();save();render()};
-$("peIgn").onchange=e=>{const l=cgIgn()[+e.target.value];if(!l)return;
- $("peNome").value=l.nome.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace(/\s(D[aeo]s?|E)\s/g,m=>m.toLowerCase());$("peCpf").value=l.cpf;$("peMat").value=l.cpf; // CPF na matrícula (pedido) e no campo CPF (para ligar a planilha)
- $("peCpfSt").textContent="";$("peCargo").focus()};
+// nome com setinha: lista de quem foi ignorado na planilha do ponto; escolher preenche o CPF (e a matrícula com o CPF)
+$("peNome").addEventListener("input",()=>{if(PEID)return;const v=semAc($("peNome").value),l=cgIgn().find(x=>semAc(cgNomeTc(x.nome))===v);if(!l)return;
+ $("peNome").value=cgNomeTc(l.nome);if(l.cpf){$("peCpf").value=l.cpf;$("peMat").value=l.cpf}$("peCpfSt").textContent="";$("peCargo").focus()});
 // juntar cadastros duplicados da mesma pessoa: o cadastro escolhido (o outro) passa tudo para o que está aberto e é apagado
 function peJuntaUI(p){const box=$("peJunta"),outros=p?EFET().filter(x=>x.id!==p.id).sort((a,b)=>String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR")):[];box.hidden=!p||!outros.length||RO;
  $("peJSel").innerHTML=`<option value="">Escolha o cadastro duplicado…</option>`+outros.map(x=>`<option value="${esc(x.id)}">${esc(x.nome||"(sem nome)")}${x.cargo?" · "+esc(x.cargo):""}</option>`).join("");
@@ -2176,7 +2175,9 @@ async function cgLinhas(f){let rows;
   if(nome&&!/^nome\b/i.test(nome))out.push({nome,cpf})});
  let data="";for(const r of rows.slice(0,6)){for(const c of (r||[])){data=cgData(c);if(data)break}if(data)break} // a planilha começa com a data do ponto
  return {linhas:out,data}}
-let CG=null,CG_IGN=[];const cgIgn=()=>CG_IGN.filter(l=>l.cpf&&!EFET().some(x=>x.mat===l.cpf)); // CG_IGN: pessoas da última planilha sem cadastro (só na memória deste aparelho), para o “+ Pessoa”
+let CG=null,CG_IGN=[];try{CG_IGN=JSON.parse(sessionStorage.getItem("progsem-ign")||"[]")||[]}catch(e){} // só nesta aba do navegador
+const cgNomeTc=n=>String(n||"").toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace(/\s(D[aeo]s?|E)(?=\s)/g,m=>m.toLowerCase());
+const cgIgn=()=>CG_IGN.filter(l=>!EFET().some(x=>(l.cpf&&x.mat===l.cpf)||semAc(x.nome)===semAc(cgNomeTc(l.nome)))); // CG_IGN: pessoas da última planilha sem cadastro (só na memória deste aparelho), para o “+ Pessoa”
 async function cgCarregar(f){const sd=semanaDoDia(DIA);if(!sd||RO||sd.d>6)return;$("cgMsg").textContent="";$("cgCorpo").innerHTML="<p class='note'>Lendo a planilha…</p>";$("cgTit").textContent="Carregar efetivo · "+ddmm(DIA);open("pCarga");
  try{const {linhas:L,data}=await cgLinhas(f);
   if(!data)throw new Error("não encontrei a data no início da planilha. Nada foi carregado.");
@@ -2188,7 +2189,7 @@ async function cgCarregar(f){const sd=semanaDoDia(DIA);if(!sd||RO||sd.d>6)return
     const m=Math.max(0,...c.map(o=>o.T.length)),top=c.filter(o=>o.T.length===m);if(top.length===1)p=top[0].x;else if(top.length>1){amb.push(l.nome);semL.push(l);continue}}
    if(!p||lig.has(p.id)){if(!p){sem.push(l.nome);semL.push(l)}continue}lig.set(p.id,{p,l,via,h})}
   const fer=E.filter(p=>!lig.has(p.id)&&fe.has(p.id)),fora=E.filter(p=>!lig.has(p.id)&&!fe.has(p.id));
-  CG={dia:DIA,lig,fora,pres:new Set(),falt:new Set()};CG_IGN=semL;cgAplicar();cgRender()}catch(e){$("cgCorpo").innerHTML="";$("cgMsg").textContent="Não foi possível ler a planilha: "+(e.message||e)}}
+  CG={dia:DIA,lig,fora,pres:new Set(),falt:new Set()};CG_IGN=semL;try{sessionStorage.setItem("progsem-ign",JSON.stringify(semL))}catch(e){}cgAplicar();cgRender()}catch(e){$("cgCorpo").innerHTML="";$("cgMsg").textContent="Não foi possível ler a planilha: "+(e.message||e)}}
 function cgRender(){const o=CG,ord=(a,b)=>String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR"),E=EFET(),pe=id=>E.find(x=>x.id===id)||{id,nome:""};
  const vi=[...o.lig.keys()].filter(id=>!o.falt.has(id)).concat([...o.pres]).map(pe).sort(ord),au=o.fora.map(p=>p.id).filter(id=>!o.pres.has(id)).concat([...o.falt]).map(pe).sort(ord);
  const bt=(p,t)=>`<button type="button" data-cgp="${esc(p.id)}" title="${t}">${esc(p.nome||"(sem nome)")}</button>`;
