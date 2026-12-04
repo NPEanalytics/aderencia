@@ -1920,7 +1920,8 @@ function tirar(id,uid){const sd=semanaDoDia(DIA);if(!sd||RO)return;const al=aloc
    Botão "Exportar" no topo da diária abre o pop-up com a prévia. A exportação sai separada por equipe: uma imagem LTREC e outra LTPAC.
    Baixar JPG (as duas imagens) e Baixar PDF (uma página por equipe) gravam na pasta escolhida, onde houver esse recurso; senão vão para Downloads.
    Enviar via WhatsApp compartilha as duas imagens pelo celular/sistema; sem esse recurso, abre o WhatsApp com um resumo em texto.
-   Imagem no formato do celular: cabeçalho NPE, um bloco por site (encarregado, equipe escalada, nota/ativo e descrição do dia) e o resumo do efetivo.
+   Imagem no formato do celular: cabeçalho NPE, um bloco por site (total do efetivo do site ao lado da van; em cada atividade: encarregado, nota - descrição e efetivo disponível) e o resumo do efetivo.
+   Atividades sem nenhum efetivo escalado não aparecem.
    Só lê os dados: nada é gravado no banco. */
 let XD={eq:"",v:0,sel:new Set(["REC","PAC"]),blob:null,chave:"",gk:"",gerando:null};
 const xdChave=()=>DIA+"|"+XD.eq+"|"+XD.v;
@@ -1936,6 +1937,7 @@ function xdDados(){const sd=semanaDoDia(DIA);if(!sd||sd.d>5)return null;const {w
   const ps=(al[r.uid]||[]).map(id=>E.find(p=>p.id===id)).filter(Boolean);
   if(XD.eq){const n=s.nome||"";if(s.extra){if(!ps.some(p=>eqPes(p)===XD.eq))return} // extra: entra se alguém da equipe escolhida está nela
    else if(!(XD.eq==="REC"?/REC/i:/PAC/i).test(n))return}
+  if(!ps.length)return; // atividade sem nenhum efetivo escalado não aparece na exportação
   const enc=ps.find(xdEnc)||null;let k=String(r.site||"").trim()||"Sem site definido";if(/canteiro\s*externo/i.test(k))k="Pipe shop"; // canteiro externo é sempre o Pipe shop
   ps.forEach(p=>todos.set(p.id,p));
   if(!sites.has(k))sites.set(k,[]);
@@ -1963,11 +1965,12 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
  const quebra=(t,w,f)=>{const out=[];String(t||"").split("\n").forEach(par=>{let l="";par.split(/\s+/).filter(Boolean).forEach(p=>{const tt=l?l+" "+p:p;if(tw(tt,f)<=w)l=tt;else{if(l)out.push(l);l=tw(p,f)<=w?p:corta(p,w,f)}});if(l)out.push(l)});return out};
  const rr=(x,y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)};
  // medidas de um bloco, em unidades próprias (largura do bloco = BW); a escala é aplicada no desenho
- // cada atividade: faixa de cima (encarregado, bolinha do total, nota/ativo e descrição) e, embaixo, a equipe escalada em largura total (8 por linha)
+ // cada atividade: faixa de cima (encarregado e "nota - descrição") e, embaixo, o efetivo disponível em largura total (8 por linha); o total fica na bolinha do cabeçalho do site
  const BW=1000,LA=440,RX=LA+14,RW=BW-RX-18,SH=58,PAD=18,COLS=8,GAP=12,CW=(BW-2*PAD-(COLS-1)*GAP)/COLS,CH=CW/.82,NM=46,EW=74,EH=92,SG=24,CG=28;
- const fNA=F(700,34,1),fSEC=F(600,17),fDESC=F(700,24),fTX=F(400,22);
- const dir=it=>({d:quebra(it.r.desc||"(sem descrição)",RW,fDESC),t:it.txt?quebra(it.txt,RW,fTX):[]});
- const altTopo=it=>{const {d,t}=dir(it);return Math.max(PAD+EH+PAD,PAD+36+30+d.length*30+(t.length?10+t.length*28:0)+PAD-8)};
+ const fNA=F(700,34,1),fSEC=F(600,17),fTX=F(400,22);
+ const xdTit=r=>[r.nota&&r.nota!=="-"?String(r.nota).trim():"",String(r.desc||"").trim()||"(sem descrição)"].filter(Boolean).join(" - "); // "nota - descrição da atividade"
+ const dir=it=>({d:quebra(xdTit(it.r),RW,fNA),t:it.txt?quebra(it.txt,RW,fTX):[]});
+ const altTopo=it=>{const {d,t}=dir(it);return Math.max(PAD+EH+PAD,PAD+32+(d.length-1)*38+30+(t.length?10+t.length*28:0)+PAD+6)};
  const altItem=it=>{const rows=Math.ceil(it.eq.length/COLS);return altTopo(it)+44+(rows?rows*(CH+NM)+(rows-1)*GAP:34)+PAD};
  // resumo
  const RL=[];D.grupos.forEach(gr=>{RL.push({b:1,t:`${gr.g} - ${gr.n} ${gr.n===1?"pessoa escalada":"pessoas escaladas"}`});
@@ -2003,16 +2006,16 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
   else{g.moveTo(x,y+26);g.lineTo(x,y);g.lineTo(x+36,y);g.lineTo(x+52,y+12);g.lineTo(x+52,y+26);g.closePath();g.stroke();g.beginPath();g.moveTo(x,y+12);g.lineTo(x+50,y+12);g.moveTo(x+22,y);g.lineTo(x+22,y+12);g.stroke()}
   [12,42].forEach(d=>{g.beginPath();g.arc(x+d,y+30,5,0,Math.PI*2);g.fillStyle=XC.teal;g.fill();g.stroke()})};
  const cab=(e,y,cont)=>{g.fillStyle=XC.teal;rr(0,y,BW,SH,12);g.fill();g.fillRect(0,y+SH-12,BW,12);
-  T(corta(e.nome.toUpperCase()+(cont?" (continuação)":""),BW-180,F(700,28,1)),BW/2,y+39,F(700,28,1),"#fff","center");if(!e.semTr)veiculo(BW-80,y+12,e.np>=13)}; // canteiro/Pipe shop: sem transporte; van até 12 pessoas no site, ônibus a partir de 13
- const item=(it,y,h)=>{const r=it.r,ex=PAD,ey=y+PAD,th=altTopo(it),fx=ex+70;foto(it.enc,fx,ey,EW,EH);
+  T(corta(e.nome.toUpperCase()+(cont?" (continuação)":""),BW-300,F(700,28,1)),BW/2,y+39,F(700,28,1),"#fff","center");if(!e.semTr)veiculo(BW-80,y+12,e.np>=13);
+  const bx=e.semTr?BW-46:BW-118,by=y+SH/2;g.fillStyle="#fff";g.beginPath();g.arc(bx,by,23,0,Math.PI*2);g.fill();T(String(e.np),bx,by+10,F(700,28,1),XC.teal,"center")}; // bolinha com o total do efetivo do site, ao lado da van // canteiro/Pipe shop: sem transporte; van até 12 pessoas no site, ônibus a partir de 13
+ const item=(it,y,h)=>{const r=it.r,ex=PAD,ey=y+PAD,th=altTopo(it),fx=ex;foto(it.enc,fx,ey,EW,EH);
   const nome=it.enc?it.enc.nome:(r.lider||"Encarregado não escalado"),cargo=it.enc?(it.enc.cargo||"Encarregado"):(r.lider?"Liderança (não escalado no dia)":""),nw=LA-fx-EW-16-6;
   T(corta(nome.toUpperCase(),nw,F(700,25)),fx+EW+16,ey+34,F(700,25));if(cargo)T(corta(cargo.toUpperCase(),nw,F(400,19)),fx+EW+16,ey+62,F(400,19),XC.mut);
-  const bx=ex+29,by=ey+29;g.fillStyle="#fff";g.strokeStyle=XC.teal;g.lineWidth=3;g.beginPath();g.arc(bx,by,28,0,Math.PI*2);g.fill();g.stroke();T(String(it.ps.length),bx,by+12,F(700,34,1),XC.teal,"center"); // total do efetivo: bolinha branca com o número azul, no canto superior esquerdo
-  let ry=y+PAD+32;const na=[r.nota&&r.nota!=="-"?String(r.nota):"",r.ativo&&r.ativo!=="-"?String(r.ativo):""].filter(Boolean).join(" - ")||"Sem nota / ativo";
-  T(corta(na,RW,fNA),RX,ry,fNA);ry+=28;T(corta(it.sec.toUpperCase()+(r.lider&&it.enc?"  ·  LÍDER "+String(r.lider).toUpperCase():""),RW,fSEC),RX,ry,fSEC,XC.mut);ry+=34;
-  const {d,t}=dir(it);d.forEach(l=>{T(l,RX,ry,fDESC);ry+=30});if(t.length){ry+=10;t.forEach(l=>{T(l,RX,ry,fTX);ry+=28})}
+  let ry=y+PAD+32;const {d,t}=dir(it);d.forEach((l,i)=>{if(i)ry+=38;T(l,RX,ry,fNA)});ry+=30; // "nota - descrição da atividade"
+  T(corta(it.sec.toUpperCase()+(r.ativo&&r.ativo!=="-"?"  ·  ATIVO "+String(r.ativo).toUpperCase():"")+(r.lider&&it.enc?"  ·  LÍDER "+String(r.lider).toUpperCase():""),RW,fSEC),RX,ry,fSEC,XC.mut);ry+=34;
+  if(t.length){ry+=10;t.forEach(l=>{T(l,RX,ry,fTX);ry+=28})}
   g.strokeStyle=XC.teal;g.lineWidth=2;g.beginPath();g.moveTo(0,y+th);g.lineTo(BW,y+th);g.stroke();
-  let gy=y+th+32;T("EQUIPE ESCALADA"+(it.eq.length?` (${it.eq.length})`:""),ex,gy,F(700,19),XC.teal);gy+=12;
+  let gy=y+th+32;T("EFETIVO DISPONÍVEL"+(it.eq.length?` (${it.eq.length})`:""),ex,gy,F(700,19),XC.teal);gy+=12;
   if(!it.eq.length)T(it.enc?"Só o encarregado está escalado.":"Nenhuma pessoa escalada.",ex,gy+24,"italic "+F(400,19),XC.mut);
   it.eq.forEach((p,i)=>{const cx2=ex+(i%COLS)*(CW+GAP),cy=gy+Math.floor(i/COLS)*(CH+NM+GAP);foto(p,cx2,cy,CW,CH);
    T(corta((p.nome||"").toUpperCase(),CW,F(700,15)),cx2+CW/2,cy+CH+19,F(700,15),XC.ink,"center");T(corta(cargoBase(p.cargo).toUpperCase(),CW,F(400,13)),cx2+CW/2,cy+CH+37,F(400,13),XC.mut,"center")})};
@@ -2050,10 +2053,10 @@ async function xdPdfBlob(L){const {jsPDF}=await loadJsPDF();let doc=null; // uma
   doc.addImage(o.cv.toDataURL("image/jpeg",.92),"JPEG",0,0,210,ph,undefined,"SLOW")});
  doc.setProperties({title:xdPdfNome(L).replace(/\.pdf$/,""),author:"Programação NPE"});return doc.output("blob")}
 function xdTexto(){const D=xdDados();if(!D||!D.sites.length)return "";const L=[`*Programação NPE* - ${xdDataTxt()}`+(XD.eq?` - Equipe ${eqNome(XD.eq)}`:"")];
- D.sites.forEach(([nome,its])=>{L.push("",`*${nome.toUpperCase()}*`);its.forEach(it=>{const r=it.r,na=[r.nota&&r.nota!=="-"?r.nota:"",r.ativo&&r.ativo!=="-"?r.ativo:""].filter(Boolean).join(" - ");
-  L.push(`▪ ${na?na+": ":""}${r.desc||"(sem descrição)"}`);if(it.txt)L.push(`   ${it.txt.replace(/\s*\n\s*/g," / ")}`);
-  L.push(`   Encarregado: ${it.enc?it.enc.nome:(r.lider||"não escalado")} · Total efetivo: ${it.ps.length}`);
-  if(it.eq.length)L.push(`   Equipe: ${it.eq.map(p=>p.nome).join(", ")}`)})});
+ D.sites.forEach(([nome,its])=>{const np=new Set(its.flatMap(it=>it.ps.map(p=>p.id))).size;L.push("",`*${nome.toUpperCase()}* - Total efetivo: ${np}`);its.forEach(it=>{const r=it.r;
+  L.push(`▪ ${[r.nota&&r.nota!=="-"?r.nota:"",r.desc||"(sem descrição)"].filter(Boolean).join(" - ")}`+(r.ativo&&r.ativo!=="-"?` (Ativo ${r.ativo})`:""));if(it.txt)L.push(`   ${it.txt.replace(/\s*\n\s*/g," / ")}`);
+  L.push(`   Encarregado: ${it.enc?it.enc.nome:(r.lider||"não escalado")}`);
+  if(it.eq.length)L.push(`   Efetivo disponível: ${it.eq.map(p=>p.nome).join(", ")}`)})});
  L.push("",`*Resumo* - efetivo disponível: ${D.disp} de ${D.total} · escalados: ${D.pessoas.length}`);
  D.grupos.forEach(g=>L.push(`${g.g}: ${g.cargos.map(([c,n])=>n+" "+c).join(", ")}`));return L.join("\n")}
 const xdMsg=t=>{$("xdMsg").textContent=t||""};
