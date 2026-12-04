@@ -1979,7 +1979,7 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
  const RL=[];D.grupos.forEach(gr=>{RL.push({b:1,t:`${gr.g} - ${gr.n} ${gr.n===1?"pessoa escalada":"pessoas escaladas"}`});
   gr.cargos.forEach(([c,n])=>RL.push({t:n+" "+c}))}); // um cargo por linha
  if(!RL.length)RL.push({t:"Ninguém escalado neste dia."});
- const SUMH=50+96+110+RL.length*36+20;
+ const SUMH=SH+110+RL.length*36+20;
  // lista corrida: cada atividade é uma linha; o cabeçalho do site entra no início do site e no topo de cada coluna
  const ent=[];D.sites.forEach(([nome,its],si)=>{const np=new Set(its.flatMap(it=>it.ps.map(p=>p.id))).size;its.forEach((it,i)=>ent.push({nome,np,it,h:altItem(it),ini:i===0,si,semTr:/canteiro|pipe[\s-]*shop/i.test(nome)}))});
  ent.push({sum:1,h:SUMH,ini:1,si:-1});
@@ -2022,12 +2022,11 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
   if(!it.eq.length)T(it.enc?"Só o encarregado está escalado.":"Nenhuma pessoa escalada.",ex,gy+24,"italic "+F(400,19),XC.mut);
   it.eq.forEach((p,i)=>{const cx2=ex+(i%COLS)*(CW+GAP),cy=gy+Math.floor(i/COLS)*(CH+NM+GAP);foto(p,cx2,cy,CW,CH);
    T(corta((p.nome||"").toUpperCase(),CW,F(700,15)),cx2+CW/2,cy+CH+19,F(700,15),XC.ink,"center");T(corta(cargoBase(p.cargo).toUpperCase(),CW,F(400,13)),cx2+CW/2,cy+CH+37,F(400,13),XC.mut,"center")})};
- const resumo=y=>{T("RESUMO",4,y+30,F(700,30,1),XC.teal);g.fillStyle=XC.teal;g.fillRect(0,y+42,BW,3);y+=50;const by=y;
-  g.fillStyle=XC.bg;g.fillRect(0,y,BW,96);T("EFETIVO TOTAL DISPONÍVEL",BW/2,y+34,F(700,22),XC.mut,"center");T(String(D.disp),BW/2,y+80,F(700,42,1),XC.ink,"center");y+=96;
-  g.fillStyle=XC.teal;g.fillRect(0,y,BW,2);y+=44;T(`Equipe selecionada: ${XD.eq?eqNome(XD.eq):"LTREC e LTPAC (todas)"}`,24,y,F(600,25));y+=36;
+ const resumo=y=>{const by=y;g.fillStyle=XC.teal;rr(0,y,BW,SH,12);g.fill();g.fillRect(0,y+SH-12,BW,12);T("RESUMO",BW/2,y+39,F(700,28,1),"#fff","center");y+=SH+44; // mesmo layout dos sites: faixa azul com o título e o card embaixo
+T(`Equipe selecionada: ${XD.eq?eqNome(XD.eq):"LTREC e LTPAC (todas)"}`,24,y,F(600,25));y+=36;
   T(`Escalados: ${D.pessoas.length}   ·   Atividades: ${D.atv}   ·   Férias: ${D.fer}`,24,y,F(400,22),XC.mut);y+=30;
   RL.forEach(l=>{y+=36;T(l.t,l.b?24:44,y,F(l.b?700:400,l.b?25:24),l.b?XC.teal:XC.ink)});y+=20;
-  g.strokeStyle=XC.teal;g.lineWidth=2.5;g.strokeRect(0,by,BW,y-by)};
+  g.strokeStyle=XC.teal;g.lineWidth=2.5;rr(0,by,BW,y-by,12);g.stroke()};
  const {k,cols,uw}=best,ox=X0+(AW-uw*k)/2;
  if(!D.sites.length){g.setTransform(1,0,0,1,0,0);T(XD.eq?"Nenhuma atividade da equipe "+eqNome(XD.eq)+" neste dia.":"Nenhuma atividade programada para este dia.",XDW/2,Y0+40,"italic "+F(400,30),XC.mut,"center")}
  cols.forEach((col,ci)=>{g.setTransform(k,0,0,k,ox+ci*(BW+CG)*k,Y0);let y=0,seg=null;
