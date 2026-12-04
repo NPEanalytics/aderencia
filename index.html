@@ -862,7 +862,7 @@ function norm(w){
    delete p.listas;delete p.prog;delete p.exec;delete p.extras}}
  return w}
 function nextWeek(src,copy){
- const w=norm(clone(src));w.ini=addDays(src.ini,7);w.n=isoWeek(w.ini);w.rev="REV00";delete w.diaria;delete w.diariaTxt;delete w.ausente;delete w.diariaOff;delete w.diariaOn;
+ const w=norm(clone(src));w.ini=addDays(src.ini,7);w.n=isoWeek(w.ini);w.rev="REV00";delete w.diaria;delete w.diariaTxt;delete w.ign;delete w.ausente;delete w.diariaOff;delete w.diariaOn;
  for(const p of w.pages){
   if(p.tipo==="programacao"){p.obs="";const lig=new Set(w.pages.filter(q=>q.tipo==="aderencia").flatMap(q=>q.secoes||[]));
    for(const s of p.secoes){
@@ -2272,7 +2272,9 @@ function pontoIniciar(){document.documentElement.classList.add("ponto-on");$("po
  ui();setInterval(ui,700)}
 let CG=null,CG_IGN=[];try{CG_IGN=JSON.parse(sessionStorage.getItem("progsem-ign")||"[]")||[]}catch(e){} // só nesta aba do navegador
 const cgNomeTc=n=>String(n||"").toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace(/\s(D[aeo]s?|E)(?=\s)/g,m=>m.toLowerCase());
-const cgIgn=()=>CG_IGN.filter(l=>cgPessoa(l.nome)&&!EFET().some(x=>(l.cpf&&x.mat===l.cpf)||semAc(x.nome)===semAc(cgNomeTc(l.nome)))); // CG_IGN: pessoas da última planilha sem cadastro (só na memória deste aparelho), para o “+ Pessoa”
+// junta a lista desta aba com a salva no dia (w.ign[d] = só os nomes, sem CPF), para quem carregou a planilha em outro aparelho
+const cgIgnDia=()=>{const sd=semanaDoDia(DIA),l=sd&&sd.w.ign&&sd.w.ign[sd.d];const v=CG_IGN.slice(),k=new Set(v.map(x=>semAc(cgNomeTc(x.nome))));(Array.isArray(l)?l:[]).forEach(n=>{if(!k.has(semAc(cgNomeTc(n)))){k.add(semAc(cgNomeTc(n)));v.push({nome:n,cpf:""})}});return v};
+const cgIgn=()=>cgIgnDia().filter(l=>cgPessoa(l.nome)&&!EFET().some(x=>(l.cpf&&x.mat===l.cpf)||semAc(x.nome)===semAc(cgNomeTc(l.nome)))); // CG_IGN: pessoas da última planilha sem cadastro (só na memória deste aparelho), para o “+ Pessoa”
 async function cgCarregar(f){const sd=semanaDoDia(DIA);if(!sd||RO||sd.d>6)return;$("cgMsg").textContent="";$("cgCorpo").innerHTML="<p class='note'>Lendo a planilha…</p>";$("cgTit").textContent="Carregar efetivo · "+ddmm(DIA);open("pCarga");
  try{const {linhas:L,data}=await cgLinhas(f);
   if(!data)throw 0;
@@ -2285,7 +2287,8 @@ async function cgCarregar(f){const sd=semanaDoDia(DIA);if(!sd||RO||sd.d>6)return
    if(!p&&r.amb){amb.push(l.nome);semL.push(l);continue}
    if(!p||lig.has(p.id)){if(!p){sem.push(l.nome);semL.push(l)}continue}lig.set(p.id,{p,l,via,h})}
   const fer=E.filter(p=>!lig.has(p.id)&&fe.has(p.id)),fora=E.filter(p=>!lig.has(p.id)&&!fe.has(p.id));
-  CG={dia:DIA,lig,fora,pres:new Set(),falt:new Set()};CG_IGN=semL;try{sessionStorage.setItem("progsem-ign",JSON.stringify(semL))}catch(e){}cgAplicar();cgRender()}catch(e){CG=null;$("cgCorpo").innerHTML="";$("cgMsg").textContent="Planilha errada ou dia incorreto";aviso("Planilha errada ou dia incorreto")}}
+  CG={dia:DIA,lig,fora,pres:new Set(),falt:new Set()};CG_IGN=semL;try{sessionStorage.setItem("progsem-ign",JSON.stringify(semL))}catch(e){}
+  {const sw=semanaDoDia(DIA);if(sw){sw.w.ign=Object.assign({},sw.w.ign||{},{[sw.d]:semL.map(l=>cgNomeTc(l.nome))})}}cgAplicar();cgRender()}catch(e){CG=null;$("cgCorpo").innerHTML="";$("cgMsg").textContent="Planilha errada ou dia incorreto";aviso("Planilha errada ou dia incorreto")}}
 function cgRender(){const o=CG,ord=(a,b)=>String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR"),E=EFET(),pe=id=>E.find(x=>x.id===id)||{id,nome:""};
  const vi=[...o.lig.keys()].filter(id=>!o.falt.has(id)).concat([...o.pres]).map(pe).sort(ord),au=o.fora.map(p=>p.id).filter(id=>!o.pres.has(id)).concat([...o.falt]).map(pe).sort(ord);
  const bt=(p,t)=>`<button type="button" data-cgp="${esc(p.id)}">${esc(p.nome||"(sem nome)")}</button>`;
