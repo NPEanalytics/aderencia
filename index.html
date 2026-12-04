@@ -2097,8 +2097,8 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
  g.fillStyle="#fff";g.fillRect(0,0,XDW,XDH);g.fillStyle=XC.teal;g.fillRect(0,0,XDW,150);
  // cabeçalho: "Programação Diária" e a data ao lado (mesmo tamanho) à esquerda; logo da NPE à direita
  let lw0=0;if(logo&&logo.naturalWidth){let h=80,w=h*logo.naturalWidth/logo.naturalHeight;if(w>300){w=300;h=w*logo.naturalHeight/logo.naturalWidth}g.drawImage(logo,XDW-X0-w,75-h/2,w,h);lw0=w}
- {const t1="Programação Diária",t2=xdDataTxt()+(XD.eq?" · "+eqNome(XD.eq):""),livre=XDW-2*X0-lw0-40;let fd=54;while(fd>28&&tw(t2,F(700,fd,1))>livre)fd--;
-  T(t1,X0,58,F(600,30),"#d6daed");T(t2,X0,58+fd*.98,F(700,fd,1),"#fff")} // título menor em cima; a data embaixo, em destaque
+ {const t1="Programação Diária",t2=xdDataTxt()+(XD.eq?" · "+eqNome(XD.eq):""),livre=XDW-2*X0-lw0-40;let fd=76;while(fd>28&&tw(t2,F(800,fd,1))>livre)fd--;
+  T(t1,X0,46,F(600,26),"#d6daed");T(t2,X0,46+fd*.92,F(800,fd,1),"#fff")} // data com o mesmo destaque do logo (altura e peso parecidos) // título menor em cima; a data embaixo, em destaque
  const ag=new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
  
  // desenho das colunas
