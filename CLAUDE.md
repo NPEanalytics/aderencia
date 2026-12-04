@@ -40,6 +40,16 @@ Após validar as alterações:
 - Prefira trabalhar em uma branch de desenvolvimento e abrir Pull Request quando disponível.
 - Preserve o histórico de versões do projeto.
 
+### 11.3.1 Autorização de merge na branch principal
+O responsável pelo projeto autorizou (em 04/12/2026) o merge na `main` ao final de cada solicitação, sem necessidade de nova confirmação:
+
+- Trabalhe em uma branch de desenvolvimento, faça commit e push nela.
+- Abra um Pull Request para a `main` e faça o merge (merge comum, preservando o histórico; nunca rebase ou push forçado).
+- Só faça o merge depois de concluir e validar a alteração e se o PR não tiver conflitos.
+- Após o merge, atualize a branch de desenvolvimento com a `main`.
+- Faça alterações somente quando solicitado; não altere o site por iniciativa própria.
+- Pergunte antes de agir quando o pedido for ambíguo, envolver exclusão de arquivos/funcionalidades ou puder afetar dados no Firebase.
+
 ### 11.4 Atualização dos arquivos
 - Todo arquivo novo que fizer parte do projeto deverá ser incluído no GitHub.
 - Todo arquivo modificado deverá ter sua versão atualizada no GitHub.
