@@ -1918,7 +1918,7 @@ function renderDiaria(){
   if(!secs.some(x=>x.rs.length))corpo+=`<div class="card" style="margin-bottom:12px"><div class="empty">Nenhuma atividade programada para este dia.</div></div>`;
   secs.forEach(({s,rs})=>{if(!rs.length&&!s.extra)return;
    corpo+=`<div class="dsec"><h4>${esc(s.nome)} · ${rs.length}</h4><div class="dacts">${rs.map(r=>{const ids=(al[r.uid]||[]).filter(id=>E.some(p=>p.id===id));
-    const meta=[r.nota&&r.nota!=="-"?"Nota "+r.nota:"",r.ativo&&r.ativo!=="-"?"Ativo "+r.ativo:"",r.site,r.lider?"Líder "+r.lider:""].filter(Boolean).map(esc).join(" · ");
+    const meta=[r.nota&&r.nota!=="-"?"Nota "+r.nota:"",r.ativo&&r.ativo!=="-"?"Ativo "+r.ativo:"",r.site].filter(Boolean).map(esc).join(" · "); // sem o líder
     const bg=fotoAtv(r.uid,d),ant=RO?null:equipeAnterior(r);return `<div class="dact">${RO?"":`<button type="button" class="dtira" data-tiraatv="${esc(r.uid)}" title="Retirar esta atividade da diária de ${ddmm(DIA)} (a semanal não muda)" aria-label="Retirar da diária">×</button>`}<b>${esc(r.desc||"(sem descrição)")}</b>${meta?`<span class="dmeta">${meta}</span>`:""}
      ${ant?`<button type="button" class="pb dant" data-ant="${esc(r.uid)}">↺ Usar a equipe do dia anterior</button>`:""}
      <div class="dzone${ids.length?"":" vazia"}${SELP&&!RO?" pode":""}${bg?" temfoto":""}"${bg?` style="--bgimg:url('${bg}')"`:""} data-zona="${esc(r.uid)}" data-dica="${RO?"Ninguém alocado":""}">${ids.map(id=>{const p=E.find(x=>x.id===id);
@@ -2110,7 +2110,7 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
   const bx=e.semTr?BW-46:e.np>=13?BW-128:BW-118,by=y+SH/2;g.fillStyle="#fff";g.beginPath();g.arc(bx,by,23,0,Math.PI*2);g.fill();T(String(e.np),bx,by+10,F(700,28,1),XC.teal,"center")}; // bolinha com o total do efetivo do site, ao lado da van // canteiro/Pipe shop: sem transporte; van até 12 pessoas no site, ônibus a partir de 13
  const item=(it,y,h)=>{const r=it.r,ex=PAD,{lab,lx,d,t}=dir(it),C=cartas(it);
   let ry=y+PAD+32;d.forEach((l,i)=>{if(i)ry+=38;T(l,lx,ry,fNA)});ry+=30; // "nota - descrição da atividade" ao lado de Efetivo disponível
-  T(corta(it.sec.toUpperCase()+(r.ativo&&r.ativo!=="-"?"  ·  ATIVO "+String(r.ativo).toUpperCase():"")+(r.lider?"  ·  LÍDER "+String(r.lider).toUpperCase():""),BW-PAD-lx,fSEC),lx,ry,fSEC,XC.mut);
+  T(corta(it.sec.toUpperCase()+(r.ativo&&r.ativo!=="-"?"  ·  ATIVO "+String(r.ativo).toUpperCase():""),BW-PAD-lx,fSEC),lx,ry,fSEC,XC.mut);
   let gy=y+altTopo(it);
   if(!C.length)T("Nenhuma pessoa escalada.",ex,gy+24,"italic "+F(400,19),XC.mut);
   C.forEach((c,i)=>{const cx2=ex+(i%COLS)*(CW+GAP),cy=gy+Math.floor(i/COLS)*(CH+NM+GAP);foto(c.p,cx2,cy,CW,CH,c.enc?"#111":""); // encarregado: só o contorno preto
