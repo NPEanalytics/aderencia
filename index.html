@@ -2017,7 +2017,7 @@ const xdEnc=p=>/^encarregad/i.test(semAc(cargoBase(p&&p.cargo)));
 const XD_ORDEM=["encarregado","supervisor","pintor","caldeireiro"];
 const xdOrdem=c=>{const k=semAc(c),i=XD_ORDEM.findIndex(x=>k.startsWith(x));return i<0?XD_ORDEM.length:i};
 function xdDados(){const sd=semanaDoDia(DIA);if(!sd||sd.d>6)return null;const {w,d}=sd,E=EFET(),pr=w.pages.find(q=>q.tipo==="programacao"),al=alocDia(w,d,false),tx=txDia(w,d,false);
- const off=new Set(diaLista(w,"diariaOff",d,false)),on=new Set(diaLista(w,"diariaOn",d,false)),sites=new Map(),todos=new Map();
+ const off=new Set(diaLista(w,"diariaOff",d,false)),on=new Set(diaLista(w,"diariaOn",d,false)),sites=new Map(),todos=new Map(),eqAt=new Map(); // eqAt: equipe da atividade, para quem não tem equipe no cadastro
  (pr?pr.secoes:[]).filter(secDiaria).forEach(s=>s.linhas.forEach(r=>{if(!(((r.dias&&r.dias[d])||on.has(r.uid))&&!off.has(r.uid)))return; // as mesmas atividades que a diária mostra
   const ps=(al[r.uid]||[]).map(id=>E.find(p=>p.id===id)).filter(Boolean);
   if(XD.eq){const n=s.nome||"";if(s.extra||secCam(s)){if(!ps.some(p=>eqPes(p)===XD.eq))return} // extra: entra se alguém da equipe escolhida está nela
@@ -2025,11 +2025,12 @@ function xdDados(){const sd=semanaDoDia(DIA);if(!sd||sd.d>6)return null;const {w
   if(!ps.length)return; // atividade sem nenhum efetivo escalado não aparece na exportação
   const enc=ps.find(xdEnc)||null;let k=String(r.site||"").trim()||"Sem site definido";if(/canteiro\s*externo/i.test(k))k="Pipe shop"; // canteiro externo é sempre o Pipe shop
   ps.forEach(p=>todos.set(p.id,p));
+  {const n=s.nome||"",e=/PAC/i.test(n)?"PAC":/REC/i.test(n)?"REC":(eqPes(enc||{})||(ps.map(eqPes).find(Boolean))||"");if(e)ps.forEach(p=>{if(!eqAt.has(p.id))eqAt.set(p.id,e)})}
   if(!sites.has(k))sites.set(k,[]);
   sites.get(k).push({r,sec:s.nome||"",ps,enc,eq:ps.filter(p=>p!==enc),txt:tx[r.uid]||""})}));
  const fe=feriasNoDia(DIA),au=new Set(ausDia(w,d,false)),disp=E.filter(p=>!fe.has(p.id)&&!au.has(p.id));
  const esc2=[...todos.values()],G=new Map();
- esc2.forEach(p=>{const g=eqNome(eqPes(p))||"Sem equipe",c=cargoBase(p.cargo);if(!G.has(g))G.set(g,new Map());const m=G.get(g);m.set(c,(m.get(c)||0)+1)});
+ esc2.forEach(p=>{const g=eqNome(eqPes(p)||eqAt.get(p.id))||"Sem equipe",c=cargoBase(p.cargo);if(!G.has(g))G.set(g,new Map());const m=G.get(g);m.set(c,(m.get(c)||0)+1)});
  const grupos=[...G.entries()].sort((a,b)=>a[0].localeCompare(b[0],"pt-BR")).map(([g,m])=>({g,n:[...m.values()].reduce((a,b)=>a+b,0),cargos:[...m.entries()].sort((a,b)=>xdOrdem(a[0])-xdOrdem(b[0])||b[1]-a[1]||a[0].localeCompare(b[0],"pt-BR"))}));
  return {sites:[...sites.entries()],pessoas:esc2,total:E.length,disp:disp.length,aus:[...au].filter(id=>E.some(p=>p.id===id)).length,fer:E.filter(p=>fe.has(p.id)).length,grupos,
   atv:[...sites.values()].reduce((a,l)=>a+l.length,0)}}
