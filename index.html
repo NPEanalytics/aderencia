@@ -181,16 +181,17 @@ header{background:var(--head);color:#fff}
 #pDExist .card{width:min(640px,100%)}
 /* exportar a diária (pop-up) */
 .dtop .dexp{margin-left:auto}
-#pDExp .card{width:min(540px,100%)}
+#pDExp .card{width:min(680px,100%)}
 #pDExp .cnav{grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 10px}
 .xdres{font-size:13px;color:var(--muted);margin:0 0 12px}
-.xdops{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.xdops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.xdprev{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--bg);border-radius:8px;padding:10px;margin-bottom:12px}.xdprev img{display:block;max-width:100%;max-height:min(46vh,420px);box-shadow:var(--shadow);border:1px solid var(--line)}.xdprev small{font-size:12px;color:var(--muted);text-align:center}
 .xdop{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:8px;background:var(--card);color:var(--ink);padding:12px 14px;cursor:pointer;font:inherit;min-height:66px;min-width:0}
 .xdop:hover{background:var(--bg)}.xdop:disabled{opacity:.6;cursor:wait}.xdop.wa{border-left-color:#25d366}
 .xdop b{display:block;font:600 17px var(--disp)}.xdop small{display:block;font-size:12px;color:var(--muted)}
 .xdi{flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--tint);color:var(--teal);font-size:18px}
 .xdop.wa .xdi{background:#25d366;color:#fff}.xdi svg{width:20px;height:20px}
-@media (max-width:540px){.xdops{grid-template-columns:1fr}}#deLista{max-height:calc(100vh - 230px);overflow:auto}#deLista .del{max-height:none;overflow:visible}
+@media (max-width:640px){.xdops{grid-template-columns:1fr}}#deLista{max-height:calc(100vh - 230px);overflow:auto}#deLista .del{max-height:none;overflow:visible}
 .degh{display:flex;align-items:center;gap:8px;margin:12px 0 6px;font:700 12.5px var(--disp);letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
 .degh em{font-style:normal;font-size:10.5px;letter-spacing:.06em;padding:2px 7px;border-radius:999px;background:var(--on);color:var(--muted)}
 .degh.pos em{background:#fff3d6;color:#8a6d10}.degh.pos+.del .deit{border-style:dashed}
@@ -733,9 +734,11 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
  <p class="note" id="xdNota"></p>
  <nav class="cnav" id="xdEq" role="tablist" aria-label="Equipe"><button type="button" role="tab" data-xdeq="">Todas</button><button type="button" role="tab" data-xdeq="REC">LTREC</button><button type="button" role="tab" data-xdeq="PAC">LTPAC</button></nav>
  <div class="xdres" id="xdRes"></div>
+ <div class="xdprev"><img id="xdPrev" alt="Prévia da imagem exportada" hidden><small id="xdPrevInfo"></small></div>
  <div class="xdops">
+  <button class="xdop" id="xdJpg" type="button"><span class="xdi" aria-hidden="true">🖼</span><span><b>Baixar JPG</b><small id="xdJpgSub">Você escolhe a pasta e o nome do arquivo</small></span></button>
   <button class="xdop" id="xdPdf" type="button"><span class="xdi" aria-hidden="true">⬇</span><span><b>Baixar PDF</b><small id="xdPdfSub">Você escolhe a pasta e o nome do arquivo</small></span></button>
-  <button class="xdop wa" id="xdWa" type="button"><span class="xdi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg></span><span><b>Enviar via WhatsApp</b><small>Compartilha o PDF do dia</small></span></button>
+  <button class="xdop wa" id="xdWa" type="button"><span class="xdi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg></span><span><b>Enviar via WhatsApp</b><small>Compartilha a imagem do dia</small></span></button>
  </div>
  <div class="msg" id="xdMsg" role="status"></div>
  <div class="row"><button class="pb" id="xdTxt" type="button" title="Abre o WhatsApp (ou WhatsApp Web) com a programação em texto">Enviar só o resumo em texto</button><span style="flex:1"></span><button class="pb" data-close type="button">Fechar</button></div>
@@ -1825,7 +1828,7 @@ function renderDiaria(){
  semearEfetivo();
  const sd=semanaDoDia(DIA),dt=new Date(DIA+"T12:00:00"),dow=dt.getDay(),E=EFET();
  let top=`<div class="dtop"><button class="pb" type="button" data-d="-1" title="Dia anterior">◀</button><input type="date" id="dData" value="${DIA}"><button class="pb" type="button" data-d="1" title="Próximo dia">▶</button>${DIA!==hojeIso()?`<button class="pb" type="button" data-d="0">Hoje</button>`:""}
-  <div class="dinfo">${DSEMANA[dow].replace(/^./,c=>c.toUpperCase())}, ${ddmm(DIA)}/${DIA.slice(0,4)}<small>${sd?`Semana ${sd.w.n} · ${sd.w.rev||""}`:"Fora das semanas cadastradas"}${DIA===hojeIso()?" · hoje":""}</small></div>${sd&&sd.d<=5?`<button class="pb pri dexp" type="button" id="dExp" title="Baixar o PDF da programação do dia ou enviar via WhatsApp">⬇ Exportar</button>`:""}</div>`;
+  <div class="dinfo">${DSEMANA[dow].replace(/^./,c=>c.toUpperCase())}, ${ddmm(DIA)}/${DIA.slice(0,4)}<small>${sd?`Semana ${sd.w.n} · ${sd.w.rev||""}`:"Fora das semanas cadastradas"}${DIA===hojeIso()?" · hoje":""}</small></div>${sd&&sd.d<=5?`<button class="pb pri dexp" type="button" id="dExp" title="Baixar a programação do dia em JPG ou PDF, ou enviar via WhatsApp">⬇ Exportar</button>`:""}</div>`;
  let corpo="",cont={};
  if(!sd)corpo=`<div class="card"><div class="empty">Não há programação semanal para este dia. Crie a semana na Programação semanal.</div></div>`;
  else if(sd.d>5)corpo=`<div class="card"><div class="empty">Domingo: sem programação.</div></div>`;
@@ -1914,15 +1917,15 @@ function tirar(id,uid){const sd=semanaDoDia(DIA);if(!sd||RO)return;const al=aloc
   const m=txDia(sd.w,sd.d,true),v=t.value;if(v.trim())m[t.dataset.dtx]=v;else delete m[t.dataset.dtx];save()});
  el.addEventListener("focusout",e=>{if(e.target.dataset&&e.target.dataset.dtx!==undefined)txSnap=null});
  el.addEventListener("change",e=>{if(e.target.id==="dData"&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){DIA=e.target.value;SELP=null;renderDiaria()}})}
-/* ---------- Exportar a programação diária (PDF e WhatsApp) ----------
-   Botão "Exportar" no topo da diária abre o pop-up: Baixar PDF (o navegador pergunta pasta e nome, onde houver esse recurso;
-   senão vai para Downloads) e Enviar via WhatsApp (compartilha o PDF pelo celular/sistema; sem esse recurso, abre o WhatsApp com um resumo em texto).
-   PDF em A4 em pé: cabeçalho NPE, um bloco por site (encarregado, equipe escalada, nota/ativo e descrição do dia) e o resumo do efetivo.
+/* ---------- Exportar a programação diária (JPG, PDF e WhatsApp) ----------
+   Botão "Exportar" no topo da diária abre o pop-up com a prévia: Baixar JPG e Baixar PDF (o navegador pergunta pasta e nome, onde houver esse recurso;
+   senão vai para Downloads) e Enviar via WhatsApp (compartilha a imagem pelo celular/sistema; sem esse recurso, abre o WhatsApp com um resumo em texto).
+   Imagem no formato do celular: cabeçalho NPE, um bloco por site (encarregado, equipe escalada, nota/ativo e descrição do dia) e o resumo do efetivo.
    Só lê os dados: nada é gravado no banco. */
 let XD={eq:"",v:0,blob:null,chave:"",gk:"",gerando:null};
 const xdChave=()=>DIA+"|"+XD.eq+"|"+XD.v;
 const xdDataTxt=()=>{const dt=new Date(DIA+"T12:00:00");return `${DSEMANA[dt.getDay()].replace(/^./,c=>c.toUpperCase())}, ${ddmm(DIA)}/${DIA.slice(0,4)}`};
-const xdNome=()=>limpaNome(`Programação NPE ${DIA.split("-").reverse().join("-")}${XD.eq?" "+eqNome(XD.eq):""}.pdf`);
+const xdNome=ext=>limpaNome(`Programação NPE ${DIA.split("-").reverse().join("-")}${XD.eq?" "+eqNome(XD.eq):""}.${ext||"jpg"}`);
 const xdEnc=p=>/^encarregad/i.test(semAc(cargoBase(p&&p.cargo)));
 function xdDados(){const sd=semanaDoDia(DIA);if(!sd||sd.d>5)return null;const {w,d}=sd,E=EFET(),pr=w.pages.find(q=>q.tipo==="programacao"),al=alocDia(w,d,false),tx=txDia(w,d,false);
  const off=new Set(diaLista(w,"diariaOff",d,false)),on=new Set(diaLista(w,"diariaOn",d,false)),sites=new Map(),todos=new Map();
@@ -1930,7 +1933,7 @@ function xdDados(){const sd=semanaDoDia(DIA);if(!sd||sd.d>5)return null;const {w
   const ps=(al[r.uid]||[]).map(id=>E.find(p=>p.id===id)).filter(Boolean);
   if(XD.eq){const n=s.nome||"";if(s.extra){if(!ps.some(p=>eqPes(p)===XD.eq))return} // extra: entra se alguém da equipe escolhida está nela
    else if(!(XD.eq==="REC"?/REC/i:/PAC/i).test(n))return}
-  const enc=ps.find(xdEnc)||null,k=String(r.site||"").trim()||"Sem site definido";
+  const enc=ps.find(xdEnc)||null;let k=String(r.site||"").trim()||"Sem site definido";if(/canteiro\s*externo/i.test(k))k="Pipe shop"; // canteiro externo é sempre o Pipe shop
   ps.forEach(p=>todos.set(p.id,p));
   if(!sites.has(k))sites.set(k,[]);
   sites.get(k).push({r,sec:s.nome||"",ps,enc,eq:ps.filter(p=>p!==enc),txt:tx[r.uid]||""})}));
@@ -1940,85 +1943,100 @@ function xdDados(){const sd=semanaDoDia(DIA);if(!sd||sd.d>5)return null;const {w
  const grupos=[...G.entries()].sort((a,b)=>a[0].localeCompare(b[0],"pt-BR")).map(([g,m])=>({g,n:[...m.values()].reduce((a,b)=>a+b,0),cargos:[...m.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"pt-BR"))}));
  return {sites:[...sites.entries()],pessoas:esc2,total:E.length,disp:disp.length,aus:[...au].filter(id=>E.some(p=>p.id===id)).length,fer:E.filter(p=>fe.has(p.id)).length,grupos,
   atv:[...sites.values()].reduce((a,l)=>a+l.length,0)}}
-// foto recortada (cobre a caixa, puxando para o rosto) e convertida para JPEG: o jsPDF aceita qualquer formato de origem
-async function xdFoto(src,ar){const im=await carregaImg(src);if(!im||!im.naturalWidth)return null;
- try{const H=260,W=Math.round(H*ar),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,H);
-  const s=Math.max(W/im.naturalWidth,H/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;g.drawImage(im,(W-dw)/2,(H-dh)*.25,dw,dh);return c.toDataURL("image/jpeg",.85)}catch(e){return null}}
-async function xdPDF(){const D=xdDados();if(!D)throw new Error("não há programação diária neste dia");
- const {jsPDF}=await loadJsPDF(),doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4",compress:true});
- const PW=210,PH=297,M=10,TEAL=[50,69,135],AMB=[233,169,18],INK=[30,33,46],MUT=[92,96,112],BG=[236,239,246],WH=[255,255,255];
- const AR=.82,logo=await carregaImg("imagens/npelogob.png").then(toData),FT={};
- await Promise.all(D.pessoas.map(async p=>{const s=fotoPes(p);if(s)FT[p.id]=await xdFoto(s,AR)}));
- const F=(st,sz,c)=>{doc.setFont("helvetica",st);doc.setFontSize(sz);doc.setTextColor(...(c||INK))};
- const corta=(t,w)=>{t=String(t||"");if(doc.getTextWidth(t)<=w)return t;while(t.length>1&&doc.getTextWidth(t+"...")>w)t=t.slice(0,-1);return t.trimEnd()+"..."};
- const head=()=>{doc.setFillColor(...TEAL);doc.rect(0,0,PW,20,"F");
-  if(logo){let h=10,lw=h*logo.r;if(lw>48){lw=48;h=lw/logo.r}doc.addImage(logo.d,"PNG",M,10-h/2,lw,h)}
-  F("bold",16,WH);doc.text("Programação NPE",PW/2,XD.eq?11:12.2,{align:"center"});
-  if(XD.eq){F("normal",8,WH);doc.text("Equipe "+eqNome(XD.eq),PW/2,16,{align:"center"})}
-  F("normal",10,WH);doc.text(xdDataTxt(),PW-M,12.2,{align:"right"});return 27};
- let y=head();
- const fim=PH-12,novaPag=()=>{doc.addPage();y=head()};
- // ícone de ônibus (site com 9 pessoas ou mais) ou de van, desenhado em linhas brancas
- const veiculo=(x,yc,bus)=>{doc.setDrawColor(...WH);doc.setLineWidth(.35);
-  if(bus){doc.roundedRect(x,yc-2.6,11,4.4,.8,.8,"S");doc.line(x+.8,yc-1.2,x+10.2,yc-1.2);[2.6,5,7.4].forEach(dx=>doc.line(x+dx,yc-2.6,x+dx,yc-1.2));doc.circle(x+2.6,yc+2,.8,"S");doc.circle(x+8.4,yc+2,.8,"S")}
-  else{doc.lines([[6.5,0],[2.5,2],[0,2.6],[-9,0],[0,-4.6]],x+1,yc-2.6,[1,1],"S",true);doc.line(x+1,yc-.8,x+9.5,yc-.8);doc.line(x+4.5,yc-2.6,x+4.5,yc-.8);doc.circle(x+3,yc+2.4,.8,"S");doc.circle(x+8,yc+2.4,.8,"S")}};
- const pessoaVazia=(x,yy,w,h)=>{doc.setFillColor(...BG);doc.rect(x,yy,w,h,"F");doc.setFillColor(175,182,205);const r=Math.min(w,h)*.2;doc.circle(x+w/2,yy+h*.38,r,"F");doc.ellipse(x+w/2,yy+h*.86,r*1.7,h*.2,"F")};
- const foto=(p,x,yy,w,h)=>{if(FT[p&&p.id])doc.addImage(FT[p.id],"JPEG",x,yy,w,h,undefined,"FAST");else pessoaVazia(x,yy,w,h);doc.setDrawColor(...TEAL);doc.setLineWidth(.3);doc.rect(x,yy,w,h,"S")};
- const IW=PW-2*M,LW=Math.round(IW*.52),RW=IW-LW,SH=8,PAD=3,COLS=4,GAP=2.5,CW=(LW-2*PAD-(COLS-1)*GAP)/COLS,CH=CW/AR,NOMEH=6.2;
- const altEsq=it=>{const rows=Math.max(1,Math.ceil(it.eq.length/COLS));return PAD+16+4+5+(it.eq.length?rows*(CH+NOMEH)+(rows-1)*GAP:6)+PAD};
- const linhasDir=it=>{const r=it.r;F("bold",9);const d=doc.splitTextToSize(r.desc||"(sem descrição)",RW-2*PAD);F("normal",8.5);const t=it.txt?doc.splitTextToSize(it.txt,RW-2*PAD):[];return {d,t}};
- const altDir=it=>{const {d,t}=linhasDir(it);return PAD+6+4.5+d.length*4+(t.length?3+t.length*3.7:0)+PAD};
- const altItem=it=>Math.max(altEsq(it),altDir(it),44);
- const item=(it,x,y0,h)=>{const r=it.r;
-  // esquerda: encarregado + total
-  const ex=x+PAD,ey=y0+PAD;foto(it.enc,ex,ey,12.8,16);
-  const nome=it.enc?it.enc.nome:(r.lider||"Encarregado não escalado"),cargo=it.enc?(it.enc.cargo||"Encarregado"):(r.lider?"Liderança (não escalado no dia)":"");
-  F("bold",9.5);doc.text(corta(nome.toUpperCase(),LW-2*PAD-16-22),ex+16,ey+6);F("normal",8,MUT);if(cargo)doc.text(corta(cargo.toUpperCase(),LW-2*PAD-16-22),ex+16,ey+10.5);
-  const bx=x+LW-PAD-19;doc.setFillColor(...AMB);doc.roundedRect(bx,ey,19,12,1.5,1.5,"F");F("bold",5.6);doc.text("TOTAL EFETIVO",bx+9.5,ey+3.8,{align:"center"});F("bold",12);doc.text(String(it.ps.length),bx+9.5,ey+10,{align:"center"});
-  let gy=ey+16+4+3;F("bold",8,TEAL);doc.text("EQUIPE ESCALADA"+(it.eq.length?" ("+it.eq.length+")":""),ex,gy);gy+=2;
-  if(!it.eq.length){F("italic",8,MUT);doc.text(it.enc?"Só o encarregado está escalado.":"Nenhuma pessoa escalada.",ex,gy+4)}
-  it.eq.forEach((p,i)=>{const cx=ex+(i%COLS)*(CW+GAP),cy=gy+Math.floor(i/COLS)*(CH+NOMEH+GAP);foto(p,cx,cy,CW,CH);
-   F("bold",6.4);doc.text(corta((p.nome||"").toUpperCase(),CW),cx+CW/2,cy+CH+2.6,{align:"center"});F("normal",5.6,MUT);doc.text(corta(cargoBase(p.cargo).toUpperCase(),CW),cx+CW/2,cy+CH+5.2,{align:"center"})});
-  // direita: nota/ativo e descrição do dia
-  const rx=x+LW+PAD;let ry=y0+PAD+5;
-  const na=[r.nota&&r.nota!=="-"?String(r.nota):"",r.ativo&&r.ativo!=="-"?String(r.ativo):""].filter(Boolean).join(" - ")||"Sem nota / ativo";
-  F("bold",12);doc.text(corta(na,RW-2*PAD),rx,ry);ry+=4.5;
-  F("normal",7,MUT);doc.text(corta(it.sec.toUpperCase()+(r.lider&&it.enc?"  ·  LÍDER "+String(r.lider).toUpperCase():""),RW-2*PAD),rx,ry);ry+=4.5;
-  const {d,t}=linhasDir(it);F("bold",9);doc.text(d,rx,ry);ry+=d.length*4;
-  if(t.length){ry+=2;F("normal",8.5);doc.text(t,rx,ry)}
-  doc.setDrawColor(...TEAL);doc.setLineWidth(.35);doc.line(x+LW,y0,x+LW,y0+h)};
- const cab=(nome,n,cont)=>{doc.setFillColor(...TEAL);doc.roundedRect(M,y,IW,SH,1.6,1.6,"F");doc.rect(M,y+SH-2,IW,2,"F");
-  F("bold",10.5,WH);doc.text(corta(nome.toUpperCase()+(cont?" (continuação)":""),IW-40),PW/2,y+5.5,{align:"center"});veiculo(PW-M-15,y+SH/2-.3,n>=9);y+=SH};
- const borda=(y0)=>{doc.setDrawColor(...TEAL);doc.setLineWidth(.45);doc.roundedRect(M,y0,IW,y-y0,1.6,1.6,"S")};
- if(!D.sites.length){F("italic",11,MUT);doc.text(XD.eq?"Nenhuma atividade da equipe "+eqNome(XD.eq)+" neste dia.":"Nenhuma atividade programada para este dia.",PW/2,y+12,{align:"center"});y+=22}
- D.sites.forEach(([nome,its])=>{const npes=new Set(its.flatMap(it=>it.ps.map(p=>p.id))).size;
-  if(y+SH+altItem(its[0])>fim)novaPag();
-  let y0=y;cab(nome,npes,false);
-  its.forEach((it,i)=>{const h=altItem(it);
-   if(y+h>fim&&i){borda(y0);novaPag();y0=y;cab(nome,npes,true)}
-   if(i&&y!==y0+SH){doc.setDrawColor(...TEAL);doc.setLineWidth(.35);doc.line(M,y,M+IW,y)}
-   item(it,M,y,h);y+=h});
-  borda(y0);y+=7});
+/* Imagem da programação do dia (canvas): sempre UMA imagem com TODAS as atividades, pensada para ver no celular (WhatsApp).
+   Largura fixa e altura conforme o conteúdo, até no máximo 2,4× a largura; passando disso, reduz e divide os sites em 2, 3 ou 4 colunas
+   (escolhe o arranjo que deixa tudo maior). O JPG é esta imagem; o PDF é a mesma imagem numa página do mesmo formato. */
+const XDW=1240,XDMAX=Math.round(1240*2.4),XDF="Barlow,'Segoe UI',Arial,sans-serif",XDC="'Barlow Condensed',Barlow,'Arial Narrow',Arial,sans-serif";
+const XC={teal:"#324587",amb:"#e9a912",ink:"#1e212e",mut:"#5c6070",bg:"#eceff6",ph:"#afb6cd",ft:"#969aa6"};
+async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há programação diária neste dia");
+ if(document.fonts&&document.fonts.load){try{await Promise.all(["700 20px Barlow","600 20px Barlow","400 20px Barlow","700 20px 'Barlow Condensed'"].map(f=>document.fonts.load(f)))}catch(e){}}
+ const logo=await carregaImg("imagens/npelogob.png"),IM={};
+ await Promise.all(D.pessoas.map(async p=>{const s=fotoPes(p);if(s)IM[p.id]=await carregaImg(s)}));
+ const cv=document.createElement("canvas");cv.width=XDW;cv.height=XDMAX;const g=cv.getContext("2d");let XDH=XDMAX;
+ const F=(w,s,c)=>`${w} ${s}px ${c?XDC:XDF}`;
+ const T=(t,x,y,f,col,al)=>{g.font=f;g.fillStyle=col||XC.ink;g.textAlign=al||"left";g.fillText(t,x,y)};
+ const tw=(t,f)=>{g.font=f;return g.measureText(t).width};
+ const corta=(t,w,f)=>{t=String(t||"");if(tw(t,f)<=w)return t;while(t.length>1&&tw(t+"…",f)>w)t=t.slice(0,-1);return t.trimEnd()+"…"};
+ const quebra=(t,w,f)=>{const out=[];String(t||"").split("\n").forEach(par=>{let l="";par.split(/\s+/).filter(Boolean).forEach(p=>{const tt=l?l+" "+p:p;if(tw(tt,f)<=w)l=tt;else{if(l)out.push(l);l=tw(p,f)<=w?p:corta(p,w,f)}});if(l)out.push(l)});return out};
+ const rr=(x,y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)};
+ // medidas de um bloco, em unidades próprias (largura do bloco = BW); a escala é aplicada no desenho
+ const BW=1000,LW=520,RW=BW-LW,SH=58,PAD=18,COLS=4,GAP=12,CW=(LW-2*PAD-(COLS-1)*GAP)/COLS,CH=CW/.82,NM=46,EW=74,EH=92,SG=24,CG=28;
+ const fNA=F(700,34,1),fSEC=F(600,17),fDESC=F(700,24),fTX=F(400,22);
+ const dir=it=>({d:quebra(it.r.desc||"(sem descrição)",RW-2*PAD,fDESC),t:it.txt?quebra(it.txt,RW-2*PAD,fTX):[]});
+ const altItem=it=>{const rows=Math.ceil(it.eq.length/COLS),esq=PAD+EH+18+30+(rows?rows*(CH+NM)+(rows-1)*GAP:34)+PAD,{d,t}=dir(it);
+  return Math.max(esq,PAD+36+30+d.length*30+(t.length?10+t.length*28:0)+PAD,210)};
  // resumo
- const linhas=[];D.grupos.forEach(g=>{linhas.push({b:1,t:`${g.g} - ${g.n} ${g.n===1?"pessoa escalada":"pessoas escaladas"}`});
-  for(let i=0;i<g.cargos.length;i+=3)linhas.push({t:g.cargos.slice(i,i+3).map(([c,n])=>n+" "+c).join("        ")})});
- if(!linhas.length)linhas.push({t:"Ninguém escalado neste dia."});
- const rh=8+16+8+6+linhas.length*5.4+6;if(y+rh>fim)novaPag();
- F("bold",11,TEAL);doc.text("RESUMO",M+1,y+5);doc.setDrawColor(...TEAL);doc.setLineWidth(.5);doc.line(M,y+7.5,PW-M,y+7.5);y+=11;
- const by=y;doc.setFillColor(...BG);doc.rect(M,y,IW,16,"F");F("bold",9,MUT);doc.text("EFETIVO TOTAL DISPONÍVEL",PW/2,y+5.5,{align:"center"});
- F("bold",14);doc.text(`${D.disp} de ${D.total}`,PW/2,y+12.5,{align:"center"});y+=16;doc.setDrawColor(...TEAL);doc.setLineWidth(.35);doc.line(M,y,PW-M,y);y+=7;
- F("normal",9);doc.text(`Equipe selecionada: ${XD.eq?eqNome(XD.eq):"LTREC e LTPAC (todas)"}`,M+4,y);y+=5.5;
- F("normal",8.5,MUT);doc.text(`Escalados: ${D.pessoas.length}   ·   Atividades: ${D.atv}   ·   Ausentes: ${D.aus}   ·   Férias: ${D.fer}`,M+4,y);y+=6.5;
- linhas.forEach(l=>{F(l.b?"bold":"normal",l.b?9.5:9,l.b?TEAL:INK);doc.text(l.t,M+(l.b?4:8),y);y+=5.4});
- y+=2;doc.setDrawColor(...TEAL);doc.setLineWidth(.45);doc.rect(M,by,IW,y-by,"S");
- // rodapé
- const ag=new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}),np=doc.getNumberOfPages();
- for(let i=1;i<=np;i++){doc.setPage(i);F("normal",7,[150,154,166]);doc.text(`Gerado em ${ag}  ·  página ${i} de ${np}`,M,PH-6);doc.text("Developer by Pedro Santos",PW-M,PH-6,{align:"right"})}
- doc.setProperties({title:xdNome().replace(/\.pdf$/,""),author:"Programação NPE"});
- return doc.output("blob")}
+ const RL=[];D.grupos.forEach(gr=>{RL.push({b:1,t:`${gr.g} - ${gr.n} ${gr.n===1?"pessoa escalada":"pessoas escaladas"}`});
+  const parts=gr.cargos.map(([c,n])=>n+" "+c);let l="";parts.forEach(p=>{const tt=l?l+"     ·     "+p:p;if(tw(tt,F(400,24))<=BW-80)l=tt;else{RL.push({t:l});l=p}});if(l)RL.push({t:l})});
+ if(!RL.length)RL.push({t:"Ninguém escalado neste dia."});
+ const SUMH=50+96+110+RL.length*36+20;
+ // lista corrida: cada atividade é uma linha; o cabeçalho do site entra no início do site e no topo de cada coluna
+ const ent=[];D.sites.forEach(([nome,its],si)=>{const np=new Set(its.flatMap(it=>it.ps.map(p=>p.id))).size;its.forEach((it,i)=>ent.push({nome,np,it,h:altItem(it),ini:i===0,si,semTr:/canteiro|pipe\s*shop/i.test(nome)}))});
+ ent.push({sum:1,h:SUMH,ini:1,si:-1});
+ const custo=(e,topo)=>e.sum?(topo?0:SG)+e.h:(e.ini&&!topo?SG:0)+((e.ini||topo)?SH:0)+e.h;
+ const arruma=(n,C)=>{const cols=[[]];let ch=0;for(const e of ent){let c=custo(e,!cols[cols.length-1].length);
+   if(cols[cols.length-1].length&&ch+c>C){cols.push([]);ch=0;c=custo(e,true)}cols[cols.length-1].push(e);ch+=c}return cols.length<=n?cols:null};
+ const altCol=col=>col.reduce((a,e,i)=>a+custo(e,i===0),0);
+ const X0=40,Y0=150+36,AW=XDW-2*X0,AH=XDMAX-Y0-70;let best=null;
+ for(let n=1;n<=4;n++){let lo=Math.max(...ent.map(e=>custo(e,true))),hi=ent.reduce((a,e,i)=>a+custo(e,i===0),0)+1;
+  if(n>1)while(hi-lo>4){const m=(lo+hi)/2;if(arruma(n,m))hi=m;else lo=m}
+  const cols=arruma(n,hi);if(!cols)continue;const H=Math.max(...cols.map(altCol)),uw=cols.length*BW+(cols.length-1)*CG,k=Math.min(AW/uw,AH/H);
+  if(!best||k>best.k+.01)best={k,cols,uw,H}}
+ XDH=Math.max(900,Math.ceil(Y0+best.H*best.k+70));cv.height=XDH; // altura só do que precisa
+ // fundo, cabeçalho e rodapé (fora da escala)
+ g.fillStyle="#fff";g.fillRect(0,0,XDW,XDH);g.fillStyle=XC.teal;g.fillRect(0,0,XDW,150);
+ if(logo&&logo.naturalWidth){let h=80,w=h*logo.naturalWidth/logo.naturalHeight;if(w>300){w=300;h=w*logo.naturalHeight/logo.naturalWidth}g.drawImage(logo,X0,75-h/2,w,h)}
+ T("Programação NPE",XDW-X0,72,F(700,58,1),"#fff","right"); // título e data à direita do logo, um embaixo do outro (cabe na largura do celular)
+ T(xdDataTxt()+(XD.eq?" · Equipe "+eqNome(XD.eq):""),XDW-X0,116,F(600,30),"#d6daed","right");
+ const ag=new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
+ T(`Gerado em ${ag}`+(best.k<.999?` · reduzido para caber (${Math.round(best.k*100)}%)`:""),X0,XDH-28,F(400,22),XC.ft);T("Developer by Pedro Santos",XDW-X0,XDH-28,F(400,22),XC.ft,"right");
+ // desenho das colunas
+ const foto=(p,x,y,w,h)=>{const im=p&&IM[p.id];if(im&&im.naturalWidth){const s=Math.max(w/im.naturalWidth,h/im.naturalHeight),sw=w/s,sh=h/s;g.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)*.25,sw,sh,x,y,w,h)}
+  else{g.fillStyle=XC.bg;g.fillRect(x,y,w,h);g.fillStyle=XC.ph;const r=Math.min(w,h)*.2;g.beginPath();g.arc(x+w/2,y+h*.38,r,0,Math.PI*2);g.fill();g.beginPath();g.ellipse(x+w/2,y+h*.9,r*1.7,h*.22,0,Math.PI,0);g.fill()}
+  g.strokeStyle=XC.teal;g.lineWidth=2;g.strokeRect(x,y,w,h)};
+ const veiculo=(x,y,bus)=>{g.strokeStyle="#fff";g.lineWidth=2.5;g.beginPath();
+  if(bus){rr(x,y,58,26,5);g.stroke();g.beginPath();g.moveTo(x+3,y+11);g.lineTo(x+55,y+11);[14,27,40].forEach(d=>{g.moveTo(x+d,y);g.lineTo(x+d,y+11)});g.stroke()}
+  else{g.moveTo(x,y+26);g.lineTo(x,y);g.lineTo(x+36,y);g.lineTo(x+52,y+12);g.lineTo(x+52,y+26);g.closePath();g.stroke();g.beginPath();g.moveTo(x,y+12);g.lineTo(x+50,y+12);g.moveTo(x+22,y);g.lineTo(x+22,y+12);g.stroke()}
+  [12,42].forEach(d=>{g.beginPath();g.arc(x+d,y+30,5,0,Math.PI*2);g.fillStyle=XC.teal;g.fill();g.stroke()})};
+ const cab=(e,y,cont)=>{g.fillStyle=XC.teal;rr(0,y,BW,SH,12);g.fill();g.fillRect(0,y+SH-12,BW,12);
+  T(corta(e.nome.toUpperCase()+(cont?" (continuação)":""),BW-180,F(700,28,1)),BW/2,y+39,F(700,28,1),"#fff","center");if(!e.semTr)veiculo(BW-80,y+12,e.np>=13)}; // canteiro/Pipe shop: sem transporte; van até 12 pessoas no site, ônibus a partir de 13
+ const item=(it,y,h)=>{const r=it.r,ex=PAD,ey=y+PAD;foto(it.enc,ex,ey,EW,EH);
+  const nome=it.enc?it.enc.nome:(r.lider||"Encarregado não escalado"),cargo=it.enc?(it.enc.cargo||"Encarregado"):(r.lider?"Liderança (não escalado no dia)":""),nw=LW-2*PAD-EW-16-86;
+  T(corta(nome.toUpperCase(),nw,F(700,25)),ex+EW+16,ey+34,F(700,25));if(cargo)T(corta(cargo.toUpperCase(),nw,F(400,19)),ex+EW+16,ey+62,F(400,19),XC.mut);
+  const bx=LW-PAD-36,by=ey+36;g.fillStyle=XC.teal;g.beginPath();g.arc(bx,by,34,0,Math.PI*2);g.fill();T(String(it.ps.length),bx,by+14,F(700,40,1),"#fff","center"); // total do efetivo: só o número na bolinha azul
+  let gy=ey+EH+18+20;T("EQUIPE ESCALADA"+(it.eq.length?` (${it.eq.length})`:""),ex,gy,F(700,19),XC.teal);gy+=10;
+  if(!it.eq.length)T(it.enc?"Só o encarregado está escalado.":"Nenhuma pessoa escalada.",ex,gy+24,"italic "+F(400,19),XC.mut);
+  it.eq.forEach((p,i)=>{const cx2=ex+(i%COLS)*(CW+GAP),cy=gy+Math.floor(i/COLS)*(CH+NM+GAP);foto(p,cx2,cy,CW,CH);
+   T(corta((p.nome||"").toUpperCase(),CW,F(700,15)),cx2+CW/2,cy+CH+19,F(700,15),XC.ink,"center");T(corta(cargoBase(p.cargo).toUpperCase(),CW,F(400,13)),cx2+CW/2,cy+CH+37,F(400,13),XC.mut,"center")});
+  const rx=LW+PAD;let ry=y+PAD+32;const na=[r.nota&&r.nota!=="-"?String(r.nota):"",r.ativo&&r.ativo!=="-"?String(r.ativo):""].filter(Boolean).join(" - ")||"Sem nota / ativo";
+  T(corta(na,RW-2*PAD,fNA),rx,ry,fNA);ry+=28;T(corta(it.sec.toUpperCase()+(r.lider&&it.enc?"  ·  LÍDER "+String(r.lider).toUpperCase():""),RW-2*PAD,fSEC),rx,ry,fSEC,XC.mut);ry+=34;
+  const {d,t}=dir(it);d.forEach(l=>{T(l,rx,ry,fDESC);ry+=30});if(t.length){ry+=10;t.forEach(l=>{T(l,rx,ry,fTX);ry+=28})}
+  g.strokeStyle=XC.teal;g.lineWidth=2;g.beginPath();g.moveTo(LW,y);g.lineTo(LW,y+h);g.stroke()};
+ const resumo=y=>{T("RESUMO",4,y+30,F(700,30,1),XC.teal);g.fillStyle=XC.teal;g.fillRect(0,y+42,BW,3);y+=50;const by=y;
+  g.fillStyle=XC.bg;g.fillRect(0,y,BW,96);T("EFETIVO TOTAL DISPONÍVEL",BW/2,y+34,F(700,22),XC.mut,"center");T(`${D.disp} de ${D.total}`,BW/2,y+80,F(700,42,1),XC.ink,"center");y+=96;
+  g.fillStyle=XC.teal;g.fillRect(0,y,BW,2);y+=44;T(`Equipe selecionada: ${XD.eq?eqNome(XD.eq):"LTREC e LTPAC (todas)"}`,24,y,F(600,25));y+=36;
+  T(`Escalados: ${D.pessoas.length}   ·   Atividades: ${D.atv}   ·   Ausentes: ${D.aus}   ·   Férias: ${D.fer}`,24,y,F(400,22),XC.mut);y+=30;
+  RL.forEach(l=>{y+=36;T(l.t,l.b?24:44,y,F(l.b?700:400,l.b?25:24),l.b?XC.teal:XC.ink)});y+=20;
+  g.strokeStyle=XC.teal;g.lineWidth=2.5;g.strokeRect(0,by,BW,y-by)};
+ const {k,cols,uw}=best,ox=X0+(AW-uw*k)/2;
+ if(!D.sites.length){g.setTransform(1,0,0,1,0,0);T(XD.eq?"Nenhuma atividade da equipe "+eqNome(XD.eq)+" neste dia.":"Nenhuma atividade programada para este dia.",XDW/2,Y0+40,"italic "+F(400,30),XC.mut,"center")}
+ cols.forEach((col,ci)=>{g.setTransform(k,0,0,k,ox+ci*(BW+CG)*k,Y0);let y=0,seg=null;
+  const fecha=()=>{if(seg===null)return;g.strokeStyle=XC.teal;g.lineWidth=2.5;rr(0,seg,BW,y-seg,12);g.stroke();seg=null};
+  col.forEach((e,i)=>{const topo=i===0;
+   if(e.sum){fecha();if(!topo)y+=SG;resumo(y);y+=e.h;return}
+   if(e.ini||topo){fecha();if(e.ini&&!topo)y+=SG;seg=y;cab(e,y,!e.ini);y+=SH}
+   else{g.strokeStyle=XC.teal;g.lineWidth=2;g.beginPath();g.moveTo(0,y);g.lineTo(BW,y);g.stroke()}
+   item(e.it,y,e.h);y+=e.h});fecha()});
+ g.setTransform(1,0,0,1,0,0);
+ return {cv,k,cols:cols.length}}
 // gera uma vez por abertura/equipe e guarda: o compartilhamento precisa sair logo após o toque
 function xdBlob(){const k=xdChave();if(XD.blob&&XD.chave===k)return Promise.resolve(XD.blob);if(XD.gerando&&XD.gk===k)return XD.gerando;
- XD.gk=k;const pr=XD.gerando=xdPDF().then(b=>{if(XD.gk===k){XD.blob=b;XD.chave=k}return b}).finally(()=>{if(XD.gerando===pr)XD.gerando=null});return pr}
+ XD.gk=k;const pr=XD.gerando=xdImagem().then(r=>new Promise((ok,ko)=>r.cv.toBlob(b=>b?ok({b,r}):ko(new Error("não foi possível montar a imagem")),"image/jpeg",.92))).then(o=>{
+   if(XD.gk===k){XD.blob=o.b;XD.cv=o.r.cv;XD.chave=k;xdPrevia(o)}return o.b}).finally(()=>{if(XD.gerando===pr)XD.gerando=null});return pr}
+function xdPrevia(o){const im=$("xdPrev");if(XD.url)URL.revokeObjectURL(XD.url);XD.url=URL.createObjectURL(o.b);im.src=XD.url;im.hidden=false;
+ $("xdPrevInfo").textContent=`Uma imagem só, no formato do celular, com todas as atividades`+(o.r.cols>1?` em ${o.r.cols} colunas`:"")+(o.r.k<.999?` · reduzida para ${Math.round(o.r.k*100)}% para caber`:"")}
+async function xdPdfBlob(){await xdBlob();const {jsPDF}=await loadJsPDF(),ph=210*XD.cv.height/XD.cv.width,doc=new jsPDF({orientation:"portrait",unit:"mm",format:[210,ph],compress:true});
+ doc.addImage(XD.cv.toDataURL("image/jpeg",.92),"JPEG",0,0,210,ph,undefined,"SLOW");doc.setProperties({title:xdNome("pdf").replace(/\.pdf$/,""),author:"Programação NPE"});return doc.output("blob")}
 function xdTexto(){const D=xdDados();if(!D)return "";const L=[`*Programação NPE* - ${xdDataTxt()}`+(XD.eq?` - Equipe ${eqNome(XD.eq)}`:"")];
  D.sites.forEach(([nome,its])=>{L.push("",`*${nome.toUpperCase()}*`);its.forEach(it=>{const r=it.r,na=[r.nota&&r.nota!=="-"?r.nota:"",r.ativo&&r.ativo!=="-"?r.ativo:""].filter(Boolean).join(" - ");
   L.push(`▪ ${na?na+": ":""}${r.desc||"(sem descrição)"}`);if(it.txt)L.push(`   ${it.txt.replace(/\s*\n\s*/g," / ")}`);
@@ -2028,25 +2046,36 @@ function xdTexto(){const D=xdDados();if(!D)return "";const L=[`*Programação NP
  D.grupos.forEach(g=>L.push(`${g.g}: ${g.cargos.map(([c,n])=>n+" "+c).join(", ")}`));
  let t=L.join("\n");if(t.length>3500)t=t.slice(0,3480)+"\n…";return t}
 const xdMsg=t=>{$("xdMsg").textContent=t||""};
-function xdOcupado(on,t){["xdPdf","xdWa","xdTxt"].forEach(i=>$(i).disabled=on);if(t!==undefined)xdMsg(t)}
+function xdOcupado(on,t){["xdJpg","xdPdf","xdWa","xdTxt"].forEach(i=>$(i).disabled=on);if(t!==undefined)xdMsg(t)}
 function xdResumo(){const D=xdDados();document.querySelectorAll("#xdEq [data-xdeq]").forEach(b=>{const on=b.dataset.xdeq===XD.eq;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
  $("xdRes").textContent=D?`${D.sites.length} ${D.sites.length===1?"site":"sites"} · ${D.atv} ${D.atv===1?"atividade":"atividades"} · ${D.pessoas.length} ${D.pessoas.length===1?"pessoa escalada":"pessoas escaladas"} · efetivo disponível ${D.disp} de ${D.total}`:"Não há programação para este dia."}
+function xdGerarPrevia(){$("xdPrev").hidden=true;$("xdPrevInfo").textContent="Montando a imagem…";xdBlob().catch(e=>{$("xdPrevInfo").textContent="Não foi possível montar a imagem: "+(e.message||e)})}
 function abreExpDia(){XD.v++;XD.blob=null;XD.chave="";$("xdNota").textContent="Programação diária de "+xdDataTxt()+".";
- $("xdPdfSub").textContent="showSaveFilePicker" in window?"Você escolhe a pasta e o nome do arquivo":"Neste navegador o PDF vai para Downloads";
- xdOcupado(false,"");xdResumo();open("pDExp");xdBlob().catch(()=>{})}
-$("xdEq").addEventListener("click",e=>{const b=e.target.closest("[data-xdeq]");if(!b||b.dataset.xdeq===XD.eq)return;XD.eq=b.dataset.xdeq;XD.blob=null;xdMsg("");xdResumo();xdBlob().catch(()=>{})});
-$("xdPdf").onclick=async()=>{const dest=await pedirArquivo(xdNome());if(!dest)return; // a janela de salvar abre logo no clique
- xdOcupado(true,"Gerando PDF…");try{const m=await gravarPDF(dest,await xdBlob());xdMsg(m);aviso(m,null,null,8000)}
- catch(e){xdMsg("Não foi possível gerar o PDF: "+(e.message||e))}finally{xdOcupado(false)}};
+ const sub="showSaveFilePicker" in window?"Você escolhe a pasta e o nome do arquivo":"Neste navegador vai para Downloads";$("xdJpgSub").textContent=sub;$("xdPdfSub").textContent=sub;
+ xdOcupado(false,"");xdResumo();open("pDExp");xdGerarPrevia()}
+$("xdEq").addEventListener("click",e=>{const b=e.target.closest("[data-xdeq]");if(!b||b.dataset.xdeq===XD.eq)return;XD.eq=b.dataset.xdeq;XD.blob=null;xdMsg("");xdResumo();xdGerarPrevia()});
+// janela "Salvar como" (abre logo no clique); sem esse recurso, vai para Downloads
+async function xdPedir(nome,tipo){nome=limpaNome(nome);if(!("showSaveFilePicker" in window))return {nome};
+ const t=tipo==="pdf"?{description:"PDF",accept:{"application/pdf":[".pdf"]}}:{description:"Imagem JPG",accept:{"image/jpeg":[".jpg",".jpeg"]}};
+ try{const h=await showSaveFilePicker({id:"progsem-pdf",suggestedName:nome,types:[t]});return {h,nome:h.name}}
+ catch(e){if(e&&e.name==="AbortError")return null;return {nome}}}
+async function xdGravar(d,blob){if(d.h){try{const w=await d.h.createWritable();await w.write(blob);await w.close();return "Arquivo salvo: "+d.h.name}
+  catch(e){baixar(blob,d.nome);return `Não consegui gravar nessa pasta (${e.message||e.name}). O arquivo foi baixado em Downloads: ${d.nome}`}}
+ baixar(blob,d.nome);return "Arquivo baixado: "+d.nome}
+const xdSalvar=tipo=>async()=>{const dest=await xdPedir(xdNome(tipo),tipo);if(!dest)return;
+ xdOcupado(true,tipo==="pdf"?"Gerando PDF…":"Gerando imagem…");try{const m=await xdGravar(dest,tipo==="pdf"?await xdPdfBlob():await xdBlob());xdMsg(m);aviso(m,null,null,8000)}
+ catch(e){xdMsg("Não foi possível gerar o arquivo: "+(e.message||e))}finally{xdOcupado(false)}};
+$("xdJpg").onclick=xdSalvar("jpg");$("xdPdf").onclick=xdSalvar("pdf");
 function xdWaTexto(){const t=xdTexto();if(!t){xdMsg("Não há programação para enviar neste dia.");return}
  window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener");xdMsg("WhatsApp aberto com o resumo em texto. Escolha o contato ou grupo.")}
+// WhatsApp: compartilha a imagem JPG (aparece direto na conversa); sem compartilhamento de arquivo, manda o resumo em texto
 $("xdWa").onclick=async()=>{
  if(navigator.share&&navigator.canShare&&window.File){let b=XD.blob&&XD.chave===xdChave()?XD.blob:null;
-  if(!b){xdOcupado(true,"Preparando o PDF…");try{b=await xdBlob()}catch(e){xdOcupado(false,"Não foi possível gerar o PDF: "+(e.message||e));return}xdOcupado(false,"")}
-  const f=new File([b],xdNome(),{type:"application/pdf"});
-  if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:xdNome().replace(/\.pdf$/,"")});xdMsg("PDF enviado para o compartilhamento. Escolha o WhatsApp na lista.");return}
-   catch(e){if(e&&e.name==="AbortError")return;if(e&&e.name==="NotAllowedError"){xdMsg("PDF pronto. Toque em “Enviar via WhatsApp” de novo para compartilhar.");return}}}}
- xdWaTexto()}; // sem compartilhamento de arquivo (ex.: Firefox no computador): manda o resumo em texto
+  if(!b){xdOcupado(true,"Preparando a imagem…");try{b=await xdBlob()}catch(e){xdOcupado(false,"Não foi possível montar a imagem: "+(e.message||e));return}xdOcupado(false,"")}
+  const f=new File([b],xdNome("jpg"),{type:"image/jpeg"});
+  if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:xdNome("jpg").replace(/\.jpg$/,"")});xdMsg("Imagem enviada para o compartilhamento. Escolha o WhatsApp na lista.");return}
+   catch(e){if(e&&e.name==="AbortError")return;if(e&&e.name==="NotAllowedError"){xdMsg("Imagem pronta. Toque em “Enviar via WhatsApp” de novo para compartilhar.");return}}}}
+ xdWaTexto()};
 $("xdTxt").onclick=xdWaTexto;
 // cadastro de pessoa
 function abrePessoa(id){PEID=id;const p=id?EFET().find(x=>x.id===id):null;peFoto=p&&p.foto||"";const peRosto=p&&!peFoto?fotoPes(p):"";
