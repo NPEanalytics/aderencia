@@ -1742,7 +1742,7 @@ let escOk=false;
 async function publicaEscala(){if(escRun){agendaEscala();return}escRun=true;let n=0,tot=0;const cache={};
  try{for(const p of EFET()){const m=matN(p.mat)||matN(matPorNome(p.nome));if(!m)continue;tot++;const o=escalaDe(p,cache);o.mat=m;const j=JSON.stringify(o);if(ESC[m]===j)continue;
    o.gerado=Date.now();await DB.doc("escala/"+m).set(o);ESC[m]=j;n++}
-  if(n&&!escOk){escOk=true;aviso("Celular atualizado: "+tot+" pessoas já podem entrar com a matrícula.")}}
+  if(n&&!escOk){escOk=true;aviso("Efetivo carregado")}}
  catch(e){console.warn("escala",e);if(!escAviso){escAviso=true;aviso("Erro ao atualizar o celular do efetivo.",null,null,8000)}
   if(!(e&&e.code==="permission-denied"))setTimeout(agendaEscala,15000)}
  finally{escRun=false}}
