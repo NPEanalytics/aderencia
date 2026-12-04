@@ -2082,18 +2082,18 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
  const altTopo=it=>{const {d}=dir(it);return PAD+32+(d.length-1)*38+30+16};
  const altItem=it=>{const rows=Math.ceil(cartas(it).length/COLS),{t}=dir(it);return altTopo(it)+(rows?rows*(CH+NM)+(rows-1)*GAP:34)+(t.length?14+dir(it).tH:0)+PAD};
  // resumo
- const RL=[];D.grupos.forEach(gr=>{RL.push({b:1,t:`${gr.g} - ${gr.n} ${gr.n===1?"pessoa disponível":"pessoas disponíveis"}`});
+ const RL=[];D.grupos.forEach(gr=>{RL.push({b:1,t:`${gr.g} - ${gr.n} efetivo disponível`});
   gr.cargos.forEach(([c,n])=>RL.push({t:n+" "+c}))}); // um cargo por linha
  if(!RL.length)RL.push({t:"Ninguém disponível neste dia."});
- const RG=D.grupos.length?D.grupos:[null],RLIN=Math.max(...RG.map(gr=>gr?1+gr.cargos.length:1)),SUMH=SH+8+RLIN*36+28; // equipes lado a lado
+ const RG=D.grupos.length?D.grupos:[null],RLIN=Math.max(...RG.map(gr=>gr?gr.cargos.length:1)),SUMH=SH+8+RLIN*36+24; // equipes lado a lado
  // lista corrida: cada atividade é uma linha; o cabeçalho do site entra no início do site e no topo de cada coluna
  let ent=[];const monta=()=>{ent=[];D.sites.forEach(([nome,its],si)=>{const np=new Set(its.flatMap(it=>it.ps.map(p=>p.id))).size;its.forEach((it,i)=>ent.push({nome,np,it,h:altItem(it),ini:i===0,si,semTr:/canteiro|pipe[\s-]*shop/i.test(nome)}))});
- ent.push({sum:1,h:SUMH,ini:1,si:-1})};
+ }; // o resumo não entra nas colunas: fica fixo no rodapé, na largura toda
  const custo=(e,topo)=>e.sum?(topo?0:SG)+e.h:(e.ini&&!topo?SG:0)+((e.ini||topo)?SH:0)+e.h;
  const arruma=(n,C)=>{const cols=[[]];let ch=0;for(const e of ent){let c=custo(e,!cols[cols.length-1].length);
    if(cols[cols.length-1].length&&ch+c>C){cols.push([]);ch=0;c=custo(e,true)}cols[cols.length-1].push(e);ch+=c}return cols.length<=n?cols:null};
  const altCol=col=>col.reduce((a,e,i)=>a+custo(e,i===0),0);
- const X0=40,XM=14,Y0=150+30,AW=XDW-2*XM,AH=XDMAX-Y0-24;let best=null,bestB=null;
+ const X0=40,XM=14,Y0=150+30,AW=XDW-2*XM,KR=1,RH=SUMH*KR,AH=XDMAX-Y0-24-RH-20;let best=null,bestB=null;
  for(const b of [1400,1300,1200,1100,1000,920,840,760,700]){setBW(b);monta();best=null; // muito conteúdo: bloco mais largo (mais cartinhas por linha) ocupa as laterais
  for(let n=1;n<=4;n++){let lo=Math.max(...ent.map(e=>custo(e,true))),hi=ent.reduce((a,e,i)=>a+custo(e,i===0),0)+1;
   if(n>1)while(hi-lo>4){const m=(lo+hi)/2;if(arruma(n,m))hi=m;else lo=m}
@@ -2134,22 +2134,22 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
   const rows=Math.ceil(C.length/COLS);gy+=(rows?rows*(CH+NM)+(rows-1)*GAP:34);
   if(t.length){gy+=14;const {cw,cg,ind}=dir(it);t.forEach((L,i)=>{const c=Math.floor(i/3),x0=ex+c*(cw+cg);let yy=gy+t.slice(c*3,i).reduce((a,M)=>a+6+M.length*28,0);
    L.forEach((l,k)=>{yy+=22;if(!k){g.fillStyle=XC.teal;g.beginPath();g.arc(x0+8,yy-8,5,0,Math.PI*2);g.fill()}T(l,x0+ind,yy,fTP);yy+=6})})}};
- const resumo=y=>{const by=y;g.fillStyle=XC.teal;rr(0,y,BW,SH,12);g.fill();g.fillRect(0,y+SH-12,BW,12);T("RESUMO",BW/2,y+48,F(700,40,1),"#fff","center");y+=SH+8; // mesmo layout dos sites: faixa azul com o título e o card embaixo (só as equipes e os cargos)
-  const cw=(BW-48)/RG.length;RG.forEach((gr,i)=>{const x=24+i*cw;let yy=y;
-   if(!gr){yy+=36;T("Ninguém disponível neste dia.",x,yy,F(400,24),XC.ink);return}
-   yy+=36;T(corta(`${gr.g} - ${gr.n} ${gr.n===1?"pessoa disponível":"pessoas disponíveis"}`,cw-16,F(700,25)),x,yy,F(700,25),XC.teal);
-   gr.cargos.forEach(([c,n])=>{yy+=36;T(corta(n+" "+c,cw-36,F(400,24)),x+20,yy,F(400,24),XC.ink)})});
-  y+=RLIN*36+20;
-  g.strokeStyle=XC.teal;g.lineWidth=2.5;rr(0,by,BW,y-by,12);g.stroke()};
+ const resumo=(y,W)=>{const RGAP=20,bw=(W-(RG.length-1)*RGAP)/RG.length; // um quadro por equipe (LTREC, LTPAC), lado a lado
+  RG.forEach((gr,i)=>{const x=i*(bw+RGAP),tt=gr?`RESUMO ${gr.g} · ${gr.n} efetivo disponível`:"RESUMO";
+   g.fillStyle=XC.teal;rr(x,y,bw,SH,12);g.fill();g.fillRect(x,y+SH-12,bw,12);let fs=34;while(fs>20&&tw(tt,F(700,fs,1))>bw-30)fs--;T(tt,x+bw/2,y+SH/2+fs*.36,F(700,fs,1),"#fff","center");
+   let yy=y+SH+8;if(!gr){yy+=36;T("Ninguém disponível neste dia.",x+24,yy,F(400,24),XC.ink)}
+   else gr.cargos.forEach(([c,n])=>{yy+=36;T(corta(n+" "+c,bw-48,F(400,24)),x+24,yy,F(400,24),XC.ink)});
+   g.strokeStyle=XC.teal;g.lineWidth=2.5;rr(x,y,bw,SUMH,12);g.stroke()})};
  const {k,cols,uw}=best,ox=XM+(AW-uw*k)/2;
  if(!D.sites.length){g.setTransform(1,0,0,1,0,0);T(XD.eq?"Nenhuma atividade da equipe "+eqNome(XD.eq)+" neste dia.":"Nenhuma atividade programada para este dia.",XDW/2,Y0+40,"italic "+F(400,30),XC.mut,"center")}
  cols.forEach((col,ci)=>{g.setTransform(k,0,0,k,ox+ci*(BW+CG)*k,Y0);let y=0,seg=null;
   const fecha=()=>{if(seg===null)return;g.strokeStyle=XC.teal;g.lineWidth=2.5;rr(0,seg,BW,y-seg,12);g.stroke();seg=null};
   col.forEach((e,i)=>{const topo=i===0;
-   if(e.sum){fecha();if(!topo)y+=SG;resumo(y);y+=e.h;return}
    if(e.ini||topo){fecha();if(e.ini&&!topo)y+=SG;seg=y;cab(e,y,!e.ini);y+=SH}
    else{g.strokeStyle=XC.teal;g.lineWidth=2;g.beginPath();g.moveTo(0,y);g.lineTo(BW,y);g.stroke()}
    item(e.it,y,e.h);y+=e.h});fecha()});
+ // resumo congelado embaixo, pegando os dois lados da imagem
+ g.setTransform(KR,0,0,KR,XM,XDMAX-24-RH);resumo(0,AW/KR);
  g.setTransform(1,0,0,1,0,0);
  return {cv,k,cols:cols.length}}
 // exportação separada por equipe: um JPG para LTREC e outro para LTPAC (cada um com o seu resumo); equipe sem atividade no dia não gera arquivo
@@ -2174,7 +2174,7 @@ function xdTexto(){const D=xdDados();if(!D||!D.sites.length)return "";const L=[`
   L.push(`   Encarregado: ${it.enc?it.enc.nome:(r.lider||"não escalado")}`);
   if(it.eq.length)L.push(`   Efetivo disponível: ${it.eq.map(p=>p.nome).join(", ")}`)})});
  L.push("","*Resumo*");
- D.grupos.forEach(g=>L.push(`${g.g} - ${g.n} ${g.n===1?"pessoa disponível":"pessoas disponíveis"}: ${g.cargos.map(([c,n])=>n+" "+c).join(", ")}`));return L.join("\n")}
+ D.grupos.forEach(g=>L.push(`${g.g} - ${g.n} efetivo disponível: ${g.cargos.map(([c,n])=>n+" "+c).join(", ")}`));return L.join("\n")}
 const xdMsg=t=>{$("xdMsg").textContent=t||""};
 function xdOcupado(on,t){["xdJpg","xdPdf","xdWa","xdTxt","xdPasta"].forEach(i=>$(i).disabled=on);if(t!==undefined)xdMsg(t)}
 function xdResumo(){const p=[];XD_EQS.forEach(e=>{XD.eq=e;const D=xdDados();if(D)p.push(`${xdEqN(e)}: ${D.atv} ${D.atv===1?"atividade":"atividades"}, ${D.pessoas.length} ${D.pessoas.length===1?"pessoa":"pessoas"}`)});XD.eq="";
