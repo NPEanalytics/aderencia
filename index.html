@@ -271,7 +271,7 @@ header{background:var(--head);color:#fff}
 .pess{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;max-height:calc(100vh - 210px);overflow-y:auto;scrollbar-gutter:stable;padding:20px 6px 18px}
 .dsplit{display:grid;grid-template-columns:minmax(0,1fr) 146px;align-items:start}.dsplit.semaus{grid-template-columns:1fr}
 .dsplit>.pess{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));justify-content:start;overflow-x:hidden}.dsplit>.pess>.pes.fig{width:auto;max-width:none;flex:none;min-width:0} /* as cartinhas se ajustam à largura: sem rolagem lateral */
-#diaria,#pCarga,.fig{-webkit-user-select:none;user-select:none}#diaria img,.fig img{-webkit-user-drag:none;user-drag:none}#diaria input,#diaria textarea,#diaria [contenteditable]{-webkit-user-select:text;user-select:text} /* sem selecionar texto/fotos ao clicar e arrastar (o arrastar das cartinhas continua) */
+#diaria,#pCarga,.fig,.gauge,.kpis,.pie,.card>h3{-webkit-user-select:none;user-select:none}.card>h3 [contenteditable]{-webkit-user-select:text;user-select:text}#diaria img,.fig img{-webkit-user-drag:none;user-drag:none}#diaria input,#diaria textarea,#diaria [contenteditable]{-webkit-user-select:text;user-select:text} /* sem selecionar texto/fotos ao clicar e arrastar (o arrastar das cartinhas continua) */
 .pess{contain:paint}.pess .pes.fig .ffx{right:-2px;bottom:-4px} /* o ícone animado não sai da cartinha nem da lista (evitava barra de rolagem e o layout 'crescendo' no hover) */
 .dsplit>.empty{padding:14px 6px!important}
 .dausc{border-left:2px solid var(--line);padding:0 0 0 10px;align-self:stretch;min-height:200px;display:flex;flex-direction:column}
@@ -1170,16 +1170,16 @@ function colunasX(x,y,w,h,M){
  cx.fillStyle="#c7c9d0";cx.fillRect(x,base,w,1.5);
  V.forEach(([l,v,c],i)=>{const bx=x+i*(cw+10),bw=Math.min(62,cw),hh=v?Math.max(.16,v/mx)*(base-top-36):0;cx.fillStyle=c;rrx(bx+(cw-bw)/2,base-hh,bw,hh,4);if(hh)cx.fill();
   tx(String(v),bx+cw/2,base-hh-10,FX(700,32,1),CK.ink,"center");tx(l,bx+cw/2,base+26,FX(600,cabe(l,cw+8,600,17,0,12)),CK.ink,"center")})}
+const ATX=146; // altura do texto embaixo das fotos (nº, nome, ativo e status)
 function atvCard(x,y,w,h,a,n,ims){
  sombra(6,2,.06);cx.fillStyle="#fff";rrx(x,y,w,h,12);cx.fill();semS();cx.strokeStyle="#dedfe6";cx.lineWidth=1;rrx(x,y,w,h,12);cx.stroke();
- const ph=h-176;fotosBox(ims,Math.max(0,a.fotos.length-3),x+10,y+10,w-20,ph);
+ const ph=h-ATX;fotosBox(ims,Math.max(0,a.fotos.length-3),x+10,y+10,w-20,ph);
  let yy=y+10+ph+16;cx.fillStyle=CK.teal;cx.beginPath();cx.arc(x+24,yy+6,13,0,Math.PI*2);cx.fill();tx(String(n),x+24,yy+12,FX(700,16,1),"#fff","center");
  const f=FX(700,21,1),all=quebra(a.r.desc||"(sem descrição)",w-56,f),L=all.slice(0,2);if(all.length>2)L[1]=corta(L[1]+" "+all.slice(2).join(" "),w-56,f);
  L.forEach((l,i)=>tx(l,x+46,yy+13+i*23,f,CK.ink));yy+=L.length*23+4;
  {const av=(a.r.ativo||"").trim(),fa=FX(700,16);tx("Ativo:",x+46,yy+14,FX(400,16),CK.muted);tx(corta(av&&av!=="-"?av:"—",w-110,fa),x+46+twx("Ativo: ",FX(400,16)),yy+14,fa,CK.teal);yy+=26}
  if(a.st)seloX(EST[a.st][0].toUpperCase(),x+12,yy,EST[a.st][2],15);else seloX("SEM STATUS",x+12,yy,"#9b9eaa",15);
  if(a.tipo==="extra"){const t="EXTRA",fw=FX(700,13),tw=twx(t,fw)+16;cx.fillStyle=CK.amber;rrx(x+w-12-tw,yy+3,tw,22,6);cx.fill();tx(t,x+w-12-tw/2,yy+19,fw,CK.ink,"center")}
- yy+=46;const info=a.r.nota&&a.r.nota!=="-"?a.r.nota:"";tx(corta(info,w-24,FX(400,15)),x+12,yy,FX(400,15),CK.muted);
 }
 function listaX(x,y,w,itens,f,lh){ // itens: [{t,sub[],cor}] -> desenha e devolve altura
  let yy=y;itens.forEach((it,i)=>{const L=quebra(it.t,w-24,FX(700,f));L.forEach(l=>{tx(l,x+24,yy+f,FX(700,f),CK.ink);yy+=lh});if(i===0||true)tx((i+1)+".",x,yy-lh*L.length+f,FX(400,f),CK.muted);
@@ -1199,13 +1199,13 @@ async function expDesenhar(){
  const LX=[...grpU(XA).map(g=>({t:nomeN(g.r),sub:[{t:g.its.map(i=>`${i.dt} ${xs(i.k)===true?"✓":xs(i.k)===false?"✗":"?"}`).join(" · "),b:1,c:CK.teal}]})),...p.extrasItens.map(t=>({t}))];
  const npe=L.filter(i=>st(i.k).feito===false&&st(i.k).resp==="NPE").length,vale=L.filter(i=>st(i.k).feito===false&&st(i.k).resp==="VALE").length;
  // medidas
- const MG=24,LW=470,RX=MG+LW+20,TOP=120,cg=14,nA=M.on.length;
+ const KH=96,MG=24,LW=470,RX=MG+LW+20,TOP=120,cg=14,nA=M.on.length;
  cv.width=1600;cv.height=200;cx=cv.getContext("2d");
  const GH=450,CH=360,SIGH=96; // velocímetro, colunas e campo de assinatura (pequeno) na coluna da esquerda
  const leftH=GH+16+CH+12+SIGH,ASP=(PDF_A.pw-2*PDF_A.mg)/(PDF_A.ph-2*PDF_A.mg); // proporção da folha A4 deitada
- const med=(W2,cols)=>{const RW=W2-RX-MG,cwid=(RW-40-(cols-1)*cg)/cols,chh=Math.min(Math.round((cwid-20)*.6),360)+176,rows=Math.ceil(nA/cols),fotoH=70+(nA?rows*chh+(rows-1)*cg:60)+20;
+ const med=(W2,cols)=>{const RW=W2-RX-MG,cwid=(RW-40-(cols-1)*cg)/cols,chh=Math.min(Math.round((cwid-20)*.6),360)+ATX,rows=Math.ceil(nA/cols),fotoH=70+(nA?rows*chh+(rows-1)*cg:60)+20;
   const lw=(RW-2*16)/3,altL=it=>{let h=0;it.forEach(i=>{h+=quebra(i.t,lw-40-24,FX(700,17)).length*22;(i.sub||[]).forEach(sb=>h+=quebra(sb.t,lw-40-24,FX(400,15)).length*20);h+=12});return h};
-  const listH=Math.max(160,96+Math.max(altL(LE),altL(LN),altL(LX),40)),rightH=150+16+fotoH+16+listH;
+  const listH=Math.max(160,96+Math.max(altL(LE),altL(LN),altL(LX),40)),rightH=KH+16+fotoH+16+listH;
   return {W2,RW,cols,cwid,chh,rows,fotoH,lw,listH,rightH,H:TOP+Math.max(rightH,leftH)+56}};
  const c0=nA<=4?Math.max(1,nA):Math.max(3,Math.ceil(nA/2)); // 1→1, 2→2, 3→3, 4→4, 5–6→3, 7–8→4, 9–10→5…
  let G=med(1600,c0);for(let c=c0+1;c<=Math.min(Math.max(nA,1),Math.max(c0,5))&&G.H*ASP>G.W2+1;c++)G=med(1600,c); // se não couber: mais cartões por linha
@@ -1225,12 +1225,12 @@ async function expDesenhar(){
   cx.fillStyle="#9b9eaa";cx.fillRect(xs0+20,ys+64,w-190,1.5);tx("Fiscalização Ger. Campo",xs0+20,ys+84,FX(400,14),CK.muted);
   cx.fillRect(xs0+w-150,ys+64,130,1.5);tx("Data",xs0+w-150,ys+84,FX(400,14),CK.muted);tx("/       /",xs0+w-85,ys+58,FX(400,18),"#9b9eaa","center")}
  // direita: números
- cartao(RX,TOP,RW,150,"");
+ cartao(RX,TOP,RW,KH,"");
  const kw=(RW-40)/4;[["Total de atividades programadas",M.prog,CK.ink],["Programadas executadas",M.exN,CK.green],["Programadas não executadas",M.naoN,CK.red],["Atividades extras",M.extN,CK.ink]].forEach(([l,v,c],i)=>{const x=RX+20+i*kw;
-  tx(corta(l,kw-12,FX(600,17)),x,TOP+36,FX(600,17),CK.muted); // descrição no topo, na altura do antigo título
-  tx(String(v),x,TOP+50+(150-50)/2+18,FX(500,52,1),c)});      // número no meio da altura que sobra
+  tx(corta(l,kw-12,FX(600,16)),x,TOP+30,FX(600,16),CK.muted); // descrição no topo, na altura do antigo título
+  tx(String(v),x,TOP+KH-20,FX(500,44,1),c)});      // número no meio da altura que sobra
  // direita: atividades com fotos (no lugar da tabela de Sim/Não)
- let y=TOP+166;cartao(RX,y,RW,fotoH,"ATIVIDADES — SITUAÇÃO E FOTOS");
+ let y=TOP+KH+16;cartao(RX,y,RW,fotoH,"ATIVIDADES — SITUAÇÃO E FOTOS");
  if(!nA)tx("Nenhuma atividade incluída.",RX+20,y+100,FX(400,18),CK.muted);
  M.on.forEach((a,i)=>{const r=Math.floor(i/cols),c=i%cols;atvCard(RX+20+c*(cwid+cg),y+60+r*(chh+cg),cwid,chh,a,i+1,fotos[a.g]||[])});
  for(let r=1;r<rows;r++)BRK.push(y+60+r*(chh+cg)-cg/2);
