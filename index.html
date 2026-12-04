@@ -711,7 +711,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 <!-- Programação diária: ainda sem dados (só a estrutura da página) -->
 <section class="wrap" id="diaria"></section>
 <div id="ponto" hidden><div class="pt-top"><img src="imagens/npelogob.png" alt="NPE"><b>Carregar efetivo</b><button type="button" class="pb" id="ptSair" hidden>Sair</button></div>
- <div class="pt-card" id="ptLogin"><h3>Entrar</h3><label>Usuário ou e-mail<input id="ptEmail" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex.: ponto@local"></label>
+ <div class="pt-card" id="ptLogin"><h3>Entrar</h3><label>Usuário<input id="ptEmail" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex.: adm"></label>
   <label>Senha<input id="ptSenha" type="password" autocomplete="current-password"></label><button type="button" class="pb pri" id="ptEntrar">Entrar</button><div class="msg" id="ptMsgL"></div></div>
  <div class="pt-card" id="ptApp" hidden><small id="ptWho"></small><label>Dia do ponto<input id="ptDia" type="date"></label>
   <button type="button" class="pb pri" id="ptCarga">📋 Carregar planilha do ponto</button><div class="msg" id="ptMsg"></div>
@@ -2231,12 +2231,12 @@ function cgAcha(nome,E){const S=cgTk(nome),k=S.join(" "),C=E.map(x=>({x,T:cgTk(x
 // linhas de cabeçalho/rodapé do relatório do ponto não são pessoas
 const cgPessoa=n=>!/^(nome|funcion|colaborador|empregad|relat|ponto|data|empresa|setor|total|pagina|periodo|assinatura|modo|marcac|batida|registro|horario|jornada|departamento|cargo|turno|entrada|saida|situac|observ|legenda|emitido|gerado)/.test(semAc(n))&&cgTk(n).length>=2;
 /* ---------- Modo "ponto" (endereço com ?ponto): tela só para carregar o efetivo do dia ----------
-   Login por e-mail e senha do Firebase (contas criadas no console, ex.: ponto@local; digitar só "ponto" vira ponto@local).
+   Login por e-mail e senha do Firebase (contas criadas no console como nome@npe.local; na tela digita-se só o nome).
    Depois do login, escolhe o dia e carrega a planilha; grava na hora (mesma lógica do botão da diária). O acesso real
    depende das regras do Firestore: a conta precisa estar liberada para ler e gravar a programação. */
 const PONTO=/[?&]ponto\b/i.test(location.search)||/^#ponto$/i.test(location.hash);
 function pontoIniciar(){document.documentElement.classList.add("ponto-on");$("ponto").hidden=false;$("ptDia").value=hojeIso();
- const entrar=async()=>{let e=$("ptEmail").value.trim(),sn=$("ptSenha").value;if(e&&!e.includes("@"))e+="@local";if(!e||!sn){$("ptMsgL").textContent="Informe usuário e senha.";return}
+ const entrar=async()=>{let e=$("ptEmail").value.trim(),sn=$("ptSenha").value;if(e&&!e.includes("@"))e=e.toLowerCase()+"@npe.local";if(!e||!sn){$("ptMsgL").textContent="Informe usuário e senha.";return}
   $("ptMsgL").textContent="Entrando…";try{if(!window.firebase||!firebase.apps.length)throw new Error("Firebase não carregou (sem internet?)");try{sessionStorage.setItem("ponto-ok","1")}catch(_){}await firebase.auth().signInWithEmailAndPassword(e,sn);$("ptSenha").value="";$("ptMsgL").textContent=""}
   catch(x){try{sessionStorage.removeItem("ponto-ok")}catch(_){}$("ptMsgL").textContent=/wrong-password|invalid-credential|user-not-found|invalid-email|invalid-login/.test(x.code||"")?"Usuário ou senha incorretos.":"Não foi possível entrar: "+(x.message||x.code)}};
  $("ptEntrar").onclick=entrar;$("ptSenha").addEventListener("keydown",e=>{if(e.key==="Enter")entrar()});
