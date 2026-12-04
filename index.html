@@ -171,6 +171,14 @@ header{background:var(--head);color:#fff}
 .dact b{font-size:14px;line-height:1.25}
 /* foto da atividade no fundo do cartão, bem clarinha; sem foto, fica branco */
 .dact{position:relative;background:var(--card)}
+.dact>b{padding-right:28px}
+.dtira{position:absolute;top:7px;right:7px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;z-index:2}
+.dtira:hover{background:#c0392b;border-color:#c0392b;color:#fff}
+.del{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
+.deit{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.deit span{display:flex;flex-direction:column;min-width:0}.deit small{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.deit b{font-size:14px}.deit em{font-style:normal;font-size:12px;color:var(--muted)}.deit .pb{flex:none}
+#pDExist .card{width:min(640px,100%)}
 /* modo escuro da programação diária */
 :root[data-theme=dark] .dact{background:#1d202d;border-color:#303445;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 :root[data-theme=dark] .dact b{color:#eef0f5}:root[data-theme=dark] .dact .dmeta{color:#a0a5b9}
@@ -689,6 +697,12 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
  <div class="msg" id="frMsg"></div>
  <div class="row" style="justify-content:flex-end;gap:6px"><button class="pb" data-close type="button">Fechar</button><button class="pb pri" id="frOk" type="button" disabled>Lançar férias</button></div>
 </div></div>
+<div class="panel" id="pDExist"><div class="card">
+ <h3>Adicionar atividade existente</h3>
+ <p class="note" id="deNota">Volta para a programação diária só deste dia. A programação semanal não muda.</p>
+ <div id="deLista"></div>
+ <div class="row"><button class="pb" data-close type="button">Fechar</button></div>
+</div></div>
 <div class="panel" id="pDExtra"><div class="card">
  <h3>Atividade extra do dia</h3>
  <p class="note" id="dxNota">Entra na seção <b>Oportunidades/Extra</b> da programação semanal, marcada neste dia.</p>
@@ -783,7 +797,7 @@ function norm(w){
    delete p.listas;delete p.prog;delete p.exec;delete p.extras}}
  return w}
 function nextWeek(src,copy){
- const w=norm(clone(src));w.ini=addDays(src.ini,7);w.n=isoWeek(w.ini);w.rev="REV00";delete w.diaria;delete w.diariaTxt;delete w.ausente;
+ const w=norm(clone(src));w.ini=addDays(src.ini,7);w.n=isoWeek(w.ini);w.rev="REV00";delete w.diaria;delete w.diariaTxt;delete w.ausente;delete w.diariaOff;delete w.diariaOn;
  for(const p of w.pages){
   if(p.tipo==="programacao"){p.obs="";const lig=new Set(w.pages.filter(q=>q.tipo==="aderencia").flatMap(q=>q.secoes||[]));
    for(const s of p.secoes){
@@ -1435,6 +1449,7 @@ $("bRedo").onclick=()=>{if(!fut.length)return;hist.push(JSON.stringify(S));S=JSO
 const open=id=>$(id).classList.add("open"),close=()=>document.querySelectorAll(".panel").forEach(p=>p.classList.remove("open"));
 document.querySelectorAll(".panel").forEach(p=>p.addEventListener("click",e=>{if(e.target===p||e.target.hasAttribute("data-close"))close()}));
 $("frOk").onclick=()=>salvaFerias();
+$("deLista").addEventListener("click",e=>{const b=e.target.closest("[data-poe]");if(b)poeNaDiaria(b.dataset.poe)});
 ["frIni","frFim"].forEach(i=>$(i).addEventListener("change",()=>listaFerias()));
 $("pFerias").addEventListener("click",e=>{const c=e.target.closest("[data-frcg]");if(c){FRCG=c.dataset.frcg;listaFerias();return}
  const k=e.target.closest("[data-frsel]");if(k&&!RO){const id=k.dataset.frsel;FRSEL.has(id)?FRSEL.delete(id):FRSEL.add(id);$("frMsg").textContent="";listaFerias()}});
@@ -1632,7 +1647,7 @@ const matN=m=>String(m||"").replace(/\D/g,"").replace(/^0+/,"");
 // escalação completa do dia (todas as atividades com gente), para o celular mostrar as cartinhas de todos
 const pesQ=(q,eu)=>({n:q.nome||"",c:q.cargo?cargoBase(q.cargo):"",m:matN(q.mat)||matN(matPorNome(q.nome)),e:eqNome(eqPes(q)),...(eu?{eu:1}:{})});
 function linhaDia(iso){const sd=semanaDoDia(iso);if(!sd||sd.d>5)return null;const E=EFET(),al=alocDia(sd.w,sd.d,false),pr=sd.w.pages.find(q=>q.tipo==="programacao"),out=[];
- if(pr)pr.secoes.forEach(sc=>sc.linhas.forEach(r=>{const ids=(al[r.uid]||[]).filter(x=>E.some(q=>q.id===x));if(!ids.length)return;
+ if(pr)pr.secoes.filter(secDiaria).forEach(sc=>sc.linhas.forEach(r=>{const ids=(al[r.uid]||[]).filter(x=>E.some(q=>q.id===x));if(!ids.length)return;
   out.push({u:r.uid,sec:sc.nome||"",desc:r.desc||"",ativo:r.ativo&&r.ativo!=="-"?r.ativo:"",local:r.site||"",eq:ids.map(x=>pesQ(E.find(q=>q.id===x)))})}));
  const fe=feriasNoDia(iso);
  return {atv:out,aus:ausDia(sd.w,sd.d,false).map(x=>E.find(q=>q.id===x)).filter(Boolean).map(q=>pesQ(q)),fer:E.filter(q=>fe.has(q.id)).map(q=>pesQ(q))}}
@@ -1642,7 +1657,7 @@ function escalaDe(p,cache){const E=EFET(),hj=hojeIso(),dias={};cache=cache||{};
   if(!sd||sd.d>5)continue;
   if(ausDia(sd.w,sd.d,false).includes(p.id)){dias[iso]={st:"ausente"};continue}
   const al=alocDia(sd.w,sd.d,false),tx=txDia(sd.w,sd.d,false),pr=sd.w.pages.find(q=>q.tipo==="programacao"),atv=[];
-  if(pr)pr.secoes.forEach(sc=>sc.linhas.forEach(r=>{const ids=al[r.uid]||[];if(!ids.includes(p.id))return;
+  if(pr)pr.secoes.filter(secDiaria).forEach(sc=>sc.linhas.forEach(r=>{const ids=al[r.uid]||[];if(!ids.includes(p.id))return;
    atv.push({sec:sc.nome||"",desc:r.desc||"",ativo:r.ativo&&r.ativo!=="-"?r.ativo:"",nota:r.nota&&r.nota!=="-"?r.nota:"",local:r.site||"",lider:r.lider||"",txt:tx[r.uid]||"",
     u:r.uid,equipe:ids.map(x=>E.find(q=>q.id===x)).filter(Boolean).map(q=>pesQ(q,q.id===p.id))})}));
   dias[iso]={st:"",atv}}
@@ -1749,6 +1764,27 @@ function salvaFerias(){const ini=$("frIni").value,fim=$("frFim").value,msg=$("fr
    const a=ausDia(w,d,false),i=a.indexOf(pid);if(i>=0){a.splice(i,1);if(!a.length)delete w.ausente[d]}}})});
  FRSEL=new Set();save();render();listaFerias();msg.textContent=ok.length+(ok.length>1?" pessoas escaladas":" pessoa escalada")+" para férias de "+ddmm(ini)+" a "+ddmm(fim)+"."}
 function tiraFerias(fid,pid){const L=FERIAS(),i=L.findIndex(f=>fid?f.id===fid:(f.pid===pid&&f.ini<=DIA&&DIA<=f.fim));if(i<0)return;snap();L.splice(i,1);save();render();if($("pFerias").classList.contains("open"))listaFerias()}
+/* Diária: só LTREC, LTPAC e extras (Rotina do canteiro não entra).
+   w.diariaOff[d] = atividades retiradas só da diária daquele dia; w.diariaOn[d] = atividades da semana trazidas para o dia. */
+const secDiaria=s=>!!s.extra||(/\b(LT\s*)?(REC|PAC)\b/i.test(s.nome||"")&&!/rotina/i.test(s.nome||""));
+const diaLista=(w,k,d,criar)=>{if(!w[k]||typeof w[k]!=="object"){if(!criar)return [];w[k]={}}if(!Array.isArray(w[k][d])){if(!criar)return [];w[k][d]=[]}return w[k][d]};
+function tiraDaDiaria(uid){const sd=semanaDoDia(DIA);if(!sd||RO)return;const {w,d}=sd;snap();
+ const on=diaLista(w,"diariaOn",d,false),i=on.indexOf(uid);if(i>=0){on.splice(i,1);if(!on.length)delete w.diariaOn[d]}
+ else{const off=diaLista(w,"diariaOff",d,true);if(!off.includes(uid))off.push(uid)}
+ const al=alocDia(w,d,false);const n=(al[uid]||[]).length;if(al[uid])delete al[uid]; // quem estava nela volta para o efetivo
+ save();render();aviso("Atividade retirada da diária de "+ddmm(DIA)+(n?" ("+n+(n>1?" pessoas voltaram":" pessoa voltou")+" para o efetivo)":"")+". Para trazer de volta: “+ Atividade existente”.")}
+function poeNaDiaria(uid){const sd=semanaDoDia(DIA);if(!sd||RO)return;const {w,d}=sd;snap();
+ const off=diaLista(w,"diariaOff",d,false),i=off.indexOf(uid);
+ if(i>=0){off.splice(i,1);if(!off.length)delete w.diariaOff[d]}else{const on=diaLista(w,"diariaOn",d,true);if(!on.includes(uid))on.push(uid)}
+ save();render();if($("pDExist").classList.contains("open"))listaExist()}
+function listaExist(){const sd=semanaDoDia(DIA),el=$("deLista");if(!sd){el.innerHTML="";return}const {w,d}=sd,pr=w.pages.find(q=>q.tipo==="programacao");
+ const off=new Set(diaLista(w,"diariaOff",d,false)),on=new Set(diaLista(w,"diariaOn",d,false)),ret=[],outras=[];
+ (pr?pr.secoes:[]).filter(secDiaria).forEach(s=>s.linhas.forEach(r=>{const prog=!!(r.dias&&r.dias[d]);
+  if(prog&&off.has(r.uid))ret.push({s,r});else if(!prog&&!on.has(r.uid)&&(r.desc||"").trim())outras.push({s,r})}));
+ const item=({s,r})=>`<div class="deit"><span><small>${esc(s.nome)}</small><b>${esc(r.desc||"(sem descrição)")}</b>${[r.ativo&&r.ativo!=="-"?"Ativo "+r.ativo:"",r.site].filter(Boolean).length?`<em>${esc([r.ativo&&r.ativo!=="-"?"Ativo "+r.ativo:"",r.site].filter(Boolean).join(" · "))}</em>`:""}</span><button class="pb pri" type="button" data-poe="${esc(r.uid)}">+ Adicionar</button></div>`;
+ $("deNota").textContent="Entra só na programação diária de "+ddmm(DIA)+". A programação semanal não muda.";
+ el.innerHTML=`<h4 class="ferh">Retiradas deste dia (${ret.length})</h4>${ret.length?`<div class="del">${ret.map(item).join("")}</div>`:`<div class="empty" style="padding:4px 0 8px">Nenhuma atividade retirada neste dia.</div>`}
+  <h4 class="ferh">Outras atividades da semana (${outras.length})</h4>${outras.length?`<div class="del">${outras.map(item).join("")}</div>`:`<div class="empty" style="padding:4px 0">Todas as atividades da semana já estão neste dia.</div>`}`}
 function renderDiaria(){
  const el=$("diaria");
  if(FB&&(!FBU||DENIED)){el.innerHTML=`<div class="card"><h3>Programação diária</h3><div class="empty">${DENIED?"Esta conta não está liberada.":"Entre com uma conta Google liberada para ver a programação."}</div>${FBU?"":`<div class="row"><button class="pb pri" type="button" id="dLogin">Entrar com Google</button></div>`}</div>`;const b=$("dLogin");if(b)b.onclick=()=>doLogin();return}
@@ -1762,12 +1798,13 @@ function renderDiaria(){
  else{const {w,d}=sd,pr=w.pages.find(q=>q.tipo==="programacao"),al=alocDia(w,d,false);
   if(wid(W())!==wid(w)){setCur(w.n);watchFotos()} // carrega as fotos da semana deste dia
   Object.values(al).forEach(ids=>(ids||[]).forEach(id=>cont[id]=(cont[id]||0)+1));
-  const secs=(pr?pr.secoes:[]).map(s=>({s,rs:s.linhas.filter(r=>r.dias&&r.dias[d])})).filter(x=>x.rs.length||x.s.extra);
+  const off=new Set(diaLista(w,"diariaOff",d,false)),on=new Set(diaLista(w,"diariaOn",d,false));
+  const secs=(pr?pr.secoes:[]).filter(secDiaria).map(s=>({s,rs:s.linhas.filter(r=>((r.dias&&r.dias[d])||on.has(r.uid))&&!off.has(r.uid))})).filter(x=>x.rs.length||x.s.extra);
   if(!secs.some(x=>x.rs.length))corpo+=`<div class="card" style="margin-bottom:12px"><div class="empty">Nenhuma atividade programada para este dia.</div></div>`;
   secs.forEach(({s,rs})=>{if(!rs.length&&!s.extra)return;
    corpo+=`<div class="dsec"><h4>${esc(s.nome)} · ${rs.length}</h4><div class="dacts">${rs.map(r=>{const ids=(al[r.uid]||[]).filter(id=>E.some(p=>p.id===id));
     const meta=[r.nota&&r.nota!=="-"?"Nota "+r.nota:"",r.ativo&&r.ativo!=="-"?"Ativo "+r.ativo:"",r.site,r.lider?"Líder "+r.lider:""].filter(Boolean).map(esc).join(" · ");
-    const bg=fotoAtv(r.uid,d),ant=RO?null:equipeAnterior(r);return `<div class="dact"><b>${esc(r.desc||"(sem descrição)")}</b>${meta?`<span class="dmeta">${meta}</span>`:""}
+    const bg=fotoAtv(r.uid,d),ant=RO?null:equipeAnterior(r);return `<div class="dact">${RO?"":`<button type="button" class="dtira" data-tiraatv="${esc(r.uid)}" title="Retirar esta atividade da diária de ${ddmm(DIA)} (a semanal não muda)" aria-label="Retirar da diária">×</button>`}<b>${esc(r.desc||"(sem descrição)")}</b>${meta?`<span class="dmeta">${meta}</span>`:""}
      ${ant?`<button type="button" class="pb dant" data-ant="${esc(r.uid)}" title="Coloca neste card a mesma equipe de ${ddmm(ant.iso)} (${ant.ids.length} ${ant.ids.length>1?"pessoas":"pessoa"})">↺ Usar a equipe do dia anterior</button>`:""}
      <div class="dzone${ids.length?"":" vazia"}${SELP&&!RO?" pode":""}${bg?" temfoto":""}"${bg?` style="--bgimg:url('${bg}')"`:""} data-zona="${esc(r.uid)}" data-dica="${RO?"Ninguém alocado":"Arraste o efetivo para cá"}">${ids.map(id=>{const p=E.find(x=>x.id===id);
       return `<span class="chip fig mini" data-fx="${funcFx(p.cargo).k}"${RO?"":` draggable="true" data-arr="${esc(id)}" data-de="${esc(r.uid)}"`} title="${esc(p.nome)}${p.cargo?" · "+esc(p.cargo):""}">
@@ -1775,8 +1812,8 @@ function renderDiaria(){
       <span class="ffoto">${fotoPes(p)?`<img src="${fotoPes(p)}" alt="" draggable="false">`:PESSOA_SVG}<span class="ffx" aria-hidden="true">${funcFx(p.cargo).e}</span><span class="ffull" aria-hidden="true">${esc(p.nome)}</span></span>
       <b class="fnome">${esc(p.nome)}</b><span class="fcargo">${esc(p.cargo?cargoBase(p.cargo):"—")}</span></span>`}).join("")}</div>
      ${(()=>{const tx=txDia(w,d)[r.uid]||"";return RO?(tx?`<div class="dtxv">${esc(tx)}</div>`:""):`<textarea class="mot dtx" rows="2" data-dtx="${esc(r.uid)}" placeholder="Descreva a atividade do dia (o que vai ser feito, onde, observações)…">${esc(tx)}</textarea>`})()}</div>`}).join("")}</div>
-    ${s.extra&&!RO?`<div class="row" style="margin-top:6px"><button class="pb" type="button" id="dAddX">+ Atividade extra</button></div>`:""}</div>`});
-  if(!secs.some(x=>x.s.extra)&&!RO)corpo+=`<div class="row"><button class="pb" type="button" id="dAddX">+ Atividade extra</button></div>`}
+    ${s.extra&&!RO?`<div class="row" style="margin-top:6px;justify-content:flex-start"><button class="pb" type="button" id="dAddX">+ Atividade extra</button><button class="pb" type="button" id="dAddE">+ Atividade existente</button></div>`:""}</div>`});
+  if(!secs.some(x=>x.s.extra)&&!RO)corpo+=`<div class="row" style="justify-content:flex-start"><button class="pb" type="button" id="dAddX">+ Atividade extra</button><button class="pb" type="button" id="dAddE">+ Atividade existente</button></div>`}
  const AU=sd&&sd.d<=5?ausDia(sd.w,sd.d,false).filter(id=>E.some(p=>p.id===id)):[],ausSet=new Set(AU);
  const FE=feriasNoDia(DIA),FEL=E.filter(p=>FE.has(p.id));
  const livres=E.filter(p=>!cont[p.id]&&!ausSet.has(p.id)&&!FE.has(p.id)); // quem já foi para alguma atividade do dia sai da lista (volta ao tirar com ×)
@@ -1833,6 +1870,8 @@ function tirar(id,uid){const sd=semanaDoDia(DIA);if(!sd||RO)return;const al=aloc
   const cg=t.closest("[data-cargo]");if(cg){CARGO=cg.dataset.cargo;try{localStorage.setItem("progsem-cargo",CARGO)}catch(err){}renderDiaria();return}
   const dd=t.closest("[data-d]");if(dd){const n=+dd.dataset.d;DIA=n?addDays(DIA,n):hojeIso();SELP=null;renderDiaria();return}
   if(t.id==="dAddP"){abrePessoa(null);return}
+  const ta=t.closest("[data-tiraatv]");if(ta){tiraDaDiaria(ta.dataset.tiraatv);return}
+  if(t.id==="dAddE"){listaExist();open("pDExist");return}
   if(t.id==="dAddX"){["dxDesc","dxNota2","dxAtivo","dxSite","dxLider"].forEach(i=>$(i).value="");$("dxMsg").textContent="";open("pDExtra");$("dxDesc").focus();return}});
  let txSnap=null;
  el.addEventListener("focusin",e=>{if(e.target.dataset&&e.target.dataset.dtx!==undefined&&txSnap!==e.target){txSnap=e.target;snap()}}); // um "desfazer" por campo
