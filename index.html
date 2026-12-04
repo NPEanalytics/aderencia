@@ -2067,9 +2067,9 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
   if(it.enc)L.unshift({p:it.enc,nome:it.enc.nome||"",cargo:it.enc.cargo||"Encarregado",enc:"ENCARREGADO"});return L};
  const dir=it=>{const lab="",lx=PAD;
   // tópicos em colunas de 3: do 4º em diante vão para a coluna ao lado (3 · 3 · 3)
-  const tp=topicos(it.txt),nc=Math.max(1,Math.ceil(tp.length/3)),cw=(BW-2*PAD-(nc-1)*24)/nc,t=tp.map(l=>quebra(l,cw-26,fTP));
+  const tp=topicos(it.txt),nc=Math.max(1,Math.ceil(tp.length/3)),cg=nc<=2?24:nc===3?12:6,ind=nc<=2?26:20,cw=(BW-2*PAD-(nc-1)*cg)/nc,t=tp.map(l=>quebra(l,cw-ind,fTP)); // mais colunas: espaços menores
   const alt=c=>t.slice(c*3,c*3+3).reduce((a,L,i)=>a+(i?6:0)+L.length*28,0),tH=t.length?Math.max(...[...Array(nc)].map((_,c)=>alt(c))):0;
-  return {lab,lx,d:quebra(xdTit(it.r),BW-PAD-lx,fNA),t,nc,cw,tH}};
+  return {lab,lx,d:quebra(xdTit(it.r),BW-PAD-lx,fNA),t,nc,cw,tH,cg,ind}};
  const altTopo=it=>{const {d}=dir(it);return PAD+32+(d.length-1)*38+30+16};
  const altItem=it=>{const rows=Math.ceil(cartas(it).length/COLS),{t}=dir(it);return altTopo(it)+(rows?rows*(CH+NM)+(rows-1)*GAP:34)+(t.length?14+dir(it).tH:0)+PAD};
  // resumo
@@ -2119,8 +2119,8 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
   C.forEach((c,i)=>{const cx2=ex+(i%COLS)*(CW+GAP),cy=gy+Math.floor(i/COLS)*(CH+NM+GAP);foto(c.p,cx2,cy,CW,CH,c.enc?"#111":""); // encarregado: só o contorno preto
    T(corta((c.nome||"").toUpperCase(),CW,F(700,15)),cx2+CW/2,cy+CH+19,F(700,15),XC.ink,"center");T(corta(String(c.cargo||"").toUpperCase(),CW,F(400,13)),cx2+CW/2,cy+CH+37,F(400,13),XC.mut,"center")});
   const rows=Math.ceil(C.length/COLS);gy+=(rows?rows*(CH+NM)+(rows-1)*GAP:34);
-  if(t.length){gy+=14;const {cw}=dir(it);t.forEach((L,i)=>{const c=Math.floor(i/3),x0=ex+c*(cw+24);let yy=gy+t.slice(c*3,i).reduce((a,M)=>a+6+M.length*28,0);
-   L.forEach((l,k)=>{yy+=22;if(!k){g.fillStyle=XC.teal;g.beginPath();g.arc(x0+9,yy-8,5,0,Math.PI*2);g.fill()}T(l,x0+26,yy,fTP);yy+=6})})}};
+  if(t.length){gy+=14;const {cw,cg,ind}=dir(it);t.forEach((L,i)=>{const c=Math.floor(i/3),x0=ex+c*(cw+cg);let yy=gy+t.slice(c*3,i).reduce((a,M)=>a+6+M.length*28,0);
+   L.forEach((l,k)=>{yy+=22;if(!k){g.fillStyle=XC.teal;g.beginPath();g.arc(x0+8,yy-8,5,0,Math.PI*2);g.fill()}T(l,x0+ind,yy,fTP);yy+=6})})}};
  const resumo=y=>{const by=y;g.fillStyle=XC.teal;rr(0,y,BW,SH,12);g.fill();g.fillRect(0,y+SH-12,BW,12);T("RESUMO",BW/2,y+48,F(700,40,1),"#fff","center");y+=SH+44; // mesmo layout dos sites: faixa azul com o título e o card embaixo
 T(`Equipe selecionada: ${XD.eq?eqNome(XD.eq):"LTREC e LTPAC (todas)"}`,24,y,F(600,25));y+=36;
   T(`Escalados: ${D.pessoas.length}   ·   Atividades: ${D.atv}   ·   Férias: ${D.fer}`,24,y,F(400,22),XC.mut);y+=30;
