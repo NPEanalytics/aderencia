@@ -2005,12 +2005,12 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
   else{g.fillStyle=XC.bg;g.fillRect(x,y,w,h);g.fillStyle=XC.ph;const r=Math.min(w,h)*.2;g.beginPath();g.arc(x+w/2,y+h*.38,r,0,Math.PI*2);g.fill();g.beginPath();g.ellipse(x+w/2,y+h*.9,r*1.7,h*.22,0,Math.PI,0);g.fill()}
   g.strokeStyle=XC.teal;g.lineWidth=2;g.strokeRect(x,y,w,h)};
  const veiculo=(x,y,bus)=>{g.strokeStyle="#fff";g.lineWidth=2.5;g.beginPath();
-  if(bus){rr(x,y,58,26,5);g.stroke();g.beginPath();g.moveTo(x+3,y+11);g.lineTo(x+55,y+11);[14,27,40].forEach(d=>{g.moveTo(x+d,y);g.lineTo(x+d,y+11)});g.stroke()}
+  if(bus){x-=14;rr(x,y-3,72,30,6);g.stroke();[[4,13],[19,13],[34,13]].forEach(([d,w])=>{g.strokeRect(x+d,y+2,w,10)});g.strokeRect(x+51,y+2,7,20);g.strokeRect(x+62,y+2,7,10);g.beginPath();g.moveTo(x,y+17);g.lineTo(x+49,y+17);g.stroke();x+=8} // ônibus: corpo comprido, janelas, porta e para-brisa
   else{g.moveTo(x,y+26);g.lineTo(x,y);g.lineTo(x+36,y);g.lineTo(x+52,y+12);g.lineTo(x+52,y+26);g.closePath();g.stroke();g.beginPath();g.moveTo(x,y+12);g.lineTo(x+50,y+12);g.moveTo(x+22,y);g.lineTo(x+22,y+12);g.stroke()}
   [12,42].forEach(d=>{g.beginPath();g.arc(x+d,y+30,5,0,Math.PI*2);g.fillStyle=XC.teal;g.fill();g.stroke()})};
  const cab=(e,y,cont)=>{g.fillStyle=XC.teal;rr(0,y,BW,SH,12);g.fill();g.fillRect(0,y+SH-12,BW,12);
   T(corta(e.nome.toUpperCase()+(cont?" (continuação)":""),BW-300,F(700,28,1)),BW/2,y+39,F(700,28,1),"#fff","center");if(!e.semTr)veiculo(BW-80,y+12,e.np>=13);
-  const bx=e.semTr?BW-46:BW-118,by=y+SH/2;g.fillStyle="#fff";g.beginPath();g.arc(bx,by,23,0,Math.PI*2);g.fill();T(String(e.np),bx,by+10,F(700,28,1),XC.teal,"center")}; // bolinha com o total do efetivo do site, ao lado da van // canteiro/Pipe shop: sem transporte; van até 12 pessoas no site, ônibus a partir de 13
+  const bx=e.semTr?BW-46:e.np>=13?BW-128:BW-118,by=y+SH/2;g.fillStyle="#fff";g.beginPath();g.arc(bx,by,23,0,Math.PI*2);g.fill();T(String(e.np),bx,by+10,F(700,28,1),XC.teal,"center")}; // bolinha com o total do efetivo do site, ao lado da van // canteiro/Pipe shop: sem transporte; van até 12 pessoas no site, ônibus a partir de 13
  const item=(it,y,h)=>{const r=it.r,ex=PAD,ey=y+PAD,th=altTopo(it),fx=ex;foto(it.enc,fx,ey,EW,EH);
   const nome=it.enc?it.enc.nome:(r.lider||"Encarregado não escalado"),cargo=it.enc?(it.enc.cargo||"Encarregado"):(r.lider?"Liderança (não escalado no dia)":""),nw=LA-fx-EW-16-6;
   T(corta(nome.toUpperCase(),nw,F(700,25)),fx+EW+16,ey+34,F(700,25));if(cargo)T(corta(cargo.toUpperCase(),nw,F(400,19)),fx+EW+16,ey+62,F(400,19),XC.mut);
