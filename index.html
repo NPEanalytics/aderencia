@@ -7,8 +7,8 @@
 <script>try{var t=localStorage.getItem('progsem-tema');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="theme-color" content="#324587">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-v2.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Programação NPE">
@@ -178,7 +178,11 @@ header{background:var(--head);color:#fff}
 .deit{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .deit span{display:flex;flex-direction:column;min-width:0}.deit small{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .deit b{font-size:14px}.deit em{font-style:normal;font-size:12px;color:var(--muted)}.deit .pb{flex:none}
-#pDExist .card{width:min(640px,100%)}
+#pDExist .card{width:min(640px,100%)}#deLista{max-height:calc(100vh - 230px);overflow:auto}#deLista .del{max-height:none;overflow:visible}
+.degh{display:flex;align-items:center;gap:8px;margin:12px 0 6px;font:700 12.5px var(--disp);letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.degh em{font-style:normal;font-size:10.5px;letter-spacing:.06em;padding:2px 7px;border-radius:999px;background:var(--on);color:var(--muted)}
+.degh.pos em{background:#fff3d6;color:#8a6d10}.degh.pos+.del .deit{border-style:dashed}
+.dedias{font-style:normal;text-transform:none;letter-spacing:0;font-weight:600}
 /* modo escuro da programação diária */
 :root[data-theme=dark] .dact{background:#1d202d;border-color:#303445;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 :root[data-theme=dark] .dact b{color:#eef0f5}:root[data-theme=dark] .dact .dmeta{color:#a0a5b9}
@@ -1781,10 +1785,16 @@ function listaExist(){const sd=semanaDoDia(DIA),el=$("deLista");if(!sd){el.inner
  const off=new Set(diaLista(w,"diariaOff",d,false)),on=new Set(diaLista(w,"diariaOn",d,false)),ret=[],outras=[];
  (pr?pr.secoes:[]).filter(secDiaria).forEach(s=>s.linhas.forEach(r=>{const prog=!!(r.dias&&r.dias[d]);
   if(prog&&off.has(r.uid))ret.push({s,r});else if(!prog&&!on.has(r.uid)&&(r.desc||"").trim())outras.push({s,r})}));
- const item=({s,r})=>`<div class="deit"><span><small>${esc(s.nome)}</small><b>${esc(r.desc||"(sem descrição)")}</b>${[r.ativo&&r.ativo!=="-"?"Ativo "+r.ativo:"",r.site].filter(Boolean).length?`<em>${esc([r.ativo&&r.ativo!=="-"?"Ativo "+r.ativo:"",r.site].filter(Boolean).join(" · "))}</em>`:""}</span><button class="pb pri" type="button" data-poe="${esc(r.uid)}">+ Adicionar</button></div>`;
+ const DSN=["seg","ter","qua","qui","sex","sáb"],dias=r=>(r.dias||[]).map((v,i)=>v?i:-1).filter(i=>i>=0&&i<=5);
+ const item=({s,r})=>`<div class="deit"><span><small>${esc(s.nome)}${dias(r).length?` · <i class="dedias">${dias(r).map(i=>DSN[i]+" "+ddmm(addDays(w.ini,i))).join(", ")}</i>`:""}</small><b>${esc(r.desc||"(sem descrição)")}</b>${[r.ativo&&r.ativo!=="-"?"Ativo "+r.ativo:"",r.site].filter(Boolean).length?`<em>${esc([r.ativo&&r.ativo!=="-"?"Ativo "+r.ativo:"",r.site].filter(Boolean).join(" · "))}</em>`:""}</span><button class="pb pri" type="button" data-poe="${esc(r.uid)}">+ Adicionar</button></div>`;
  $("deNota").textContent="Entra só na programação diária de "+ddmm(DIA)+". A programação semanal não muda.";
  el.innerHTML=`<h4 class="ferh">Retiradas deste dia (${ret.length})</h4>${ret.length?`<div class="del">${ret.map(item).join("")}</div>`:`<div class="empty" style="padding:4px 0 8px">Nenhuma atividade retirada neste dia.</div>`}
-  <h4 class="ferh">Outras atividades da semana (${outras.length})</h4>${outras.length?`<div class="del">${outras.map(item).join("")}</div>`:`<div class="empty" style="padding:4px 0">Todas as atividades da semana já estão neste dia.</div>`}`}
+  ${(()=>{if(!outras.length)return `<h4 class="ferh">Outras atividades da semana</h4><div class="empty" style="padding:4px 0">Todas as atividades da semana já estão neste dia.</div>`;
+   // separa pela data em que estão programadas na semanal (o dia mais próximo de hoje), para não puxar sem querer a de outro dia
+   const G=new Map();outras.forEach(o=>{const ds=dias(o.r);let k=-1;if(ds.length){k=ds.reduce((a,b)=>Math.abs(b-d)<Math.abs(a-d)||(Math.abs(b-d)===Math.abs(a-d)&&b<a)?b:a)}(G.get(k)||G.set(k,[]).get(k)).push(o)});
+   const ks=[...G.keys()].sort((a,b)=>(a<0)-(b<0)||Math.abs(a-d)-Math.abs(b-d)||a-b);
+   return `<h4 class="ferh">Outras atividades da semana (${outras.length})</h4>`+ks.map(k=>{const tag=k<0?"":k<d?"dia anterior":"dia posterior";
+    return `<div class="degh${k>d?" pos":k<0?" sem":" ant"}">${k<0?"Sem dia marcado na semanal":`Programadas para ${DSEMANA[(k+1)%7]}, ${ddmm(addDays(w.ini,k))}`}${tag?`<em>${tag}</em>`:""}</div><div class="del">${G.get(k).map(item).join("")}</div>`}).join("")})()}`}
 function renderDiaria(){
  const el=$("diaria");
  if(FB&&(!FBU||DENIED)){el.innerHTML=`<div class="card"><h3>Programação diária</h3><div class="empty">${DENIED?"Esta conta não está liberada.":"Entre com uma conta Google liberada para ver a programação."}</div>${FBU?"":`<div class="row"><button class="pb pri" type="button" id="dLogin">Entrar com Google</button></div>`}</div>`;const b=$("dLogin");if(b)b.onclick=()=>doLogin();return}
