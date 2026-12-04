@@ -2082,12 +2082,12 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
    if(cols[cols.length-1].length&&ch+c>C){cols.push([]);ch=0;c=custo(e,true)}cols[cols.length-1].push(e);ch+=c}return cols.length<=n?cols:null};
  const altCol=col=>col.reduce((a,e,i)=>a+custo(e,i===0),0);
  const X0=40,XM=14,Y0=150+30,AW=XDW-2*XM,AH=XDMAX-Y0-24;let best=null,bestB=null;
- for(const b of [1000,920,840,760,700]){setBW(b);monta();best=null;
+ for(const b of [1400,1300,1200,1100,1000,920,840,760,700]){setBW(b);monta();best=null; // muito conteúdo: bloco mais largo (mais cartinhas por linha) ocupa as laterais
  for(let n=1;n<=4;n++){let lo=Math.max(...ent.map(e=>custo(e,true))),hi=ent.reduce((a,e,i)=>a+custo(e,i===0),0)+1;
   if(n>1)while(hi-lo>4){const m=(lo+hi)/2;if(arruma(n,m))hi=m;else lo=m}
   const cols=arruma(n,hi);if(!cols)continue;const H=Math.max(...cols.map(altCol)),uw=cols.length*BW+(cols.length-1)*CG,k=Math.min(AW/uw,AH/H);
   if(!best||k>best.k+.01)best={k,cols,uw,H}}
- best.b=b;if(!bestB||best.k>bestB.k*1.02)bestB=best}
+ best.b=b;const area=x=>x.uw*x.k*x.H*x.k;if(!bestB||area(best)>area(bestB)*1.03)bestB=best} // a que mais ocupa a imagem
  best=bestB;setBW(best.b);
  XDH=XDMAX;cv.height=XDH; // sempre no formato da tela do celular (9:19,5); o conteúdo é ampliado ou reduzido para caber
  // fundo, cabeçalho e rodapé (fora da escala)
