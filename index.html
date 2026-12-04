@@ -578,7 +578,7 @@ td.fprog .fdel{display:none}td.fprog .fw:hover .fdel{display:flex}
 .eih{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}.eih b{font-size:14px}.eih .note{display:block;margin-top:1px}
 .eih label{display:flex;flex:none;gap:4px;align-items:center;font-size:12px;color:var(--muted);white-space:nowrap}.eih input{width:16px;height:16px;flex:none}.eih input{accent-color:var(--teal)}
 .eif{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0}.eif .fth{width:40px;height:40px}.eif .fadd{height:40px}
-.eis{display:flex;flex-wrap:wrap;gap:4px}.eis .sg2{margin:0}
+.eis{display:flex;flex-wrap:wrap;gap:4px}.eis .sg2{margin:0}.elay{display:flex;gap:4px;margin:4px 0}.elay button{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:3px 4px;cursor:pointer;line-height:0;color:var(--muted)}.elay button.on{border-color:var(--accent,#2b3a8c);color:var(--accent,#2b3a8c);box-shadow:0 0 0 1px var(--accent,#2b3a8c)}.elay svg path{fill:currentColor}
 .sg2.st-ok.on{background:#1e9e5a;border-color:#1e9e5a;color:#fff}.sg2.st-and.on{background:#2c7bb8;border-color:#2c7bb8;color:#fff}.sg2.st-fab.on{background:#e9a912;border-color:#e9a912;color:#1e212e}
 @media(max-width:900px){.expb{grid-template-columns:1fr;grid-template-rows:auto auto}.expc{height:auto;max-height:calc(100dvh - 20px)!important;overflow:auto!important}.expl{max-height:none}}
 .fw{position:relative;display:inline-block;vertical-align:middle;margin-right:5px}.fw .fth{margin:0}
@@ -1092,7 +1092,7 @@ function modeloExp(p){
  const L=itens(p),XA=extrasAuto(p),G=[...junta(L,"prog"),...junta(XA,"extra")];
  G.forEach(x=>{x.dias=[...new Set(x.its.map(i=>i.dt))];x.fotos=x.its.flatMap(i=>FOTOS[p.id+"|"+i.k]||[]).sort((a,b)=>a.em-b.em);if(!x.fotos.length&&x.its.length)x.fotos=fotosIguais(x.its[0].k);
   x.exec=x.its.filter(i=>x.tipo==="prog"?st(i.k).feito===true:xs(i.k)===true).length;x.nao=x.its.filter(i=>x.tipo==="prog"?st(i.k).feito===false:xs(i.k)===false).length;x.tot=x.its.length;
-  const e=p.exp[x.g]||{};x.st=EST[e.st]?e.st:"";x.off=!!e.off});
+  const e=p.exp[x.g]||{};x.st=EST[e.st]?e.st:"";x.off=!!e.off;x.lay=e.lay||""});
  const exN=L.filter(i=>st(i.k).feito===true).length,prog=L.length,xDone=XA.filter(i=>xs(i.k)===true).length,v=prog?exN/prog:0;
  let a=0;const Z=ZONES(),lv=Z.find(z=>(a+=z[1])>=v-1e-9)||Z[3];
  const on=G.filter(x=>!x.off),cont={ok:0,and:0,fab:0};on.forEach(x=>{if(x.st)cont[x.st]++});
@@ -1102,16 +1102,17 @@ function expLista(){
  const item=(x,i)=>{const e=x.tipo==="prog"?`executada em ${x.exec} de ${x.tot} dia${x.tot>1?"s":""}`:(x.exec?"executada":x.nao?"não executada":"sem resposta");
   return `<div class="ei${x.off?" off":""}"><div class="eih"><div><b>${x.off?"":++n+" · "}${esc(x.r.desc||"(sem descrição)")}</b><span class="note">${x.r.ativo&&x.r.ativo!=="-"?"Ativo "+esc(x.r.ativo)+" · ":""}${x.r.nota&&x.r.nota!=="-"?esc(x.r.nota)+" · ":""}${x.dias.map(esc).join(", ")} · ${e}</span></div><label><input type="checkbox" data-gi="${i}" data-ex="off"${x.off?"":" checked"}> incluir</label></div>
   <div class="eif">${x.fotos.map(f=>fotoMini(f,"Foto")).join("")}${x.fotos.length>=FOTOMAX?"":`<label class="fadd">+ Foto<input type="file" accept="image/*" multiple hidden data-foto="${esc(M.p.id)}|${esc(x.its[0].k)}"></label>`}</div>
+  ${LAYS[Math.min(x.fotos.length,3)]?`<div class="elay">${LAYS[Math.min(x.fotos.length,3)].map(l=>`<button type="button" class="${layDe(x.fotos.length,x.lay)===l?"on":""}" data-gi="${i}" data-ex="lay" data-v="${l}" aria-label="Layout ${l}"><svg viewBox="0 0 24 16" width="24" height="16"><path d="${LAYSVG[x.fotos.length>=3?l+"3":l]||LAYSVG[l]}"/></svg></button>`).join("")}</div>`:""}
   <div class="eis">${Object.entries(EST).map(([k,v])=>`<button type="button" class="sg2 st-${k}${x.st===k?" on":""}" data-gi="${i}" data-ex="st" data-v="${k}">${v[0]}</button>`).join("")}</div></div>`};
  const P=M.G.map((x,i)=>[x,i]).filter(([x])=>x.tipo==="prog"),X=M.G.map((x,i)=>[x,i]).filter(([x])=>x.tipo==="extra");
  $("expList").innerHTML=(P.length?`<div class="eg">Atividades programadas</div>${P.map(([x,i])=>item(x,i)).join("")}`:`<p class="empty">Nenhuma atividade programada nesta aderência.</p>`)+(X.length?`<div class="eg">Oportunidades / Extra</div>${X.map(([x,i])=>item(x,i)).join("")}`:"");
  $("expTit").textContent=`Exportar ${M.p.nome} — S${M.w.n}`}
 function expAtualizar(){if(!EXPON)return;const sc=$("expList").scrollTop;expLista();$("expList").scrollTop=sc;clearTimeout(expT);expT=setTimeout(expDesenhar,150)}
 document.addEventListener("click",e=>{if(e.target.id==="bExp"){EXPON=true;open("pExp");expLista();expDesenhar()}});
-$("expList").addEventListener("click",e=>{const b=e.target.closest('[data-ex="st"]');if(!b||RO)return;const x=EXP.G[+b.dataset.gi],p=pg();snap();
- const o=p.exp[x.g]||(p.exp[x.g]={});o.st=o.st===b.dataset.v?"":b.dataset.v;if(!o.st&&!o.off)delete p.exp[x.g];save();expAtualizar()});
+$("expList").addEventListener("click",e=>{const b=e.target.closest('[data-ex="st"],[data-ex="lay"]');if(!b||RO)return;const x=EXP.G[+b.dataset.gi],p=pg();snap();
+ const o=p.exp[x.g]||(p.exp[x.g]={});if(b.dataset.ex==="lay")o.lay=b.dataset.v;else o.st=o.st===b.dataset.v?"":b.dataset.v;if(!o.st&&!o.off&&!o.lay)delete p.exp[x.g];save();expAtualizar()});
 $("expList").addEventListener("change",e=>{const c=e.target.closest('[data-ex="off"]');if(!c)return;const x=EXP.G[+c.dataset.gi],p=pg();snap();
- const o=p.exp[x.g]||(p.exp[x.g]={});o.off=!c.checked;if(!o.st&&!o.off)delete p.exp[x.g];save();expAtualizar()});
+ const o=p.exp[x.g]||(p.exp[x.g]={});o.off=!c.checked;if(!o.st&&!o.off&&!o.lay)delete p.exp[x.g];save();expAtualizar()});
 new MutationObserver(()=>{if(!$("pExp").classList.contains("open"))EXPON=false}).observe($("pExp"),{attributes:true,attributeFilter:["class"]});
 /* Arrastar / aproximar foto direto na prévia do PDF */
 {const cv=$("expCv");
@@ -1144,12 +1145,19 @@ function corta(s,w,f){if(twx(s,f)<=w)return s;while(s.length>1&&twx(s+"…",f)>w
 function sombra(b,oy,a){cx.shadowColor=`rgba(20,30,70,${a})`;cx.shadowBlur=b;cx.shadowOffsetY=oy}const semS=()=>{cx.shadowColor="transparent";cx.shadowBlur=0;cx.shadowOffsetY=0};
 function img(im,x,y,w,h,r){cx.save();rrx(x,y,w,h,r);cx.clip();if(im){const q=(im._fid&&POSF[im._fid])||{},z=q.z||1,s=Math.max(w/im.width,h/im.height)*z,iw=im.width*s,ih=im.height*s,fx=q.x??.5,fy=q.y??.5;
  cx.drawImage(im,x-(iw-w)*fx,y-(ih-h)*fy,iw,ih);if(im._fid)(RECT_NOVO||RECTS).push({id:im._fid,x,y,w,h,iw,ih})}else{cx.fillStyle=CK.track;cx.fillRect(x,y,w,h)}cx.restore()}
-function fotosBox(ims,extra,x,y,w,h){
+// layouts das fotos no cartão do PDF (escolhidos na janela Exportar); o 1º de cada lista é o padrão
+const LAYS={2:["lado","cima","esq"],3:["cima","esq","lin"]};
+const layDe=(n,l)=>{const o=LAYS[Math.min(n,3)];return o?(o.includes(l)?l:o[0]):""};
+const LAYSVG={lado:"M1 1h10v14H1zM13 1h10v14H13z",cima:"M1 1h22v8H1zM1 11h22v4H1z",esq:"M1 1h14v14H1zM17 1h6v14h-6z",
+ cima3:"M1 1h22v8H1zM1 11h10v4H1zM13 11h10v4H13z",esq3:"M1 1h14v14H1zM17 1h6v6h-6zM17 9h6v6h-6z",lin3:"M1 1h6v14H1zM9 1h6v14H9zM17 1h6v14h-6z"};
+function fotosBox(ims,extra,x,y,w,h,lay){
  if(!ims.length){cx.fillStyle=CK.track;rrx(x,y,w,h,12);cx.fill();tx("Sem foto",x+w/2,y+h/2+8,FX(600,22),"#9498a8","center");return}
  if(ims.length===1)return img(ims[0],x,y,w,h,12);
- if(ims.length===2){const g=8,ww=(w-g)/2;img(ims[0],x,y,ww,h,12);img(ims[1],x+ww+g,y,ww,h,12);return} // 2 fotos: lado a lado
- // a 1ª foto é a principal: grande em cima; as outras dividem a faixa de baixo, lado a lado
- const g=8,o=ims.slice(1,3),bh=Math.round((h-g)*.62),sh=h-g-bh,sw=(w-(o.length-1)*g)/o.length;img(ims[0],x,y,w,bh,12);o.forEach((m,i)=>img(m,x+i*(sw+g),y+bh+g,sw,sh,12));
+ const g=8,L=layDe(ims.length,lay),o=ims.slice(1,3);
+ if(L==="lado"||L==="lin"){const n=Math.min(ims.length,3),ww=(w-(n-1)*g)/n;ims.slice(0,n).forEach((m,i)=>img(m,x+i*(ww+g),y,ww,h,12));return} // lado a lado
+ if(L==="esq"){const bw=Math.round((w-g)*.64),sw=w-g-bw,sh=(h-(o.length-1)*g)/o.length;img(ims[0],x,y,bw,h,12);o.forEach((m,i)=>img(m,x+bw+g,y+i*(sh+g),sw,sh,12));return} // principal à esquerda
+ // padrão: a 1ª foto (principal) grande em cima; as outras dividem a faixa de baixo, lado a lado
+ const bh=Math.round((h-g)*.62),sh=h-g-bh,sw=(w-(o.length-1)*g)/o.length;img(ims[0],x,y,w,bh,12);o.forEach((m,i)=>img(m,x+i*(sw+g),y+bh+g,sw,sh,12));
 }
 function seloX(s,x,y,cor,sz=18){const f=FX(700,sz),w=twx(s,f)+26,h=sz+14;cx.fillStyle=cor;rrx(x,y,w,h,8);cx.fill();tx(s,x+13,y+h/2+sz*.36,f,"#fff");return w}
 /* JPG = a própria página da aderência (velocímetro, colunas, números e listas);
@@ -1174,7 +1182,7 @@ function colunasX(x,y,w,h,M){
 const ATX=146; // altura do texto embaixo das fotos (nº, nome, ativo e status)
 function atvCard(x,y,w,h,a,n,ims){
  sombra(6,2,.06);cx.fillStyle="#fff";rrx(x,y,w,h,12);cx.fill();semS();cx.strokeStyle="#dedfe6";cx.lineWidth=1;rrx(x,y,w,h,12);cx.stroke();
- const ph=h-ATX;fotosBox(ims,Math.max(0,a.fotos.length-3),x+10,y+10,w-20,ph);
+ const ph=h-ATX;fotosBox(ims,0,x+10,y+10,w-20,ph,a.lay);
  let yy=y+10+ph+16;cx.fillStyle=CK.teal;cx.beginPath();cx.arc(x+24,yy+6,13,0,Math.PI*2);cx.fill();tx(String(n),x+24,yy+12,FX(700,16,1),"#fff","center");
  const f=FX(700,21,1),all=quebra(a.r.desc||"(sem descrição)",w-56,f),L=all.slice(0,2);if(all.length>2)L[1]=corta(L[1]+" "+all.slice(2).join(" "),w-56,f);
  L.forEach((l,i)=>tx(l,x+46,yy+13+i*23,f,CK.ink));yy+=L.length*23+4;
