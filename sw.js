@@ -1,6 +1,6 @@
 // Service worker da Programação Semanal NPE
 // Ao alterar qualquer arquivo do app, aumente a versão abaixo para forçar a atualização.
-const VERSAO = 'programacao-npe-v110';
+const VERSAO = 'programacao-npe-v114';
 const CACHE_APP = VERSAO + '-app';
 const CACHE_EXT = VERSAO + '-ext';
 
@@ -11,11 +11,11 @@ const APP_SHELL = [
   './firebase-config.js',
   './imagens/npelogob.png',
   './imagens/valelogob.png',
-  './icons/icon-192-v2.png',
-  './icons/icon-512-v2.png',
-  './icons/maskable-512-v2.png',
-  './icons/apple-touch-icon-v2.png',
-  './icons/favicon-32-v2.png'
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/maskable-512.png',
+  './icons/apple-touch-icon.png',
+  './icons/favicon-32.png'
 ];
 
 const EXTERNOS = [
