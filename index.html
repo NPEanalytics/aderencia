@@ -2064,7 +2064,7 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
  const tipoIt=it=>/caminh/i.test(it.sec||"")?"CAM":/PAC/i.test(it.sec||"")?"PAC":/REC/i.test(it.sec||"")?"REC":(eqPes(it.enc||it.eq[0]||{})==="PAC"?"PAC":"REC");
  const ordCarg=(it,c)=>{const o=ORD[tipoIt(it)],t=semAc(c||""),i=o.findIndex(r=>r.test(t));return i<0?o.length:i};
  const cartas=it=>{const L=it.eq.filter(p=>!it.enc||p.id!==it.enc.id).sort((a,b)=>ordCarg(it,a.cargo)-ordCarg(it,b.cargo)||(a.nome||"").localeCompare(b.nome||"","pt-BR")).map(p=>({p,nome:p.nome||"",cargo:cargoBase(p.cargo)}));
-  if(it.enc)L.unshift({p:it.enc,nome:it.enc.nome||"",cargo:it.enc.cargo||"Encarregado",enc:"ENCARREGADO"});else if(it.r.lider)L.unshift({p:null,nome:it.r.lider,cargo:"Não escalado",enc:"LÍDER"});return L};
+  if(it.enc)L.unshift({p:it.enc,nome:it.enc.nome||"",cargo:it.enc.cargo||"Encarregado",enc:"ENCARREGADO"});return L};
  const dir=it=>{const lab="",lx=PAD;
   return {lab,lx,d:quebra(xdTit(it.r),BW-PAD-lx,fNA),t:topicos(it.txt).map(l=>quebra(l,BW-PAD-TPX,fTP))}};
  const altTopo=it=>{const {d}=dir(it);return PAD+32+(d.length-1)*38+30+16};
