@@ -1179,7 +1179,7 @@ function atvCard(x,y,w,h,a,n,ims){
  {const av=(a.r.ativo||"").trim(),fa=FX(700,16);tx("Ativo:",x+46,yy+14,FX(400,16),CK.muted);tx(corta(av&&av!=="-"?av:"—",w-110,fa),x+46+twx("Ativo: ",FX(400,16)),yy+14,fa,CK.teal);yy+=26}
  if(a.st)seloX(EST[a.st][0].toUpperCase(),x+12,yy,EST[a.st][2],15);else seloX("SEM STATUS",x+12,yy,"#9b9eaa",15);
  if(a.tipo==="extra"){const t="EXTRA",fw=FX(700,13),tw=twx(t,fw)+16;cx.fillStyle=CK.amber;rrx(x+w-12-tw,yy+3,tw,22,6);cx.fill();tx(t,x+w-12-tw/2,yy+19,fw,CK.ink,"center")}
- yy+=46;const info=[a.r.nota&&a.r.nota!=="-"?a.r.nota:"",a.dias.join(" · ")].filter(Boolean).join(" · ");tx(corta(info,w-24,FX(400,15)),x+12,yy,FX(400,15),CK.muted);
+ yy+=46;const info=a.r.nota&&a.r.nota!=="-"?a.r.nota:"";tx(corta(info,w-24,FX(400,15)),x+12,yy,FX(400,15),CK.muted);
 }
 function listaX(x,y,w,itens,f,lh){ // itens: [{t,sub[],cor}] -> desenha e devolve altura
  let yy=y;itens.forEach((it,i)=>{const L=quebra(it.t,w-24,FX(700,f));L.forEach(l=>{tx(l,x+24,yy+f,FX(700,f),CK.ink);yy+=lh});if(i===0||true)tx((i+1)+".",x,yy-lh*L.length+f,FX(400,f),CK.muted);
