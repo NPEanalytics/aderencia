@@ -2050,7 +2050,9 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
  const rr=(x,y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)};
  // medidas de um bloco, em unidades próprias (largura do bloco = BW); a escala é aplicada no desenho
  // cada atividade: faixa de cima (encarregado e "nota - descrição") e, embaixo, o efetivo disponível em largura total (8 por linha); o total fica na bolinha do cabeçalho do site
- const BW=1000,LA=440,RX=LA+14,RW=BW-RX-18,SH=58,PAD=18,COLS=8,GAP=12,CW=(BW-2*PAD-(COLS-1)*GAP)/COLS,CH=CW/.82,NM=46,EW=74,EH=92,SG=24,CG=28;
+ const LA=440,RX=LA+14,SH=58,PAD=18,GAP=12,NM=46,EW=74,EH=92,SG=24,CG=28;
+ let BW,RW,COLS,CW,CH;const setBW=b=>{BW=b;RW=BW-RX-18;COLS=Math.max(5,Math.round(8*b/1000));CW=(BW-2*PAD-(COLS-1)*GAP)/COLS;CH=CW/.82};setBW(1000);
+ // largura do bloco: com pouco conteúdo usa um bloco mais estreito (menos cartinhas por linha), que é ampliado e ocupa a altura da imagem
  const fNA=F(700,34,1),fSEC=F(600,17),fTX=F(400,22);
  const xdTit=r=>[r.nota&&r.nota!=="-"?String(r.nota).trim():"",String(r.desc||"").trim()||"(sem descrição)"].filter(Boolean).join(" - "); // "nota - descrição da atividade"
  // card: "EFETIVO DISPONÍVEL (n)" com "nota - descrição" ao lado; embaixo o encarregado junto da equipe (mesmas cartinhas) e, por último, a descrição do dia em tópicos
@@ -2068,17 +2070,20 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
  if(!RL.length)RL.push({t:"Ninguém escalado neste dia."});
  const SUMH=SH+110+RL.length*36+20;
  // lista corrida: cada atividade é uma linha; o cabeçalho do site entra no início do site e no topo de cada coluna
- const ent=[];D.sites.forEach(([nome,its],si)=>{const np=new Set(its.flatMap(it=>it.ps.map(p=>p.id))).size;its.forEach((it,i)=>ent.push({nome,np,it,h:altItem(it),ini:i===0,si,semTr:/canteiro|pipe[\s-]*shop/i.test(nome)}))});
- ent.push({sum:1,h:SUMH,ini:1,si:-1});
+ let ent=[];const monta=()=>{ent=[];D.sites.forEach(([nome,its],si)=>{const np=new Set(its.flatMap(it=>it.ps.map(p=>p.id))).size;its.forEach((it,i)=>ent.push({nome,np,it,h:altItem(it),ini:i===0,si,semTr:/canteiro|pipe[\s-]*shop/i.test(nome)}))});
+ ent.push({sum:1,h:SUMH,ini:1,si:-1})};
  const custo=(e,topo)=>e.sum?(topo?0:SG)+e.h:(e.ini&&!topo?SG:0)+((e.ini||topo)?SH:0)+e.h;
  const arruma=(n,C)=>{const cols=[[]];let ch=0;for(const e of ent){let c=custo(e,!cols[cols.length-1].length);
    if(cols[cols.length-1].length&&ch+c>C){cols.push([]);ch=0;c=custo(e,true)}cols[cols.length-1].push(e);ch+=c}return cols.length<=n?cols:null};
  const altCol=col=>col.reduce((a,e,i)=>a+custo(e,i===0),0);
- const X0=40,Y0=150+36,AW=XDW-2*X0,AH=XDMAX-Y0-70;let best=null;
+ const X0=40,Y0=150+36,AW=XDW-2*X0,AH=XDMAX-Y0-70;let best=null,bestB=null;
+ for(const b of [1000,920,840,760,700]){setBW(b);monta();best=null;
  for(let n=1;n<=4;n++){let lo=Math.max(...ent.map(e=>custo(e,true))),hi=ent.reduce((a,e,i)=>a+custo(e,i===0),0)+1;
   if(n>1)while(hi-lo>4){const m=(lo+hi)/2;if(arruma(n,m))hi=m;else lo=m}
   const cols=arruma(n,hi);if(!cols)continue;const H=Math.max(...cols.map(altCol)),uw=cols.length*BW+(cols.length-1)*CG,k=Math.min(AW/uw,AH/H);
   if(!best||k>best.k+.01)best={k,cols,uw,H}}
+ best.b=b;if(!bestB||best.k>bestB.k*1.02)bestB=best}
+ best=bestB;setBW(best.b);
  XDH=XDMAX;cv.height=XDH; // sempre no formato da tela do celular (9:19,5); o conteúdo é ampliado ou reduzido para caber
  // fundo, cabeçalho e rodapé (fora da escala)
  g.fillStyle="#fff";g.fillRect(0,0,XDW,XDH);g.fillStyle=XC.teal;g.fillRect(0,0,XDW,150);
