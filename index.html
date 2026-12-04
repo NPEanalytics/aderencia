@@ -432,7 +432,7 @@ td.d{text-align:center;width:52px}
 td.d label{display:flex;align-items:center;justify-content:center;cursor:pointer;min-height:calc(var(--fs)*1.45 + var(--tp)*2)}
 td.d input{width:calc(var(--fs)*1.25);height:calc(var(--fs)*1.25);accent-color:var(--teal);cursor:pointer;margin:0}
 td.tot{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;width:56px}
-td.del{width:32px;text-align:center}
+td.del{width:32px;text-align:center;display:table-cell;overflow:visible;max-height:none} /* não herda a lista .del (sem rolagem no ×) */
 .sheet .x{min-height:0;min-width:22px;font-size:calc(var(--fs) + 2px);padding:0}
 .sheet .lnk{padding:0 10px;font-size:calc(var(--fs)*.85 + 1px)}
 tfoot td{background:var(--card);font-weight:700;text-align:center;padding:var(--tp) 4px;border-top:2px solid var(--ink)!important;position:sticky;bottom:0}
