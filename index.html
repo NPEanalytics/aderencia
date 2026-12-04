@@ -708,7 +708,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 <main class="wrap" id="main"></main>
 <!-- Celular: o app mostra SÓ a visualização do efetivo (entra com a matrícula e vê em qual atividade vai estar) -->
 <div id="pres" aria-hidden="true"></div>
-<div id="efvZ" class="efvz" hidden><div class="efvz-m"><div class="efvz-st"><div class="efvz-c"><div class="efvz-f fr"></div><div class="efvz-f bk"><img src="imagens/npelogob.png" alt="NPE"></div></div></div></div><div class="efvz-dica">Toque para fechar</div></div>
+<div id="efvZ" class="efvz" hidden><div class="efvz-m"><div class="efvz-st"><div class="efvz-c"><div class="efvz-f fr"></div><div class="efvz-f bk"><img src="imagens/npelogob.png" alt="NPE"></div></div></div></div></div>
 <div id="efv" hidden><div class="efv-top"><div class="brand"><img src="imagens/npelogob.png" alt="NPE"></div><span class="efv-t">Programação</span><button type="button" id="efvSair" hidden>Sair</button></div><div id="efvC"></div></div>
 <!-- Programação diária: ainda sem dados (só a estrutura da página) -->
 <section class="wrap" id="diaria"></section>
@@ -716,8 +716,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
  <div class="pt-card" id="ptLogin"><h3>Entrar</h3><label>Usuário<input id="ptEmail" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
   <label>Senha<input id="ptSenha" type="password" autocomplete="current-password"></label><button type="button" class="pb pri" id="ptEntrar">Entrar</button><div class="msg" id="ptMsgL"></div></div>
  <div class="pt-card" id="ptApp" hidden><small id="ptWho"></small><label>Dia do ponto<input id="ptDia" type="date"></label>
-  <button type="button" class="pb pri" id="ptCarga">📋 Carregar planilha do ponto</button><div class="msg" id="ptMsg"></div>
-  <p class="note">Quem não estiver na planilha fica ausente no dia; a programação é atualizada na hora para os planejadores.</p></div></div>
+  <button type="button" class="pb pri" id="ptCarga">📋 Carregar planilha do ponto</button><div class="msg" id="ptMsg"></div></div></div>
 <div class="panel" id="pLista"><div class="card">
  <h3>Atualizar efetivo pela lista</h3>
  <textarea id="liTxt" rows="10" style="width:100%;font:inherit;font-size:13px" placeholder="Cole aqui: nome completo, matrícula e cargo (uma pessoa por linha, como sai do Excel)"></textarea>
@@ -737,13 +736,13 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
  <div class="pef"><label class="peft" title="Trocar a foto"><img id="peImg" alt=""><span id="peSem">+ Foto</span><input type="file" id="peFile" accept="image/*" hidden></label>
   <div class="pecampos"><label>Nome<input id="peNome" type="text" maxlength="60" autocomplete="off"></label><label>Cargo<input id="peCargo" type="text" maxlength="60" autocomplete="off"></label><label>Matrícula<input id="peMat" type="text" inputmode="numeric" maxlength="12" autocomplete="off"></label><label>CPF <small id="peCpfSt" style="font-weight:400"></small><input id="peCpf" type="text" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="só para ligar a planilha de ponto"></label><label>Equipe<select id="peEq"></select></label></div></div>
  <div class="pejunta" id="peJunta"><label>Juntar com cadastro duplicado da mesma pessoa<select id="peJSel"></select></label><button class="pb" id="peJOk" type="button">Juntar</button>
-  <small class="note">As escalas, ausências e férias do cadastro escolhido passam para este, e o cadastro escolhido é apagado. Fica o nome deste cadastro.</small></div>
+  </div>
  <div class="msg" id="peMsg"></div>
  <div class="row" style="justify-content:space-between"><button class="pb" id="peDel" type="button">Excluir pessoa</button><span style="display:flex;gap:6px"><button class="pb" data-close type="button">Cancelar</button><button class="pb pri" id="peOk" type="button">Salvar</button></span></div>
 </div></div>
 <div class="panel" id="pFerias"><div class="card">
  <h3>🌴 Férias</h3>
- <p class="note" style="margin:0 0 10px">Escolha o período e toque nas cartinhas de quem vai sair de férias. A pessoa some do efetivo no período e volta sozinha quando acabar (ou antes, se você tirar).</p>
+ 
  <div class="ferper"><label>Início<input id="frIni" type="date"></label><span>até</span><label>Fim<input id="frFim" type="date"></label><span class="ferdur" id="frDur"></span></div>
  <h4 class="ferh">Em férias / marcadas</h4><div id="frLista"></div>
  <h4 class="ferh">Escalar para férias</h4><nav class="cnav frnav" id="frNav"></nav><div class="frcards" id="frCards"></div>
@@ -752,13 +751,13 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 </div></div>
 <div class="panel" id="pDExist"><div class="card">
  <h3>Adicionar atividade existente</h3>
- <p class="note" id="deNota">Volta para a programação diária só deste dia. A programação semanal não muda.</p>
+ <p class="note" id="deNota" hidden>Volta para a programação diária só deste dia. A programação semanal não muda.</p>
  <div id="deLista"></div>
  <div class="row"><button class="pb" data-close type="button">Fechar</button></div>
 </div></div>
 <div class="panel" id="pDExtra"><div class="card">
  <h3>Atividade extra do dia</h3>
- <p class="note" id="dxNota">Entra na seção <b>Oportunidades/Extra</b> da programação semanal, marcada neste dia.</p>
+ <p class="note" id="dxNota" hidden>Entra na seção <b>Oportunidades/Extra</b> da programação semanal, marcada neste dia.</p>
  <div class="pecampos dx"><label style="grid-column:1/-1">Descrição da atividade<input id="dxDesc" type="text" maxlength="200" autocomplete="off"></label>
   <label>Nota<input id="dxNota2" type="text" maxlength="40" autocomplete="off"></label><label>Ativo<input id="dxAtivo" type="text" maxlength="80" autocomplete="off"></label>
   <label>Site<input id="dxSite" type="text" maxlength="60" autocomplete="off"></label><label>Liderança<input id="dxLider" type="text" maxlength="60" autocomplete="off"></label></div>
@@ -767,7 +766,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 </div></div>
 <div class="panel" id="pDExp"><div class="card">
  <h3>Exportar programação diária</h3>
- <p class="note" id="xdNota"></p>
+ <p class="note" id="xdNota" hidden></p>
  <div class="xdres" id="xdRes"></div>
  <div class="xdprev"><div class="xdprevs" id="xdPrevs"></div><small id="xdPrevInfo"></small></div>
  <div class="xdops">
@@ -793,7 +792,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 
 <div class="panel pdfp" id="pPdf"><div class="card">
  <h3>Gerar PDF da programação</h3>
- <p class="note">Ajuste os textos antes de gerar. O arquivo sai em A4 deitado, com a tabela da semana.</p>
+ 
  <label for="pdfNome">Nome do arquivo</label><input type="text" id="pdfNome">
  <label for="pdfTit">Título</label><input type="text" id="pdfTit">
  <label for="pdfSub">Subtítulo</label><input type="text" id="pdfSub">
@@ -808,7 +807,6 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 </div></div>
 <div class="panel expp" id="pExp"><div class="card expc">
  <div class="exph"><h3 id="expTit">Exportar aderência</h3><span class="exbt"><button class="pb" data-pasta type="button" hidden>📁 Escolher pasta</button><button class="pb pri" id="expGo" type="button">Salvar PDF…</button><button class="pb" id="expShare" type="button">Compartilhar</button><button class="pb" data-close type="button">Fechar</button></span></div>
- <p class="note" style="margin:0 0 8px">Organize as atividades: escolha Concluído, Em andamento ou Fabricando (atividades com o mesmo nome e nota aparecem juntas) e, se quiser, anexe fotos. O PDF sai em uma folha A4 deitada, com a página da aderência inteira, as fotos no lugar da tabela de Sim/Não e o campo de assinatura logo abaixo do gráfico de controle, na primeira folha. Na prévia, arraste uma foto para ajustar o enquadramento (roda do mouse aproxima; duplo clique volta ao padrão).</p>
  <div class="expb"><div class="expl" id="expList"></div><div class="expv"><canvas id="expCv" width="1080" height="600"></canvas><div class="note" id="expMeta"></div></div></div>
 </div></div>
 <div class="panel slap" id="pSla"><div class="card">
@@ -819,7 +817,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 </div></div>
 <div class="panel" id="pData"><div class="card">
  <h3>Dados do site</h3>
- <p class="note">Todo o conteúdo (todas as semanas) está neste JSON. Copie para guardar ou levar para outro computador; cole um JSON salvo e clique em Aplicar. As alterações ficam salvas neste navegador.</p>
+ 
  <textarea id="json" spellcheck="false"></textarea>
  <div class="msg" id="msg"></div>
  <div class="row">
@@ -927,7 +925,7 @@ function renderProg(p,P){
  const foot=`<tr><td colspan="${COLS.length+1}" class="lab">Atividades por dia</td>${cnt.map(n=>`<td>${n}</td>`).join("")}<td>${cnt.reduce((a,b)=>a+b,0)}</td><td colspan="${COLS2.length+2}"></td></tr>`;
  return `<div class="sheetc"><div class="sheet" data-fit><table><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>
  <div class="below"><div class="card obsbox"><h3>Observações</h3>${cell(`${P}.obs`)}</div>
- <div class="side"><span style="display:flex;gap:6px"><button class="pb pri" type="button" id="bPdf">Gerar PDF</button>${RO?"":`<button class="pb" type="button" data-a="addsec">+ Nova seção</button>`}</span><span class="note">${nAt} atividades${RO?" · somente visualização":" · clique numa célula para escrever"}</span></div></div></div>`}
+ <div class="side"><span style="display:flex;gap:6px"><button class="pb pri" type="button" id="bPdf">Gerar PDF</button>${RO?"":`<button class="pb" type="button" data-a="addsec">+ Nova seção</button>`}</span><span class="note">${nAt} atividades${RO?" · somente visualização":""}</span></div></div></div>`}
 function gauge(v){
  const Rr=80,cx=100,cy=100,pt=a=>[cx-Rr*Math.cos(a),cy-Rr*Math.sin(a)];let acc=0;
  const arcs=ZONES().map(([n,f,c])=>{const[x0,y0]=pt(acc*Math.PI),[x1,y1]=pt((acc+=f)*Math.PI);return `<path d="M${x0} ${y0}A${Rr} ${Rr} 0 0 1 ${x1} ${y1}" stroke="${c}" stroke-width="20" fill="none"/>`}).join("");
@@ -976,7 +974,7 @@ function ouvirFotos(sem){
  fotoUnsub=DB.collection("fotos").where("semana","==",sem).onSnapshot(q=>{if(sem!==fotoWeek)return;const m={},ids=new Set();
   q.docs.forEach(d=>{const v=d.data();ids.add(d.id);const key=v.pagina+"|"+v.k;(m[key]=m[key]||[]).push({id:d.id,thumb:String(v.thumb||""),em:v.em||0,nome:v.nome||""})});
   Object.values(m).forEach(a=>a.sort((x,y)=>x.em-y.em));FOTOS=m;rerender();if(EXPON)expAtualizar();if(!RO)migrarFotos(sem,ids)},
-  e=>{fotoUnsub=null;setST("As fotos do banco não puderam ser carregadas"+(e&&e.code==="permission-denied"?" (falta liberar as coleções fotos e fotosData nas regras do Firebase)":"")+" · mostrando as deste aparelho");carregarFotos()})}
+  e=>{fotoUnsub=null;setST("As fotos do banco não puderam ser carregadas"+" · mostrando as deste aparelho");carregarFotos()})}
 /* reduz a foto para caber num documento do Firestore (limite de 1 MB) */
 async function paraNuvem(src){const im=await carregaImg(src);if(!im)return null;
  for(const [l,q] of [[1600,.78],[1400,.72],[1200,.66],[1000,.6]]){const d=reduzir(im,l,q);if(d.length<900000)return d}return reduzir(im,800,.55)}
@@ -1245,7 +1243,7 @@ async function expDesenhar(){
  tx("Developer by Pedro Santos",W2-MG,H-26,FX(400,16),CK.faint,"right");
  BRK.push(TOP+Math.max(rightH,leftH)+8);BRK=BRK.filter(b=>b>=TOP+leftH+8).sort((a,b)=>a-b);RECTS=RECT_NOVO;RECT_NOVO=null;
  
- $("expMeta").textContent=`1 página A4 deitada · ${cols} cartõ${cols>1?"es":"o"} por linha · arraste uma foto para ajustar o enquadramento (roda do mouse aproxima, duplo clique volta ao padrão) · Imagem de ${W2} × ${H} px · ${nA} atividade${nA===1?"":"s"} · ${M.on.filter(x=>!x.fotos.length).length} sem foto · ${M.on.filter(x=>!x.st).length} sem status`}
+ $("expMeta").textContent=`1 página A4 deitada · ${cols} cartõ${cols>1?"es":"o"} por linha · Imagem de ${W2} × ${H} px · ${nA} atividade${nA===1?"":"s"} · ${M.on.filter(x=>!x.fotos.length).length} sem foto · ${M.on.filter(x=>!x.st).length} sem status`}
 /* Exporta em PDF: a mesma página montada no canvas vai para o PDF em A4 deitado (paisagem).
    Se não couber numa folha, continua nas folhas seguintes, cortando entre as linhas de cartões sempre que possível. */
 const nomePDF=()=>{const M=EXP||modeloExp(pg());return `Aderência ${M.nome} - S${M.w.n}.pdf`};
@@ -1376,7 +1374,7 @@ function renderCore(){
  if(RO)edit=false;
  $("foot").textContent=ST;
  if(FB&&(!FBU||DENIED)){$("nav").innerHTML="";$("etools").innerHTML="";$("sub").textContent="Acesso restrito";$("ttl").textContent=S.site?.titulo||"Programação NPE";$("wtabs").innerHTML="";
-  $("main").innerHTML=`<div class="card gate"><h3>${DENIED?"Sem acesso":"Programação Semanal NPE"}</h3><p>${DENIED?`A conta <b>${esc(FBU.email||"")}</b> não está liberada para ver esta programação. Peça ao responsável para incluir o seu e-mail, ou entre com outra conta.`:"Acesso restrito à equipe. Entre com a sua conta Google liberada para ver e editar a programação."}</p><button class="pb pri" type="button" id="gateBtn">${DENIED?"Entrar com outra conta":"Entrar com Google"}</button></div>`;
+  $("main").innerHTML=`<div class="card gate"><h3>${DENIED?"Sem acesso":"Programação Semanal NPE"}</h3><p>${DENIED?`A conta <b>${esc(FBU.email||"")}</b> não tem acesso.`:"Acesso restrito."}</p><button class="pb pri" type="button" id="gateBtn">${DENIED?"Entrar com outra conta":"Entrar com Google"}</button></div>`;
   $("gateBtn").onclick=async()=>{if(FBU)await firebase.auth().signOut();doLogin()};return}
  if(!S.semanas.length){$("nav").innerHTML="";$("etools").innerHTML="";$("sub").textContent="";$("ttl").textContent=S.site?.titulo||"Programação NPE";
   $("main").innerHTML=`<div class="card" style="margin:auto;max-width:520px;text-align:center"><h3 style="justify-content:center">${ready||MODE==="local"?"Nenhuma semana ainda":"Carregando a programação…"}</h3><p class="note">${ready||MODE==="local"?(RO?"Assim que a programação for publicada ela aparece aqui.":`Clique em “+” na barra de semanas, embaixo, para começar.${MODE==="nuvem"?`<br><br><button class="pb pri" type="button" data-a="seed">Carregar a S47 e a S48 da planilha</button>`:""}`):"Buscando os dados compartilhados."}</p></div>`;return}
@@ -1740,7 +1738,7 @@ async function publicaEscala(){if(escRun){agendaEscala();return}escRun=true;let 
  try{for(const p of EFET()){const m=matN(p.mat)||matN(matPorNome(p.nome));if(!m)continue;tot++;const o=escalaDe(p,cache);o.mat=m;const j=JSON.stringify(o);if(ESC[m]===j)continue;
    o.gerado=Date.now();await DB.doc("escala/"+m).set(o);ESC[m]=j;n++}
   if(n&&!escOk){escOk=true;aviso("Celular atualizado: "+tot+" pessoas já podem entrar com a matrícula.")}}
- catch(e){console.warn("escala",e);if(!escAviso){escAviso=true;aviso(e&&e.code==="permission-denied"?"O celular do efetivo não foi atualizado: falta liberar a coleção “escala” nas regras do Firestore.":"O celular do efetivo não foi atualizado agora ("+((e&&e.code)||"erro")+"). Vou tentar de novo.",null,null,12000)}
+ catch(e){console.warn("escala",e);if(!escAviso){escAviso=true;aviso("Erro ao atualizar o celular do efetivo.",null,null,8000)}
   if(!(e&&e.code==="permission-denied"))setTimeout(agendaEscala,15000)}
  finally{escRun=false}}
 const EHOJE=()=>hojeIso();
@@ -1764,7 +1762,7 @@ function efvIniciar(){if(!ehCelular()||PONTO)return;document.documentElement.cla
  const a=efvAuth();if(!a){let m="";try{m=localStorage.getItem("progsem-mat")||""}catch(e){}if(m)efvAbrir(m,true);else efvLogin();return}
  let primeira=true;a.onAuthStateChanged(u=>{const m=u&&(/^(\d+)@npe\.local$/i.exec(u.email||"")||[])[1];if(m){if(EFV.mat!==m||!EFV.doc)efvAbrir(m,true)}else if(primeira||!EFV.doc)efvLogin();primeira=false})}
 function efvLogin(msg){$("efvSair").hidden=true;let m0="";try{m0=localStorage.getItem("progsem-mat")||""}catch(e){}const comPin=!!efvAuth();
- $("efvC").innerHTML=`<form class="efv-log" id="efvF"><h2>Olá!</h2><p>Digite sua matrícula${comPin?" e o seu PIN de 4 números":""} para ver em qual atividade você vai estar.</p>
+ $("efvC").innerHTML=`<form class="efv-log" id="efvF"><h2>Olá!</h2>
  <input id="efvM" inputmode="numeric" autocomplete="username" placeholder="Matrícula" aria-label="Matrícula" value="${esc(m0)}">
  ${comPin?`<input id="efvP" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="PIN" aria-label="PIN de 4 números" style="margin-top:10px">
  <input id="efvP2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="Confirme o PIN" aria-label="Confirme o PIN" style="margin-top:10px" hidden>`:""}
@@ -1774,18 +1772,18 @@ function efvLogin(msg){$("efvSair").hidden=true;let m0="";try{m0=localStorage.ge
   const pin=$("efvP").value.trim(),p2=$("efvP2");if(!/^\d{4}$/.test(pin)){fim("O PIN tem 4 números.");return}
   const b=$("efvB");b.disabled=true;b.textContent="Entrando…";try{localStorage.setItem("progsem-mat",m)}catch(x){}
   if(p2.hidden){try{await a.signInWithEmailAndPassword(efvEmail(m),efvSenha(pin));return}
-   catch(x){const c=x.code||"";if(/too-many-requests/.test(c)){fim("Muitas tentativas. Aguarde alguns minutos.");return}
+   catch(x){const c=x.code||"";if(/too-many-requests/.test(c)){fim("Muitas tentativas.");return}
     if(/network/.test(c)){fim("Sem internet. Conecte e tente de novo.");return}
-    p2.hidden=false;p2.value="";p2.focus();fim("Primeiro acesso? Confirme o PIN que você escolheu. (Se você já tem PIN, o PIN digitado está errado.)");return}}
+    p2.hidden=false;p2.value="";p2.focus();fim("Confirme o PIN.");return}}
   if(p2.value!==pin){fim("Os PINs não são iguais. Digite de novo.");p2.value="";return}
   try{const r=await a.createUserWithEmailAndPassword(efvEmail(m),efvSenha(pin));EFV.novo=r.user}
-  catch(x){const c=x.code||"";p2.hidden=true;fim(/email-already-in-use/.test(c)?"PIN incorreto. Esqueceu? Peça à programação para zerar o seu PIN.":/too-many-requests/.test(c)?"Muitas tentativas. Aguarde alguns minutos.":"Não foi possível criar o PIN ("+(c||"erro")+").")}}}
+  catch(x){const c=x.code||"";p2.hidden=true;fim(/email-already-in-use/.test(c)?"PIN incorreto.":/too-many-requests/.test(c)?"Muitas tentativas.":"Não foi possível criar o PIN.")}}}
 function efvAbrir(m,auto){EFV.mat=m;if(!auto){const b=$("efvB");if(b){b.disabled=true;b.textContent="Entrando…"}}
  const ok=doc=>{EFV.doc=doc;try{localStorage.setItem("progsem-mat",m)}catch(e){}efvRender()};
  const nao=()=>{try{localStorage.removeItem("progsem-mat")}catch(e){}const a=efvAuth();if(a&&a.currentUser){const u=a.currentUser;(EFV.novo===u?u.delete():Promise.resolve()).catch(()=>{}).finally(()=>a.signOut())}EFV.novo=null;efvLogin("Matrícula "+m+" não encontrada. Confira o número. Se estiver certo, a programação ainda não publicou para o celular.")};
  if(FB&&DB){if(EFV.unsub){try{EFV.unsub()}catch(e){}}
   EFV.unsub=DB.doc("escala/"+m).onSnapshot(s=>{if(!s.exists){if(s.metadata&&s.metadata.fromCache&&navigator.onLine)return;if(!EFV.doc)nao();return}ok(s.data())},e=>{if(EFV.doc)return;try{localStorage.removeItem("progsem-mat")}catch(x){}
-   efvLogin(!navigator.onLine?"Sem internet. Conecte e tente de novo.":e&&e.code==="permission-denied"?"O acesso pelo celular ainda não foi liberado. Avise a programação (regras do Firebase).":"Não consegui abrir agora ("+((e&&e.code)||"erro")+"). Tente de novo.")})}
+   efvLogin(!navigator.onLine?"Sem internet. Conecte e tente de novo.":e&&e.code==="permission-denied"?"Não foi possível abrir.":"Não foi possível abrir.")})}
  else{const tenta=(n=0)=>{const p=(EFET().length?EFET():EFETIVO_INICIAL).find(x=>matN(x.mat)===m);if(p){const o=escalaDe(p);o.gerado=Date.now();ok(o)}else if(n<20&&!S.semanas.length)setTimeout(()=>tenta(n+1),300);else nao()};tenta()}}
 const eqLT=e=>e==="REC"?"LTREC":e==="PAC"?"LTPAC":(e||""); // fichas antigas ainda podem trazer REC/PAC
 const efvCarta=(q,meu)=>{if(typeof q==="string")return `<span class="efv-q"><b>${esc(q)}</b></span>`;const eu=q.eu||(meu&&q.m===meu);
@@ -1844,7 +1842,7 @@ function listaFerias(){const E=EFET(),hj=hojeIso(),de=DIA<hj?DIA:hj,L=FERIAS().f
   return cartinha(p,{cls:(sel?" escolhida":"")+(choca?" bloq":""),attrs:choca?"":`data-frsel="${esc(p.id)}" role="button" tabindex="0" aria-pressed="${sel}"`,extra:sel?`<span class="frchk">✓</span>`:choca?`<span class="fertag">já tem férias</span>`:""})}).join("");
  const n=FRSEL.size;$("frOk").disabled=!n;$("frOk").textContent=n?`Lançar férias (${n})`:"Lançar férias"}
 function salvaFerias(){const ini=$("frIni").value,fim=$("frFim").value,msg=$("frMsg");
- if(!FRSEL.size){msg.textContent="Toque nas cartinhas de quem vai sair de férias.";return}if(!ini||!fim){msg.textContent="Preencha início e fim.";return}if(fim<ini){msg.textContent="O fim não pode ser antes do início.";return}
+ if(!FRSEL.size){msg.textContent="Ninguém selecionado.";return}if(!ini||!fim){msg.textContent="Preencha início e fim.";return}if(fim<ini){msg.textContent="O fim não pode ser antes do início.";return}
  const ok=[...FRSEL].filter(pid=>!FERIAS().some(f=>f.pid===pid&&f.ini<=fim&&ini<=f.fim));if(!ok.length){msg.textContent="Essas pessoas já têm férias nesse período.";return}
  snap();ok.forEach(pid=>{FERIAS().push({id:"f"+newUid().slice(1)+pid.slice(-3),pid,ini,fim});
   S.semanas.forEach(w=>{for(let d=0;d<7;d++){const iso=addDays(w.ini,d);if(iso<ini||iso>fim)continue; // tira das atividades e dos ausentes do período
@@ -1885,7 +1883,7 @@ function renderDiaria(){
  semearEfetivo();
  const sd=semanaDoDia(DIA),dt=new Date(DIA+"T12:00:00"),dow=dt.getDay(),E=EFET();
  let top=`<div class="dtop"><button class="pb" type="button" data-d="-1" title="Dia anterior">◀</button><input type="date" id="dData" value="${DIA}"><button class="pb" type="button" data-d="1" title="Próximo dia">▶</button>${DIA!==hojeIso()?`<button class="pb" type="button" data-d="0">Hoje</button>`:""}
-  <div class="dinfo">${DSEMANA[dow].replace(/^./,c=>c.toUpperCase())}, ${ddmm(DIA)}/${DIA.slice(0,4)}<small>${sd?`Semana ${sd.w.n} · ${sd.w.rev||""}`:"Fora das semanas cadastradas"}${DIA===hojeIso()?" · hoje":""}</small></div>${sd&&sd.d<=6&&!RO?`<button class="pb" type="button" id="dCarga" title="Escolha a planilha do ponto do dia: quem não bateu ponto fica ausente neste dia">📋 Carregar efetivo</button>`:""}${sd&&sd.d<=6?`<button class="pb pri dexp" type="button" id="dExp" title="Baixar a programação do dia em JPG ou PDF, ou enviar via WhatsApp">⬇ Exportar</button>`:""}</div>`;
+  <div class="dinfo">${DSEMANA[dow].replace(/^./,c=>c.toUpperCase())}, ${ddmm(DIA)}/${DIA.slice(0,4)}<small>${sd?`Semana ${sd.w.n} · ${sd.w.rev||""}`:"Fora das semanas cadastradas"}${DIA===hojeIso()?" · hoje":""}</small></div>${sd&&sd.d<=6&&!RO?`<button class="pb" type="button" id="dCarga" title="Carregar efetivo">📋 Carregar efetivo</button>`:""}${sd&&sd.d<=6?`<button class="pb pri dexp" type="button" id="dExp" title="Baixar a programação do dia em JPG ou PDF, ou enviar via WhatsApp">⬇ Exportar</button>`:""}</div>`;
  let corpo="",cont={};
  if(!sd)corpo=`<div class="card"><div class="empty">Não há programação semanal para este dia. Crie a semana na Programação semanal.</div></div>`;
  else if(sd.d>6)corpo=`<div class="card"><div class="empty">Domingo: sem programação.</div></div>`;
@@ -1899,8 +1897,8 @@ function renderDiaria(){
    corpo+=`<div class="dsec"><h4>${esc(s.nome)} · ${rs.length}</h4><div class="dacts">${rs.map(r=>{const ids=(al[r.uid]||[]).filter(id=>E.some(p=>p.id===id));
     const meta=[r.nota&&r.nota!=="-"?"Nota "+r.nota:"",r.ativo&&r.ativo!=="-"?"Ativo "+r.ativo:"",r.site,r.lider?"Líder "+r.lider:""].filter(Boolean).map(esc).join(" · ");
     const bg=fotoAtv(r.uid,d),ant=RO?null:equipeAnterior(r);return `<div class="dact">${RO?"":`<button type="button" class="dtira" data-tiraatv="${esc(r.uid)}" title="Retirar esta atividade da diária de ${ddmm(DIA)} (a semanal não muda)" aria-label="Retirar da diária">×</button>`}<b>${esc(r.desc||"(sem descrição)")}</b>${meta?`<span class="dmeta">${meta}</span>`:""}
-     ${ant?`<button type="button" class="pb dant" data-ant="${esc(r.uid)}" title="Coloca neste card a mesma equipe de ${ddmm(ant.iso)} (${ant.ids.length} ${ant.ids.length>1?"pessoas":"pessoa"})">↺ Usar a equipe do dia anterior</button>`:""}
-     <div class="dzone${ids.length?"":" vazia"}${SELP&&!RO?" pode":""}${bg?" temfoto":""}"${bg?` style="--bgimg:url('${bg}')"`:""} data-zona="${esc(r.uid)}" data-dica="${RO?"Ninguém alocado":"Arraste o efetivo para cá"}">${ids.map(id=>{const p=E.find(x=>x.id===id);
+     ${ant?`<button type="button" class="pb dant" data-ant="${esc(r.uid)}">↺ Usar a equipe do dia anterior</button>`:""}
+     <div class="dzone${ids.length?"":" vazia"}${SELP&&!RO?" pode":""}${bg?" temfoto":""}"${bg?` style="--bgimg:url('${bg}')"`:""} data-zona="${esc(r.uid)}" data-dica="${RO?"Ninguém alocado":""}">${ids.map(id=>{const p=E.find(x=>x.id===id);
       return `<span class="chip fig mini" data-fx="${funcFx(p.cargo).k}"${RO?"":` draggable="true" data-arr="${esc(id)}" data-de="${esc(r.uid)}"`} title="${esc(p.nome)}${p.cargo?" · "+esc(p.cargo):""}">
       <span class="ftop">${eqTxt(p)}<span class="fmat">${esc(p.mat||"")}</span></span>${RO?"":`<button type="button" class="x" data-tira="${esc(id)}" data-de="${esc(r.uid)}" title="Tirar desta atividade">×</button>`}
       <span class="ffoto">${fotoPes(p)?`<img src="${fotoPes(p)}" alt="" draggable="false">`:PESSOA_SVG}<span class="ffx" aria-hidden="true">${funcFx(p.cargo).e}</span><span class="ffull" aria-hidden="true">${esc(p.nome)}</span></span>
@@ -2261,25 +2259,25 @@ const PONTO=/[?&]ponto\b/i.test(location.search)||/^#ponto$/i.test(location.hash
 function pontoIniciar(){document.documentElement.classList.add("ponto-on");$("ponto").hidden=false;$("ptDia").value=hojeIso();
  const entrar=async()=>{let e=$("ptEmail").value.trim(),sn=$("ptSenha").value;if(e&&!e.includes("@"))e=e.toLowerCase()+"@npe.local";if(!e||!sn){$("ptMsgL").textContent="Informe usuário e senha.";return}
   $("ptMsgL").textContent="Entrando…";try{if(!window.firebase||!firebase.apps.length)throw new Error("Firebase não carregou (sem internet?)");try{sessionStorage.setItem("ponto-ok","1")}catch(_){}await firebase.auth().signInWithEmailAndPassword(e,sn);$("ptSenha").value="";$("ptMsgL").textContent=""}
-  catch(x){try{sessionStorage.removeItem("ponto-ok")}catch(_){}$("ptMsgL").textContent=/wrong-password|invalid-credential|user-not-found|invalid-email|invalid-login/.test(x.code||"")?"Usuário ou senha incorretos.":"Não foi possível entrar: "+(x.message||x.code)}};
+  catch(x){try{sessionStorage.removeItem("ponto-ok")}catch(_){}$("ptMsgL").textContent=/wrong-password|invalid-credential|user-not-found|invalid-email|invalid-login/.test(x.code||"")?"Usuário ou senha incorretos.":"Não foi possível entrar."}};
  $("ptEntrar").onclick=entrar;$("ptSenha").addEventListener("keydown",e=>{if(e.key==="Enter")entrar()});
  $("ptSair").onclick=()=>{try{sessionStorage.removeItem("ponto-ok");firebase.auth().signOut()}catch(e){}};
  // sempre pede usuário e senha nesta tela: uma sessão que já estava aberta (ex.: Google) é encerrada
  let ok=false;try{ok=sessionStorage.getItem("ponto-ok")==="1"}catch(_){}const fora=()=>{if(ok||!window.firebase||!firebase.apps.length)return false;const u=firebase.auth().currentUser;if(u){firebase.auth().signOut();return true}return false};
  $("ptCarga").onclick=()=>{const d=$("ptDia").value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){$("ptMsg").textContent="Escolha o dia.";return}
-  if(!ready){$("ptMsg").textContent="Aguarde: carregando a programação…";return}if(RO||DENIED){$("ptMsg").textContent="Esta conta não tem permissão para gravar.";return}
-  const sd=semanaDoDia(d);if(!sd){$("ptMsg").textContent="Esse dia não pertence a uma semana cadastrada na programação.";return}DIA=d;$("ptMsg").textContent="";$("cgFile").click()};
+  if(!ready){$("ptMsg").textContent="Carregando…";return}if(RO||DENIED){$("ptMsg").textContent="Sem permissão.";return}
+  const sd=semanaDoDia(d);if(!sd){$("ptMsg").textContent="Dia incorreto.";return}DIA=d;$("ptMsg").textContent="";$("cgFile").click()};
  const ui=()=>{try{ok=sessionStorage.getItem("ponto-ok")==="1"}catch(_){}if(FBU&&!ok){fora();$("ptLogin").hidden=false;$("ptApp").hidden=true;$("ptSair").hidden=true;return}const on=!!FBU;$("ptLogin").hidden=on;$("ptApp").hidden=!on;$("ptSair").hidden=!on;if(!on)return;
-  $("ptWho").textContent="Conectado como "+(FBU.email||"")+" · "+(DENIED?"sem acesso à programação (peça a liberação do e-mail)":ready?"programação carregada":"carregando a programação…");$("ptCarga").disabled=!ready||DENIED||RO};
+  $("ptWho").textContent="Conectado como "+(FBU.email||"")+" · "+(DENIED?"sem acesso":ready?"programação carregada":"carregando a programação…");$("ptCarga").disabled=!ready||DENIED||RO};
  ui();setInterval(ui,700)}
 let CG=null,CG_IGN=[];try{CG_IGN=JSON.parse(sessionStorage.getItem("progsem-ign")||"[]")||[]}catch(e){} // só nesta aba do navegador
 const cgNomeTc=n=>String(n||"").toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace(/\s(D[aeo]s?|E)(?=\s)/g,m=>m.toLowerCase());
 const cgIgn=()=>CG_IGN.filter(l=>cgPessoa(l.nome)&&!EFET().some(x=>(l.cpf&&x.mat===l.cpf)||semAc(x.nome)===semAc(cgNomeTc(l.nome)))); // CG_IGN: pessoas da última planilha sem cadastro (só na memória deste aparelho), para o “+ Pessoa”
 async function cgCarregar(f){const sd=semanaDoDia(DIA);if(!sd||RO||sd.d>6)return;$("cgMsg").textContent="";$("cgCorpo").innerHTML="<p class='note'>Lendo a planilha…</p>";$("cgTit").textContent="Carregar efetivo · "+ddmm(DIA);open("pCarga");
  try{const {linhas:L,data}=await cgLinhas(f);
-  if(!data)throw new Error("não encontrei a data no início da planilha. Nada foi carregado.");
-  if(data!==DIA){const br=iso=>iso.split("-").reverse().join("/"),m=`A planilha é do dia ${br(data)}, mas o dia aberto é ${br(DIA)}. Nada foi carregado: abra o dia ${br(data)} ou escolha a planilha certa.`;$("cgCorpo").innerHTML="";$("cgMsg").textContent=m;CG=null;aviso(m);return}
-  if(!L.length)throw new Error("não encontrei nomes na planilha");
+  if(!data)throw 0;
+  if(data!==DIA)throw 0;
+  if(!L.length)throw 0;
   const E=EFET(),tk=t=>semAc(t).replace(/[^a-z ]/g," ").split(" ").filter(Boolean),fe=feriasNoDia(DIA),lig=new Map(),sem=[],amb=[],semL=[];
   for(const l of L){const h=l.cpf?await cpfHash(l.cpf):"",S=tk(l.nome);let p=null,via="nome";
    const r=cgAcha(l.nome,E.filter(x=>!lig.has(x.id)));if(r.p)p=r.p;          // 1º nome completo / cortado / parcial / aproximado
@@ -2287,12 +2285,12 @@ async function cgCarregar(f){const sd=semanaDoDia(DIA);if(!sd||RO||sd.d>6)return
    if(!p&&r.amb){amb.push(l.nome);semL.push(l);continue}
    if(!p||lig.has(p.id)){if(!p){sem.push(l.nome);semL.push(l)}continue}lig.set(p.id,{p,l,via,h})}
   const fer=E.filter(p=>!lig.has(p.id)&&fe.has(p.id)),fora=E.filter(p=>!lig.has(p.id)&&!fe.has(p.id));
-  CG={dia:DIA,lig,fora,pres:new Set(),falt:new Set()};CG_IGN=semL;try{sessionStorage.setItem("progsem-ign",JSON.stringify(semL))}catch(e){}cgAplicar();cgRender()}catch(e){$("cgCorpo").innerHTML="";$("cgMsg").textContent="Não foi possível ler a planilha: "+(e.message||e)}}
+  CG={dia:DIA,lig,fora,pres:new Set(),falt:new Set()};CG_IGN=semL;try{sessionStorage.setItem("progsem-ign",JSON.stringify(semL))}catch(e){}cgAplicar();cgRender()}catch(e){CG=null;$("cgCorpo").innerHTML="";$("cgMsg").textContent="Planilha errada ou dia incorreto";aviso("Planilha errada ou dia incorreto")}}
 function cgRender(){const o=CG,ord=(a,b)=>String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR"),E=EFET(),pe=id=>E.find(x=>x.id===id)||{id,nome:""};
  const vi=[...o.lig.keys()].filter(id=>!o.falt.has(id)).concat([...o.pres]).map(pe).sort(ord),au=o.fora.map(p=>p.id).filter(id=>!o.pres.has(id)).concat([...o.falt]).map(pe).sort(ord);
- const bt=(p,t)=>`<button type="button" data-cgp="${esc(p.id)}" title="${t}">${esc(p.nome||"(sem nome)")}</button>`;
- $("cgCorpo").innerHTML=`<div class="cgsec">Vieram <small>${vi.length}</small></div><div class="cgl cgv">${vi.map(p=>bt(p,"Não veio: deixar ausente")).join("")||"<small class='note'>Ninguém.</small>"}</div>
-  <div class="cgsec">Ausentes <small>${au.length}</small></div><div class="cgl">${au.map(p=>bt(p,"Veio: deixar disponível")).join("")||"<small class='note'>Ninguém.</small>"}</div>`}
+ const bt=(p,t)=>`<button type="button" data-cgp="${esc(p.id)}">${esc(p.nome||"(sem nome)")}</button>`;
+ $("cgCorpo").innerHTML=`<div class="cgsec">Vieram <small>${vi.length}</small></div><div class="cgl cgv">${vi.map(p=>bt(p,"")).join("")||"<small class='note'>Ninguém.</small>"}</div>
+  <div class="cgsec">Ausentes <small>${au.length}</small></div><div class="cgl">${au.map(p=>bt(p,"")).join("")||"<small class='note'>Ninguém.</small>"}</div>`}
 // grava no dia: quem veio fica disponível; ausentes saem das atividades do dia. Usa a semana atual do banco (o objeto pode ter sido trocado pela sincronização)
 function cgAplicar(){const o=CG,sd=o&&semanaDoDia(o.dia);if(!sd||RO)return;snap();const al=alocDia(sd.w,sd.d,true),a=ausDia(sd.w,sd.d,true),E=EFET(),pe=id=>E.find(x=>x.id===id);
  const sai=id=>{if(!a.includes(id))a.push(id);Object.keys(al).forEach(k=>{al[k]=al[k].filter(x=>x!==id);if(!al[k].length)delete al[k]})};
@@ -2363,7 +2361,7 @@ async function flush(){
   const sj=stab(S.site);if(SYNC.__site!==sj){await DB.doc("config/site").set(JSON.parse(sj));SYNC.__site=sj}
  }while(again);agendaEscala();
  setST("Compartilhado · todas as alterações salvas")}
- catch(e){if(e&&(e.code==="invalid_argument"||e.code==="permission-denied")){RO=true;setST(FB?"Somente visualização · seu e-mail não está liberado para editar (peça para incluir nas regras do Firebase)":"Somente visualização · sua conta não tem permissão para editar");render()}
+ catch(e){if(e&&(e.code==="invalid_argument"||e.code==="permission-denied")){RO=true;setST("Somente visualização");render()}
   else if(e&&e.code==="quota_exceeded")setST("Não foi possível salvar: limite de espaço atingido. Exclua semanas antigas.");
   else{setST("Não foi possível salvar agora · tentando de novo…");setTimeout(flush,4000)}}
  finally{writing=false}}
@@ -2451,7 +2449,7 @@ $("bPerfil").title=u?"Conta: "+(u.email||""):"Conta";
   setTimeout(presInicia,1500);
   baseCarrega();
   setST("Carregando a programação…");render();
-  lt=setTimeout(()=>{if(!ready)setST("O Firebase está demorando para responder · verifique a internet")},12000);
+  lt=setTimeout(()=>{if(!ready)setST("Sem conexão")},12000);
   const negado=e=>{clearTimeout(lt);ready=true;if(e&&e.code==="permission-denied"){DENIED=true;RO=true;setST("Sem acesso · o e-mail "+(u.email||"")+" não está liberado")}else setST("Os dados do Firebase não puderam ser carregados agora");render()};
   unsubs.push(fs.collection("semanas").onSnapshot(onWeeks,negado));
   unsubs.push(fs.doc("config/site").onSnapshot(s=>{if(!s.exists)return;const v=s.data(),j=stab(v);
@@ -2491,12 +2489,12 @@ function presEnvia(ja){if(!PRES.on||!FBU||!DB)return;const agora=Date.now(),falt
  if(falta>0&&!ja){if(!PRES.tm)PRES.tm=setTimeout(()=>{PRES.tm=null;presEnvia(true)},falta);return}
  if(falta>0&&ja&&agora-PRES.last<350){if(!PRES.tm)PRES.tm=setTimeout(()=>{PRES.tm=null;presEnvia(true)},350);return}
  clearTimeout(PRES.tm);PRES.tm=null;PRES.last=agora;const a=agora-PRES.acaoT<4000?PRES.acao:"";
- DB.doc("presenca/"+presId()).set({n:presNome(FBU),x:+PRES.x.toFixed(4),y:Math.round(PRES.y),k:presCtx(),a,t:agora}).catch(e=>{if(e&&e.code==="permission-denied"){presPara();aviso("As setas de quem está mexendo não funcionam ainda: falta liberar “presenca” nas regras do Firestore.",null,null,10000)}})}
+ DB.doc("presenca/"+presId()).set({n:presNome(FBU),x:+PRES.x.toFixed(4),y:Math.round(PRES.y),k:presCtx(),a,t:agora}).catch(e=>{if(e&&e.code==="permission-denied"){presPara();0}})}
 function presPara(){PRES.on=false;if(PRES.unsub){try{PRES.unsub()}catch(e){}PRES.unsub=null}PRES.outros={};$("pres").innerHTML=""}
 function presInicia(){if(PONTO||ehCelular()||!FB||!FBU||DENIED||PRES.on)return;PRES.on=true;
  PRES.unsub=DB.collection("presenca").onSnapshot(q=>{const m={},me=presId(),agora=Date.now();q.docs.forEach(d=>{if(d.id===me)return;const v=d.data();
    if(!PRES.limpo&&agora-(v.t||0)>6*3600e3){d.ref.delete().catch(()=>{});return} // limpa setas velhas
-   m[d.id]=v});PRES.limpo=true;PRES.outros=m;presDesenha()},e=>{presPara();if(e&&e.code==="permission-denied")aviso("As setas de quem está mexendo não funcionam ainda: falta liberar “presenca” nas regras do Firestore.",null,null,10000)});
+   m[d.id]=v});PRES.limpo=true;PRES.outros=m;presDesenha()},e=>{presPara();if(e&&e.code==="permission-denied")0});
  presEnvia(true)}
 function presDesenha(){const L=$("pres");if(!PRES.on){L.innerHTML="";return}const sc=presSc(),r=sc&&sc.getBoundingClientRect(),agora=Date.now(),k=presCtx();
  const vis=Object.entries(PRES.outros).filter(([,v])=>v&&v.k===k&&agora-(v.t||0)<60000&&r&&r.width);
