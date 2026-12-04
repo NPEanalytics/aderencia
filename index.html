@@ -268,7 +268,7 @@ header{background:var(--head);color:#fff}
 .cnav button.on{background:var(--teal);border-color:var(--teal);color:#fff}.cnav button.on small{color:#ced4e9}
 .pess{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;max-height:calc(100vh - 210px);overflow-y:auto;padding:20px 6px 6px}
 .dsplit{display:grid;grid-template-columns:minmax(0,1fr) 146px;align-items:start}.dsplit.semaus{grid-template-columns:1fr}
-.dsplit>.pess{display:grid;grid-template-columns:repeat(3,104px);justify-content:start}
+.dsplit>.pess{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));justify-content:start;overflow-x:hidden}.dsplit>.pess>.pes.fig{width:auto;max-width:none;flex:none;min-width:0} /* as cartinhas se ajustam à largura: sem rolagem lateral */
 .dsplit>.empty{padding:14px 6px!important}
 .dausc{border-left:2px solid var(--line);padding:0 0 0 10px;align-self:stretch;min-height:200px;display:flex;flex-direction:column}
 .daush{font:700 12px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:#b23b3b;text-align:center;padding:2px 0 0}.daush small{background:#fdf1f1;border:1px solid #e5b4b4;border-radius:999px;padding:0 6px;margin-left:3px}
