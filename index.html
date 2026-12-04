@@ -1218,8 +1218,10 @@ async function expDesenhar(){
   const listH=Math.max(160,96+Math.max(altL(LE),altL(LN),altL(LX),40)),rightH=KH+16+fotoH+16+listH;
   return {W2,RW,cols,cwid,chh,rows,fotoH,lw,listH,rightH,H:TOP+Math.max(rightH,leftH)+56}};
  // escolhe quantos cartões por linha deixam as fotos maiores na folha A4 (alarga a imagem quando fica alta demais)
- const cM=Math.max(1,Math.min(nA,6));let G=null;
- for(let c=1;c<=cM&&!G;c++){const g=med(1600,c);if(g.H*ASP<=g.W2+1)G=g}  // menos cartões por linha que caibam = fotos maiores
+ // até 3 atividades: layout fixo de 3 cartões por linha (com 1 ou 2 os cartões ficam do mesmo tamanho que com 3)
+ // mais de 3: o menor número de cartões por linha que caiba na folha (fotos maiores)
+ const cM=Math.max(3,Math.min(nA,6));let G=null;
+ for(let c=3;c<=cM&&!G;c++){const g=med(1600,c);if(g.H*ASP<=g.W2+1)G=g}
  if(!G){G=med(1600,cM);for(let k=0;k<8&&G.H*ASP>G.W2+1;k++)G=med(Math.ceil(G.H*ASP),cM)} // não coube: alarga até ficar no formato da folha
  const H=Math.max(G.H,Math.round(G.W2/ASP)),sob=nA?Math.max(0,H-56-TOP-G.rightH):0,cres=Math.min(Math.floor(sob/G.rows),Math.round((G.cwid-20)*1.1));
  if(cres>0){G.chh+=cres;G.fotoH+=cres*G.rows;G.rightH+=cres*G.rows}
