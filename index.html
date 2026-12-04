@@ -1032,19 +1032,21 @@ function fotosIguais(k,prog=false){const w=S.semanas.length?W():null,pr=w&&w.pag
    Sem foto própria, puxa a de outra atividade com o mesmo nome e ativo (desta ou de outra semana). */
 const fotosProg=uid=>{const w=S.semanas.length?W():null,pr=w&&w.pages.find(q=>q.tipo==="programacao");if(!pr)return[];
  const a=FOTOS[pr.id+"|"+uid+"|P"]||[];return a.length?a:fotosIguais(uid+"|P",true)};
+const FOTOMAX=3; // fotos por atividade
 function fotoCellProg(pid,uid){const prop=FOTOS[pid+"|"+uid+"|P"]||[],a=prop.length?prop:fotosIguais(uid+"|P",true),auto=!prop.length&&a.length>0;
  const tip=auto?"Foto puxada de outra atividade com o mesmo nome e ativo":"Passe o mouse para ver as fotos";
  const th=a.slice(0,2).map(f=>auto?`<span class="fw auto"><button type="button" class="fth" data-foto-ver="${esc(f.id)}"><img src="${String(f.thumb||"").startsWith("data:image/")?f.thumb:""}" alt="Foto da atividade"></button></span>`:fotoMini(f,"Foto da atividade")).join("")+(a.length>2?`<button type="button" class="fmais" data-foto-ver="${esc(a[2].id)}">+${a.length-2}</button>`:"")+(auto?`<span class="fauto">auto</span>`:"");
- return `<td class="ft fprog"${a.length?` data-fpop="${esc(uid)}" title="${tip}"`:""}>${th}${!RO?`<label class="fadd" title="Anexar foto da atividade (a 1ª aparece na programação diária)">+${a.length?"":" Foto"}<input type="file" accept="image/*" multiple hidden data-foto="${esc(pid)}|${esc(uid)}|P"></label>`:(a.length?"":`<span class="note">—</span>`)}</td>`}
+ return `<td class="ft fprog"${a.length?` data-fpop="${esc(uid)}" title="${tip}"`:""}>${th}${!RO&&prop.length<FOTOMAX?`<label class="fadd" title="Anexar foto da atividade (a 1ª aparece na programação diária)">+${a.length?"":" Foto"}<input type="file" accept="image/*" multiple hidden data-foto="${esc(pid)}|${esc(uid)}|P"></label>`:(a.length?"":`<span class="note">—</span>`)}</td>`}
 const fotosItem=(pid,k)=>{const a=FOTOS[pid+"|"+k]||[];return a.length?a:fotosIguais(k)};
 function fotoCell(pid,k){
  const prop=FOTOS[pid+"|"+k]||[],a=prop.length?prop:fotosIguais(k),auto=!prop.length&&a.length>0;
  const th=a.slice(0,3).map(f=>auto?`<span class="fw auto" title="Foto puxada de outra atividade com o mesmo nome e ativo"><button type="button" class="fth" data-foto-ver="${esc(f.id)}"><img src="${String(f.thumb||"").startsWith("data:image/")?f.thumb:""}" alt="Foto da atividade"></button></span>`:fotoMini(f,"Foto da atividade")).join("")+(a.length>3?`<button type="button" class="fmais" data-foto-ver="${esc(a[3].id)}">+${a.length-3}</button>`:"")+(auto?`<span class="fauto" title="Foto puxada de outra atividade com o mesmo nome e ativo">auto</span>`:"");
- return `<td class="ft">${th}${!RO?`<label class="fadd" title="${NUVEM()?"Anexar fotos (opcional). Ficam visíveis para todos.":"Anexar fotos (opcional). Ficam salvas só neste aparelho."}">+ Foto<input type="file" accept="image/*" multiple hidden data-foto="${esc(pid)}|${esc(k)}"></label>`:(a.length?"":`<span class="note">—</span>`)}</td>`}
+ return `<td class="ft">${th}${!RO&&prop.length<FOTOMAX?`<label class="fadd" title="${NUVEM()?"Anexar fotos (opcional). Ficam visíveis para todos.":"Anexar fotos (opcional). Ficam salvas só neste aparelho."}">+ Foto<input type="file" accept="image/*" multiple hidden data-foto="${esc(pid)}|${esc(k)}"></label>`:(a.length?"":`<span class="note">—</span>`)}</td>`}
 function lerImagem(file){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{ok(im)};im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error("Arquivo não é uma imagem que o navegador consiga abrir"))};im.src=u})}
 function reduzir(im,lado,q){const f=Math.min(1,lado/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*f);c.height=Math.round(im.naturalHeight*f);
  const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q)}
 async function enviarFotos(files,pid,k){
+ const livre=FOTOMAX-(FOTOS[pid+"|"+k]||[]).length;if(livre<=0){aviso("Limite de 3 fotos");return}if(files.length>livre){files=files.slice(0,livre);aviso("Limite de 3 fotos")}
  const sem=wid(W());let n=0,nf0=0;
  for(const f of files){setST(`Anexando foto ${++n} de ${files.length}…`);
   try{const im=await lerImagem(f),full=reduzir(im,2400,.85),thumb=reduzir(im,180,.6);URL.revokeObjectURL(im.src);
@@ -1147,7 +1149,7 @@ function fotosBox(ims,extra,x,y,w,h){
  if(ims.length===1)return img(ims[0],x,y,w,h,12);
  if(ims.length===2){const g=8,ww=(w-g)/2;img(ims[0],x,y,ww,h,12);img(ims[1],x+ww+g,y,ww,h,12);return}
  const g=8,bw=Math.round((w-g)*.64),sw=w-g-bw,sh=(h-g)/2;img(ims[0],x,y,bw,h,12);img(ims[1],x+bw+g,y,sw,sh,12);img(ims[2],x+bw+g,y+sh+g,sw,sh,12);
- if(extra>0){cx.fillStyle="rgba(15,22,56,.55)";rrx(x+bw+g,y+sh+g,sw,sh,12);cx.fill();tx("+"+extra,x+bw+g+sw/2,y+sh+g+sh/2+14,FX(700,40,1),"#fff","center")}}
+}
 function seloX(s,x,y,cor,sz=18){const f=FX(700,sz),w=twx(s,f)+26,h=sz+14;cx.fillStyle=cor;rrx(x,y,w,h,8);cx.fill();tx(s,x+13,y+h/2+sz*.36,f,"#fff");return w}
 /* JPG = a própria página da aderência (velocímetro, colunas, números e listas);
    no lugar da tabela de Sim/Não entram os cartões das atividades com fotos e status */
