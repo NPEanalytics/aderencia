@@ -358,7 +358,14 @@ header{background:var(--head);color:#fff}
 @keyframes fxBal{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
 @keyframes fxBusca{0%,100%{transform:translate(0,0)}25%{transform:translate(-16px,8px)}50%{transform:translate(-30px,0)}75%{transform:translate(-16px,-6px)}}
 @keyframes fxAlerta{0%,100%{transform:scale(1) rotate(0)}20%{transform:scale(1.2) rotate(-10deg)}40%{transform:scale(1.2) rotate(10deg)}60%{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.fig:hover .ffx{animation:none!important}}
+.fsel{display:inline-block;margin-right:4px;font-size:12px;line-height:1;vertical-align:-1px;letter-spacing:0}
+.fsel.s-bal{animation:selBal 1.2s ease-in-out infinite;transform-origin:50% 90%}.fsel.s-pul{animation:selPul 1.1s ease-in-out infinite}
+.fsel.s-gir{animation:fxGira 2.4s linear infinite}.fsel.s-pula{animation:selPula .9s ease-in-out infinite}.fsel.s-tre{animation:selTre 1s ease-in-out infinite}
+@keyframes selBal{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes selPul{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+@keyframes selPula{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes selTre{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+@media (prefers-reduced-motion:reduce){.fig:hover .ffx,.fsel{animation:none!important}}
 .fig{transition:transform .2s ease-out,box-shadow .2s ease-out;will-change:transform}
 .pes.fig:hover,.chip.fig.mini:hover{transform:translateY(-16px);box-shadow:0 16px 22px rgba(0,0,0,.3);z-index:4} /* só sobe (sem balançar) */
 /* nome inteiro: aparece por cima da foto ao passar o mouse, sem mudar o tamanho da carta */
@@ -1859,7 +1866,7 @@ function efvZoom(card){const Z=$("efvZ"),m=Z.querySelector(".efvz-m"),fr=Z.query
 $("efvZ").addEventListener("click",()=>{const Z=$("efvZ");Z.classList.remove("on");setTimeout(()=>{Z.hidden=true;Z.querySelector(".efvz-f.fr").innerHTML=""},300)});
 let FRSEL=new Set(),FRCG="";
 const cartinha=(p,{cls="",attrs="",extra=""}={})=>`<div class="pes fig frc ${cls}" data-fx="${funcFx(p.cargo).k}" ${attrs} title="${esc(p.nome)}${p.cargo?" · "+esc(p.cargo):""}">${extra}<span class="ftop">${eqTxt(p)}<span class="fmat">${esc(p.mat||"")}</span></span>
- <span class="ffoto">${fotoPes(p)?`<img src="${fotoPes(p)}" alt="" draggable="false">`:PESSOA_SVG}</span><b class="fnome">${esc(p.nome)}</b><span class="fcargo">${esc(p.cargo?cargoBase(p.cargo):"—")}</span></div>`;
+ <span class="ffoto">${fotoPes(p)?`<img src="${fotoPes(p)}" alt="" draggable="false">`:PESSOA_SVG}</span><b class="fnome">${esc(p.nome)}</b><span class="fcargo">${fxSelo(p.cargo)}${esc(p.cargo?cargoBase(p.cargo):"—")}</span></div>`;
 function abreFerias(pid){FRSEL=new Set(pid?[pid]:[]);const p=pid&&EFET().find(x=>x.id===pid);FRCG=p?cargoBase(p.cargo):FRCG;
  $("frIni").value=DIA;$("frFim").value=addDays(DIA,29);$("frMsg").textContent="";listaFerias();open("pFerias")}
 function frDur(){const a=$("frIni").value,b=$("frFim").value;$("frDur").textContent=a&&b&&b>=a?(Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5)+1)+" dias":""}
@@ -1933,7 +1940,7 @@ function renderDiaria(){
       return `<span class="chip fig mini" data-fx="${funcFx(p.cargo).k}"${RO?"":` draggable="true" data-arr="${esc(id)}" data-de="${esc(r.uid)}"`} title="${esc(p.nome)}${p.cargo?" · "+esc(p.cargo):""}">
       <span class="ftop">${eqTxt(p)}<span class="fmat">${esc(p.mat||"")}</span></span>${RO?"":`<button type="button" class="x" data-tira="${esc(id)}" data-de="${esc(r.uid)}" title="Tirar desta atividade">×</button>`}
       <span class="ffoto">${fotoPes(p)?`<img src="${fotoPes(p)}" alt="" draggable="false">`:PESSOA_SVG}<span class="ffx" aria-hidden="true">${funcFx(p.cargo).e}</span><span class="ffull" aria-hidden="true">${esc(p.nome)}</span></span>
-      <b class="fnome">${esc(p.nome)}</b><span class="fcargo">${esc(p.cargo?cargoBase(p.cargo):"—")}</span></span>`}).join("")}</div>
+      <b class="fnome">${esc(p.nome)}</b><span class="fcargo">${fxSelo(p.cargo)}${esc(p.cargo?cargoBase(p.cargo):"—")}</span></span>`}).join("")}</div>
      ${(()=>{const tx=txDia(w,d)[r.uid]||"";return RO?(tx?`<div class="dtxv">${esc(tx)}</div>`:""):`<textarea class="mot dtx" rows="2" data-dtx="${esc(r.uid)}" placeholder="Descreva a atividade do dia (o que vai ser feito, onde, observações)…">${esc(tx)}</textarea>`})()}</div>`}).join("")}</div>
     ${s.extra&&!RO?`<div class="row" style="margin-top:6px;justify-content:flex-start"><button class="pb" type="button" id="dAddX">+ Atividade extra</button><button class="pb" type="button" id="dAddE">+ Atividade existente</button></div>`:""}</div>`});
   if(!secs.some(x=>x.s.extra)&&!RO)corpo+=`<div class="row" style="justify-content:flex-start"><button class="pb" type="button" id="dAddX">+ Atividade extra</button><button class="pb" type="button" id="dAddE">+ Atividade existente</button></div>`}
@@ -1950,15 +1957,20 @@ function renderDiaria(){
   ${E.length?(()=>{const G=grupos(livres),todos=grupos(E),nomes=todos.map(x=>x[0]);if(CARGO===AUS||(CARGO!==FER&&!nomes.includes(CARGO)))CARGO=nomes[0]||"";const ps=CARGO===FER?FEL:CARGO===AUS?AU.map(id=>E.find(p=>p.id===id)):(G.find(x=>x[0]===CARGO)||[,[]])[1];return `<nav class="cnav" role="tablist">${todos.map(([g])=>{const n=((G.find(x=>x[0]===g)||[,[]])[1]).length;return `<button type="button" role="tab" class="${g===CARGO?"on":""}" data-cargo="${esc(g)}" aria-selected="${g===CARGO}">${esc(g)} <small>${n}</small></button>`}).join("")}<button type="button" role="tab" class="ferb2${CARGO===FER?" on":""}" data-cargo="${FER}" aria-selected="${CARGO===FER}" title="De férias neste dia">Férias <small>${FEL.length}</small></button></nav><div class="dsplit${sd&&sd.d<=6?"":" semaus"}">${ps.length?`<div class="pess">${ps.map(p=>`<div class="pes fig${SELP===p.id?" sel":""}${CARGO===AUS?" aus":""}${CARGO===FER?" fer":""}" data-fx="${funcFx(p.cargo).k}"${RO||CARGO===FER?"":` draggable="true" data-arr="${esc(p.id)}" data-pes="${esc(p.id)}"${CARGO===AUS?` data-de="${AUS}"`:""}`} title="${esc(p.nome)}${p.cargo?" · "+esc(p.cargo):""}${RO?"":" — arraste para uma atividade (ou toque aqui e depois na atividade)"}">
  ${CARGO===FER?`<span class="fertag">até ${ddmm(FE.get(p.id).fim)}</span>${RO?"":`<button type="button" class="x volta" data-ferx="${esc(p.id)}" title="Tirar das férias (volta a ficar disponível)">×</button>`}`:""}${CARGO===AUS&&!RO?`<button type="button" class="x volta" data-volta="${esc(p.id)}" title="Não está mais ausente (volta para a lista)">×</button>`:""}<span class="ftop">${eqTxt(p)}<span class="fmat">${esc(p.mat||"")}</span>${RO?"":`<button type="button" class="ed" data-edp="${esc(p.id)}" title="Editar">✎</button>`}</span>
  <span class="ffoto">${fotoPes(p)?`<img src="${fotoPes(p)}" alt="" draggable="false">`:PESSOA_SVG}<span class="ffx" aria-hidden="true">${funcFx(p.cargo).e}</span><span class="ffull" aria-hidden="true">${esc(p.nome)}</span></span>
- <b class="fnome">${esc(p.nome)}</b><span class="fcargo">${esc(p.cargo?cargoBase(p.cargo):"—")}</span></div>`).join("")}</div>`:`<div class="empty" style="padding:14px 0">${CARGO===FER?"Ninguém de férias neste dia.":CARGO===AUS?(RO?"Ninguém ausente neste dia.":"Ninguém ausente neste dia. Arraste uma pessoa para a aba “Ausente”."):livres.length?"Todos deste cargo já estão alocados neste dia.":"Todo o efetivo já está alocado neste dia."}</div>`}${sd&&sd.d<=6?`<div class="dausc">
+ <b class="fnome">${esc(p.nome)}</b><span class="fcargo">${fxSelo(p.cargo)}${esc(p.cargo?cargoBase(p.cargo):"—")}</span></div>`).join("")}</div>`:`<div class="empty" style="padding:14px 0">${CARGO===FER?"Ninguém de férias neste dia.":CARGO===AUS?(RO?"Ninguém ausente neste dia.":"Ninguém ausente neste dia. Arraste uma pessoa para a aba “Ausente”."):livres.length?"Todos deste cargo já estão alocados neste dia.":"Todo o efetivo já está alocado neste dia."}</div>`}${sd&&sd.d<=6?`<div class="dausc">
    <div class="daush">Ausente <small>${AU.length}</small></div>
    <div class="dauz${SELP&&!RO?" pode":""}" data-zona="${AUS}" title="${RO?"Ausentes neste dia":"Arraste a pessoa para cá: fica ausente só neste dia"}">${AU.map(id=>{const p=E.find(x=>x.id===id);return `<div class="pes fig aus" data-fx="${funcFx(p.cargo).k}"${RO?"":` draggable="true" data-arr="${esc(p.id)}" data-de="${AUS}"`} title="${esc(p.nome)}${p.cargo?" · "+esc(p.cargo):""}">
     ${RO?"":`<button type="button" class="x volta" data-volta="${esc(p.id)}" title="Não está mais ausente (volta para a lista)">×</button>`}<span class="ftop">${eqTxt(p)}<span class="fmat">${esc(p.mat||"")}</span></span>
     <span class="ffoto">${fotoPes(p)?`<img src="${fotoPes(p)}" alt="" draggable="false">`:PESSOA_SVG}<span class="ffx" aria-hidden="true">${funcFx(p.cargo).e}</span></span>
-    <b class="fnome">${esc(p.nome)}</b><span class="fcargo">${esc(p.cargo?cargoBase(p.cargo):"—")}</span></div>`}).join("")||`<span class="dauv">${RO?"Ninguém":"Arraste aqui quem faltou"}</span>`}</div></div>`:""}</div>`})():`<div class="empty" style="padding:14px 0">${RO?"Nenhuma pessoa cadastrada.":"Cadastre o efetivo em “+ Pessoa” (nome, cargo e foto)."}</div>`}</aside>`;
+    <b class="fnome">${esc(p.nome)}</b><span class="fcargo">${fxSelo(p.cargo)}${esc(p.cargo?cargoBase(p.cargo):"—")}</span></div>`}).join("")||`<span class="dauv">${RO?"Ninguém":"Arraste aqui quem faltou"}</span>`}</div></div>`:""}</div>`})():`<div class="empty" style="padding:14px 0">${RO?"Nenhuma pessoa cadastrada.":"Cadastre o efetivo em “+ Pessoa” (nome, cargo e foto)."}</div>`}</aside>`;
  el.innerHTML=top+`<div class="dgrid"><div>${corpo}</div>${lado}</div>`}
 // animação ao passar o mouse, de acordo com a função
-const FXF={pintor:"🖌️",soldador:"✨",mecanico:"⚙️",ajudante:"📦",caldeireiro:"🔨",encarregado:"📋",supervisor:"🔍",tecnico:"⛑️","tec. seguranca":"🦺"};
+const FXF={pintor:"🖌️",soldador:"✨",mecanico:"⚙️",ajudante:"📦",caldeireiro:"🔨",encarregado:"📋",supervisor:"🔍",tecnico:"⛑️","tec. seguranca":"🦺",
+ "operador de munck":"🏗️",motorista:"🚚",jatista:"💨",analista:"📊",eletricista:"⚡",montador:"🔩",engenheiro:"📐",almoxarife:"🗃️",inspetor:"🔎",operador:"🎛️",planejador:"🗓️",lider:"🧭",tecnica:"⛑️"};
+// selo animado ao lado do cargo (cartinhas do PC): tipo de animação por cargo; cargo novo sem emoji próprio usa ⭐ pulsando
+const FXA={pintor:"bal",caldeireiro:"bal",encarregado:"bal","operador de munck":"bal",engenheiro:"bal",lider:"bal",soldador:"pul",tecnico:"pul",tecnica:"pul","tec. seguranca":"pul",eletricista:"pul",operador:"pul",
+ mecanico:"gir",montador:"gir",ajudante:"pula",analista:"pula",almoxarife:"pula",planejador:"pula",supervisor:"tre",motorista:"tre",jatista:"tre",inspetor:"tre"};
+const fxSelo=c=>{const f=funcFx(c);return c?`<span class="fsel s-${FXA[f.k]||"pul"}" aria-hidden="true">${f.e}</span>`:""};
 const funcFx=c=>{const k=cargoBase(c).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");return {k,e:FXF[k]||"⭐"}};
 // Efetivo separado por cargo, pelo primeiro nome do cargo: "Mecânico Montador III" fica em "Mecânico"
 const cargoBase=c=>{const t=String(c||"").trim();if(/^t[ée]cnico\b/i.test(t)&&/seguran/i.test(t))return "Téc. Segurança"; // técnico de segurança do trabalho
