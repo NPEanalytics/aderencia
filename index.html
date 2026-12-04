@@ -266,7 +266,7 @@ header{background:var(--head);color:#fff}
 .cnav button{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:5px 6px;font-size:12px;font-weight:600;cursor:pointer;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cnav button small{color:var(--muted);font-weight:700;margin-left:2px}
 .cnav button.on{background:var(--teal);border-color:var(--teal);color:#fff}.cnav button.on small{color:#ced4e9}
-.pess{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;max-height:calc(100vh - 210px);overflow-y:auto;padding:20px 6px 6px}
+.pess{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;max-height:calc(100vh - 210px);overflow-y:auto;scrollbar-gutter:stable;padding:20px 6px 18px}
 .dsplit{display:grid;grid-template-columns:minmax(0,1fr) 146px;align-items:start}.dsplit.semaus{grid-template-columns:1fr}
 .dsplit>.pess{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));justify-content:start;overflow-x:hidden}.dsplit>.pess>.pes.fig{width:auto;max-width:none;flex:none;min-width:0} /* as cartinhas se ajustam à largura: sem rolagem lateral */
 .dsplit>.empty{padding:14px 6px!important}
@@ -347,7 +347,7 @@ header{background:var(--head);color:#fff}
 .fig[data-fx=supervisor]:hover .ffx{animation:fxBusca 1.6s ease-in-out infinite}
 .fig[data-fx="tec. seguranca"]:hover .ffx{animation:fxAlerta .9s ease-in-out infinite}
 @keyframes fxPint{0%,100%{transform:translateX(-18px) rotate(-25deg)}50%{transform:translateX(2px) rotate(18deg)}}
-@keyframes fxSold{0%{transform:scale(.7) rotate(0);opacity:.5}50%{transform:scale(1.3) rotate(20deg);opacity:1}100%{transform:scale(.9) rotate(-15deg);opacity:.7}}
+@keyframes fxSold{0%{transform:scale(.7) rotate(0);opacity:.5}50%{transform:scale(1) rotate(20deg);opacity:1}100%{transform:scale(.85) rotate(-15deg);opacity:.7}}
 @keyframes fxGira{to{transform:rotate(360deg)}}
 @keyframes fxPula{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes fxMart{0%{transform:rotate(-45deg)}70%{transform:rotate(15deg)}100%{transform:rotate(-45deg)}}
