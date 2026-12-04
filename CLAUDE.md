@@ -1,0 +1,76 @@
+# CLAUDE.md — Instruções do projeto Aderência (Programação Semanal NPE)
+
+## Visão geral do projeto
+- Aplicação web estática (PWA): `index.html`, `sw.js` (service worker), `manifest.webmanifest`.
+- `firebase-config.js`: configuração do Firebase do cliente web (projeto `aderenciapacrec`).
+  Essa configuração é pública por natureza (fica exposta no navegador); a segurança depende
+  das regras do Firestore/Auth. Não acrescente a este arquivo chaves de serviço, tokens
+  administrativos ou senhas.
+- `icons/` e `imagens/`: ícones do PWA e logotipos.
+
+# 11. Integração obrigatória com GitHub
+
+O GitHub é o repositório oficial de versionamento e armazenamento do projeto.
+
+Sempre que concluir uma solicitação que envolva criação, alteração ou exclusão de arquivos, siga este procedimento:
+
+### 11.1 Antes de enviar
+- Verifique todos os arquivos criados, alterados ou excluídos.
+- Confira se as alterações estão de acordo com a solicitação.
+- Execute as verificações e testes possíveis.
+- Confira se nenhum arquivo contém senhas, tokens ou credenciais privadas.
+- Não envie arquivos temporários, dependências desnecessárias ou arquivos de ambiente.
+
+### 11.2 Envio ao GitHub
+Após validar as alterações:
+
+1. Identifique as modificações com git status.
+2. Revise as diferenças com git diff.
+3. Adicione os arquivos pertinentes ao controle de versão.
+4. Crie um commit com mensagem descritiva.
+5. Faça push para o repositório GitHub.
+6. Confirme se o envio foi realizado com sucesso.
+
+### 11.3 Regras de segurança
+- Nunca sobrescreva alterações existentes sem verificar seu conteúdo.
+- Nunca utilize push forçado.
+- Nunca exclua arquivos do repositório sem necessidade.
+- Nunca envie credenciais ou informações privadas.
+- Não altere a branch principal diretamente sem autorização.
+- Prefira trabalhar em uma branch de desenvolvimento e abrir Pull Request quando disponível.
+- Preserve o histórico de versões do projeto.
+
+### 11.4 Atualização dos arquivos
+- Todo arquivo novo que fizer parte do projeto deverá ser incluído no GitHub.
+- Todo arquivo modificado deverá ter sua versão atualizada no GitHub.
+- Arquivos excluídos mediante autorização deverão ter a exclusão registrada no GitHub.
+- Não envie alterações parciais ou inconsistentes.
+- Agrupe as alterações relacionadas à mesma solicitação em um commit.
+
+### 11.5 Relatório obrigatório
+Ao finalizar cada solicitação, informe:
+
+- Arquivos criados.
+- Arquivos modificados.
+- Arquivos excluídos.
+- Testes realizados.
+- Número e mensagem do commit.
+- Branch utilizada.
+- Resultado do push.
+- Link do commit ou Pull Request.
+
+### 11.6 Falha no envio
+Se não conseguir acessar o GitHub ou realizar o push:
+
+- Não declare o envio como concluído.
+- Informe o erro encontrado.
+- Preserve as alterações localmente.
+- Oriente como resolver o problema de autenticação ou conexão.
+
+### REGRA FUNDAMENTAL
+
+Toda alteração concluída e validada deve ser registrada no GitHub.
+
+Fluxo obrigatório:
+
+ANÁLISE → PLANEJAMENTO → IMPLEMENTAÇÃO → TESTES → COMMIT → PUSH → RELATÓRIO.
