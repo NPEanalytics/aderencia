@@ -1954,6 +1954,7 @@ const FXF={pintor:"🖌️",soldador:"✨",mecanico:"⚙️",ajudante:"📦",cal
 const funcFx=c=>{const k=cargoBase(c).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");return {k,e:FXF[k]||"⭐"}};
 // Efetivo separado por cargo, pelo primeiro nome do cargo: "Mecânico Montador III" fica em "Mecânico"
 const cargoBase=c=>{const t=String(c||"").trim();if(/^t[ée]cnico\b/i.test(t)&&/seguran/i.test(t))return "Téc. Segurança"; // técnico de segurança do trabalho
+ if(/munck/i.test(t))return "Operador de Munck";
  return t.split(/\s+/)[0]||"Sem cargo"};
 function grupos(ps){const m=new Map();[...ps].sort((a,b)=>(a.nome||"").localeCompare(b.nome||"","pt-BR")).forEach(p=>{const g=cargoBase(p.cargo);if(!m.has(g))m.set(g,[]);m.get(g).push(p)});
  return [...m.entries()].sort((a,b)=>a[0]==="Sem cargo"?1:b[0]==="Sem cargo"?-1:a[0].localeCompare(b[0],"pt-BR"))}
@@ -2058,7 +2059,11 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
  // card: "EFETIVO DISPONÍVEL (n)" com "nota - descrição" ao lado; embaixo o encarregado junto da equipe (mesmas cartinhas) e, por último, a descrição do dia em tópicos
  const fEF=F(700,19),fTP=F(400,22),TPX=PAD+26;
  const topicos=t=>String(t||"").split("\n").map(l=>l.replace(/^\s*[•\-*]\s*/,"").trim()).filter(Boolean);
- const cartas=it=>{const L=it.eq.filter(p=>!it.enc||p.id!==it.enc.id).map(p=>({p,nome:p.nome||"",cargo:cargoBase(p.cargo)}));
+ // ordem das cartinhas por função: LTREC, LTPAC e caminhão (quem não se encaixa vai para o fim)
+ const ORD={REC:[/encarreg/,/soldad/,/caldeir/,/mecan/,/ajudant/,/seguran|analist/],PAC:[/encarreg/,/jatist/,/pintor/,/ajudant/,/seguran|analist/],CAM:[/motorist|munck/,/mecan/,/ajudant/]};
+ const tipoIt=it=>/caminh/i.test(it.sec||"")?"CAM":/PAC/i.test(it.sec||"")?"PAC":/REC/i.test(it.sec||"")?"REC":(eqPes(it.enc||it.eq[0]||{})==="PAC"?"PAC":"REC");
+ const ordCarg=(it,c)=>{const o=ORD[tipoIt(it)],t=semAc(c||""),i=o.findIndex(r=>r.test(t));return i<0?o.length:i};
+ const cartas=it=>{const L=it.eq.filter(p=>!it.enc||p.id!==it.enc.id).sort((a,b)=>ordCarg(it,a.cargo)-ordCarg(it,b.cargo)||(a.nome||"").localeCompare(b.nome||"","pt-BR")).map(p=>({p,nome:p.nome||"",cargo:cargoBase(p.cargo)}));
   if(it.enc)L.unshift({p:it.enc,nome:it.enc.nome||"",cargo:it.enc.cargo||"Encarregado",enc:"ENCARREGADO"});else if(it.r.lider)L.unshift({p:null,nome:it.r.lider,cargo:"Não escalado",enc:"LÍDER"});return L};
  const dir=it=>{const lab="",lx=PAD;
   return {lab,lx,d:quebra(xdTit(it.r),BW-PAD-lx,fNA),t:topicos(it.txt).map(l=>quebra(l,BW-PAD-TPX,fTP))}};
@@ -2495,7 +2500,9 @@ $("bPerfil").title=u?"Conta: "+(u.email||""):"Conta";
   const negado=e=>{clearTimeout(lt);ready=true;if(e&&e.code==="permission-denied"){DENIED=true;RO=true;setST("Sem acesso · o e-mail "+(u.email||"")+" não está liberado")}else setST("Os dados do Firebase não puderam ser carregados agora");render()};
   unsubs.push(fs.collection("semanas").onSnapshot(onWeeks,negado));
   unsubs.push(fs.doc("config/site").onSnapshot(s=>{if(!s.exists)return;const v=s.data(),j=stab(v);
-   if(SYNC.__site===undefined||stab(S.site)===SYNC.__site)S.site=clone(v);SYNC.__site=j;if(S.site&&S.site.sab!==undefined)SAB=!!S.site.sab;if(S.site&&S.site.dom!==undefined)DOMG=!!S.site.dom;rerender();agendaEscala()},()=>{}));
+   if(SYNC.__site===undefined||stab(S.site)===SYNC.__site)S.site=clone(v);SYNC.__site=j;if(S.site&&S.site.sab!==undefined)SAB=!!S.site.sab;if(S.site&&S.site.dom!==undefined)DOMG=!!S.site.dom;
+   if(!RO&&!PONTO&&EFET().some(p=>/motorista/i.test(p.cargo||""))){EFET().forEach(p=>{if(/motorista/i.test(p.cargo||""))p.cargo="Operador de Munck"});save()} // cargo renomeado
+   rerender();agendaEscala()},()=>{}));
  });
 }
 async function boot(){
