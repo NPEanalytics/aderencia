@@ -931,7 +931,10 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-foto
  catch(err){aviso("Não foi possível remover a foto.")}},true);
 /* Atividade sem foto própria: puxa sozinha a foto de outra atividade da semana com o MESMO nome e o MESMO ativo
    (outro dia da mesma linha, outra página de aderência, ou outra linha igual). Não copia nada: só mostra. */
-const chaveAtv=r=>(r.desc||"").trim().toUpperCase().replace(/\s+/g," ")+"§"+(r.ativo||"").trim().toUpperCase().replace(/\s+/g," ");
+/* comparação tolerante: ignora acentos, maiúsculas/minúsculas, espaços, tipo de traço, pontuação e quebras de linha
+   ("Piso 1 - TC08" = "PISO 1 – TC-08" = "piso 1  tc08"), para a mesma atividade/ativo sempre casar */
+const normAtv=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]+/g,"");
+const chaveAtv=r=>normAtv(r.desc)+"§"+normAtv(r.ativo);
 function fotosIguais(k,prog=false){const w=S.semanas.length?W():null,pr=w&&w.pages.find(q=>q.tipo==="programacao");if(!pr)return[];
  const rows=new Map();pr.secoes.forEach(s=>s.linhas.forEach(r=>rows.set(r.uid,r)));
  const r=rows.get(String(k).split("|")[0]);if(!r||!(r.desc||"").trim())return[];const ch=chaveAtv(r),vistos=new Set(),out=[];
