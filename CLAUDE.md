@@ -50,6 +50,14 @@ O responsável pelo projeto autorizou (em 04/12/2026) o merge na `main` ao final
 - Faça alterações somente quando solicitado; não altere o site por iniciativa própria.
 - Pergunte antes de agir quando o pedido for ambíguo, envolver exclusão de arquivos/funcionalidades ou puder afetar dados no Firebase.
 
+### 11.3.2 Conta compartilhada — confirmação do destino do pedido
+A conta do Claude é usada por mais de uma pessoa, e outra pessoa pode pedir alterações para um projeto diferente. Por isso:
+
+- Só altere este repositório quando o pedido se referir claramente a este site: "Aderência", "Programação Semanal", "NPE", `aderencia` ou a funcionalidades/telas que existem neste projeto.
+- Se o pedido não deixar claro que é para este site (ex.: menciona outro projeto, outro sistema, telas ou funcionalidades que não existem aqui, ou é genérico demais), **não altere nada**: pergunte primeiro se o pedido é para o site "Programação Semanal | NPE" (repositório `NPEanalytics/aderencia`).
+- Na dúvida, pergunte. Nunca presuma que um pedido é para este site.
+- Esta regra evita enganos; ela não substitui contas separadas como forma de controle de acesso.
+
 ### 11.4 Atualização dos arquivos
 - Todo arquivo novo que fizer parte do projeto deverá ser incluído no GitHub.
 - Todo arquivo modificado deverá ter sua versão atualizada no GitHub.
