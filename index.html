@@ -1222,8 +1222,8 @@ async function expDesenhar(){
  const WF=1800,HF=Math.round(WF/ASP);
  const ajusta=g=>{const livre=HF-56-TOP-KH-16-16-g.listH-90-(g.rows-1)*cg;g.chh=Math.min(Math.floor(livre/g.rows),Math.round((g.cwid-20)*1.4)+ATX);
   g.fotoH=70+(nA?g.rows*g.chh+(g.rows-1)*cg:60)+20;g.rightH=KH+16+g.fotoH+16+g.listH;return g};
- const cM=Math.max(3,Math.min(nA,6));let G=null;
- for(let c=3;c<=cM&&!G;c++){const g=med(WF,c);if(TOP+g.rightH+56<=HF)G=g} // como antes: o menor nº de cartões por linha que caiba
+ const c0=Math.max(1,Math.min(nA,3)),cM=Math.max(c0,Math.min(nA,6));let G=null; // 1 ou 2 atividades: cartões mais largos ocupam a área toda
+ for(let c=c0;c<=cM&&!G;c++){const g=med(WF,c);if(TOP+g.rightH+56<=HF)G=g} // como antes: o menor nº de cartões por linha que caiba
  if(G){const sob=nA?Math.max(0,HF-56-TOP-G.rightH):0,cres=Math.min(Math.floor(sob/G.rows),Math.round((G.cwid-20)*1.6)); // sobra: as fotos crescem
   if(cres>0){G.chh+=cres;G.fotoH+=cres*G.rows;G.rightH+=cres*G.rows}}
  else G=ajusta(med(WF,cM)); // não coube: fotos encolhem para caber na folha
