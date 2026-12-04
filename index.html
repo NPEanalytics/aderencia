@@ -375,6 +375,7 @@ header{background:var(--head);color:#fff}
 .peft{width:84px;height:84px;border-radius:50%;background:var(--track);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;flex:0 0 84px;font-size:12px;color:var(--muted);font-weight:600}
 .peft img{width:100%;height:100%;object-fit:cover}.peft img[src=""]{display:none}
 .pecampos{flex:1;display:grid;gap:8px}.pecampos.dx{grid-template-columns:1fr 1fr;margin:8px 0}
+.pejunta{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:end;margin:0 0 10px;padding:8px 0 0;border-top:1px solid var(--line)}.pejunta[hidden]{display:none}.pejunta label{display:grid;gap:4px;font-size:13px}.pejunta select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 9px;font:inherit;font-size:14px}.pejunta small{grid-column:1/-1}
 .pecampos label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--muted)}
 .pecampos input{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 9px;font:inherit;font-size:14px}
 #diaria{padding-block:14px}
@@ -702,6 +703,8 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
  <h3 id="peTit">Pessoa do efetivo</h3>
  <div class="pef"><label class="peft" title="Trocar a foto"><img id="peImg" alt=""><span id="peSem">+ Foto</span><input type="file" id="peFile" accept="image/*" hidden></label>
   <div class="pecampos"><label>Nome<input id="peNome" type="text" maxlength="60" autocomplete="off"></label><label>Cargo<input id="peCargo" type="text" maxlength="60" autocomplete="off"></label><label>Equipe<select id="peEq"><option value="">Automático (pintores, Fábio e Gustavo ajudante: LTPAC; técnicos: nenhuma; demais: LTREC)</option><option value="REC">LTREC</option><option value="PAC">LTPAC</option><option value="-">Nenhuma</option></select></label></div></div>
+ <div class="pejunta" id="peJunta"><label>Juntar com cadastro duplicado da mesma pessoa<select id="peJSel"></select></label><button class="pb" id="peJOk" type="button">Juntar</button>
+  <small class="note">As escalas, ausências e férias do cadastro escolhido passam para este, e o cadastro escolhido é apagado. Fica o nome deste cadastro.</small></div>
  <div class="msg" id="peMsg"></div>
  <div class="row" style="justify-content:space-between"><button class="pb" id="peDel" type="button">Excluir pessoa</button><span style="display:flex;gap:6px"><button class="pb" data-close type="button">Cancelar</button><button class="pb pri" id="peOk" type="button">Salvar</button></span></div>
 </div></div>
@@ -2103,7 +2106,7 @@ $("xdTxt").onclick=xdWaTexto;
 // cadastro de pessoa
 function abrePessoa(id){PEID=id;const p=id?EFET().find(x=>x.id===id):null;peFoto=p&&p.foto||"";const peRosto=p&&!peFoto?fotoPes(p):"";
  $("peTit").textContent=p?"Editar pessoa":"Nova pessoa do efetivo";$("peNome").value=p?p.nome||"":"";$("peCargo").value=p?p.cargo||"":"";$("peEq").value=p&&p.eq||"";
- $("peImg").src=peFoto||peRosto;$("peSem").hidden=!!(peFoto||peRosto);$("peDel").hidden=!p;$("peDel").dataset.c="";$("peDel").textContent="Excluir pessoa";$("peMsg").textContent="";open("pPessoa");$("peNome").focus()}
+ $("peImg").src=peFoto||peRosto;$("peSem").hidden=!!(peFoto||peRosto);$("peDel").hidden=!p;$("peDel").dataset.c="";$("peDel").textContent="Excluir pessoa";peJuntaUI(p);$("peMsg").textContent="";open("pPessoa");$("peNome").focus()}
 $("peFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const im=await lerImagem(f);peFoto=reduzir(im,160,.8);URL.revokeObjectURL(im.src);$("peImg").src=peFoto;$("peSem").hidden=true}catch(err){$("peMsg").textContent="Não foi possível ler a foto."}e.target.value=""};
 $("peOk").onclick=()=>{const nome=$("peNome").value.trim(),cargo=$("peCargo").value.trim();if(!nome){$("peMsg").textContent="Informe o nome.";$("peNome").focus();return}
  snap();const E=EFET();if(PEID){const p=E.find(x=>x.id===PEID);if(p){p.nome=nome;p.cargo=cargo;p.foto=peFoto;if($("peEq").value)p.eq=$("peEq").value;else delete p.eq}}else{const n={id:"p"+newUid().slice(1),nome,cargo,foto:peFoto};if($("peEq").value)n.eq=$("peEq").value;E.push(n)}
@@ -2111,6 +2114,21 @@ $("peOk").onclick=()=>{const nome=$("peNome").value.trim(),cargo=$("peCargo").va
 $("peDel").onclick=()=>{const b=$("peDel");if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Confirmar exclusão";return}
  snap();S.site.efetivos=EFET().filter(x=>x.id!==PEID);if(Array.isArray(S.site.ferias))S.site.ferias=S.site.ferias.filter(f=>f.pid!==PEID);
  S.semanas.forEach(w=>{if(w.ausente)Object.keys(w.ausente).forEach(d=>{w.ausente[d]=w.ausente[d].filter(x=>x!==PEID);if(!w.ausente[d].length)delete w.ausente[d]});if(w.diaria)Object.values(w.diaria).forEach(al=>Object.keys(al).forEach(k=>{al[k]=al[k].filter(x=>x!==PEID);if(!al[k].length)delete al[k]}))});
+ close();save();render()};
+// juntar cadastros duplicados da mesma pessoa: o cadastro escolhido (o outro) passa tudo para o que está aberto e é apagado
+function peJuntaUI(p){const box=$("peJunta"),outros=p?EFET().filter(x=>x.id!==p.id).sort((a,b)=>String(a.nome||"").localeCompare(String(b.nome||""),"pt-BR")):[];box.hidden=!p||!outros.length||RO;
+ $("peJSel").innerHTML=`<option value="">Escolha o cadastro duplicado…</option>`+outros.map(x=>`<option value="${esc(x.id)}">${esc(x.nome||"(sem nome)")}${x.cargo?" · "+esc(x.cargo):""}</option>`).join("");
+ $("peJOk").dataset.c="";$("peJOk").textContent="Juntar"}
+$("peJSel").onchange=()=>{$("peJOk").dataset.c="";$("peJOk").textContent="Juntar"};
+$("peJOk").onclick=()=>{const b=$("peJOk"),de=$("peJSel").value,E=EFET(),p=E.find(x=>x.id===PEID),o=E.find(x=>x.id===de);
+ if(!p||!o){$("peMsg").textContent="Escolha o cadastro duplicado.";return}
+ if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Confirmar: juntar "+(o.nome||"")+" em "+(p.nome||"");return}
+ snap();const troca=L=>[...new Set(L.map(x=>x===de?PEID:x))]; // troca o id do duplicado pelo deste cadastro, sem repetir
+ if(!p.foto&&o.foto)p.foto=o.foto;if(!p.cargo&&o.cargo)p.cargo=o.cargo;if(!p.mat&&o.mat)p.mat=o.mat;if(!p.eq&&o.eq)p.eq=o.eq;
+ S.site.efetivos=E.filter(x=>x.id!==de);
+ if(Array.isArray(S.site.ferias))S.site.ferias.forEach(f=>{if(f.pid===de)f.pid=PEID});
+ S.semanas.forEach(w=>{if(w.ausente)Object.keys(w.ausente).forEach(d=>{w.ausente[d]=troca(w.ausente[d])});
+  if(w.diaria)Object.values(w.diaria).forEach(al=>Object.keys(al).forEach(k=>{al[k]=troca(al[k])}))});
  close();save();render()};
 // atividade extra do dia → seção Oportunidades/Extra da semana, marcada neste dia
 $("dxOk").onclick=()=>{const desc=$("dxDesc").value.trim();if(!desc){$("dxMsg").textContent="Escreva a descrição da atividade.";$("dxDesc").focus();return}
