@@ -242,12 +242,13 @@ header{background:var(--head);color:#fff}
 .cnav button small{color:var(--muted);font-weight:700;margin-left:2px}
 .cnav button.on{background:var(--teal);border-color:var(--teal);color:#fff}.cnav button.on small{color:#ced4e9}
 .pess{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;max-height:calc(100vh - 210px);overflow-y:auto;padding:20px 6px 6px}
-.dsplit{display:grid;grid-template-columns:minmax(0,1fr) 128px;align-items:start}.dsplit.semaus{grid-template-columns:1fr}
+.dsplit{display:grid;grid-template-columns:minmax(0,1fr) 146px;align-items:start}.dsplit.semaus{grid-template-columns:1fr}
 .dsplit>.pess{display:grid;grid-template-columns:repeat(3,104px);justify-content:start}
 .dsplit>.empty{padding:14px 6px!important}
 .dausc{border-left:2px solid var(--line);padding:0 0 0 10px;align-self:stretch;min-height:200px;display:flex;flex-direction:column}
 .daush{font:700 12px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:#b23b3b;text-align:center;padding:2px 0 0}.daush small{background:#fdf1f1;border:1px solid #e5b4b4;border-radius:999px;padding:0 6px;margin-left:3px}
-.dauz{flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 2px 10px;border:2px dashed #e5b4b4;border-radius:8px;background:#fdf6f6;margin-top:6px;max-height:calc(100vh - 250px);overflow-y:auto}
+.dauz{flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 2px 10px;border:2px dashed #e5b4b4;border-radius:8px;background:#fdf6f6;margin-top:6px;max-height:calc(100vh - 250px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;box-sizing:border-box;min-width:0}
+.dauz .pes.fig{flex:0 0 auto;width:104px;max-width:100%}
 .dauz.alvo,.dauz.pode{border-color:#c0392b;background:#fbe9e7}
 .dauv{color:#b26a6a;font-size:12px;text-align:center;padding:30px 4px;line-height:1.3}
 .pcol{min-width:0;display:flex;flex-direction:column;gap:8px;max-height:430px;overflow-y:auto;background:var(--bg);border-radius:8px;padding:0 6px 6px}
@@ -1458,7 +1459,7 @@ async function gerarPDF(o,dy){
  if(dy===undefined){const r=await gerarPDF(Object.assign({},o,{medir:true}),0);dy=r.n===1?Math.max(0,(210-12-r.y)/2):0}
  const {jsPDF}=await loadJsPDF(),w=W(),p=pg(),doc=new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
  const PW=297,PH=210,M=8,TEAL=[50,69,135],TINT=[216,220,236],ZEB=[246,247,249],GRID=[199,201,208],INK=[30,33,46];
- const logos=await Promise.all([carregaImg("imagens/npelogob.png")].map(toData));
+ const logos=await Promise.all(["imagens/npelogob.png"].map(src=>carregaImg(src).then(toData)));
  const ADS=w.pages.filter(q=>q.tipo==="aderencia"),short=q=>q.nome.replace(/^ader[eê]ncia\s*/i,"")||q.nome;
  const dates=DN.map((_,i)=>ddmm(addDays(w.ini,i)));
  const cols=[["ID",8,"c"],["Nota",21,"l"],["Descrição das atividades",58,"l"],["Ativo",16,"l"],["Site",17,"l"],["RAC's envolvidas",21,"l"],["Obs. cadeia de ajuda",23,"l"],...DN.map((d,i)=>[d+"\n"+dates[i],8.5,"d"]),["Total dias",10,"c"],["Liderança enc./sup.",22,"l"],["Aderência",14,"c"]];
