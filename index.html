@@ -496,7 +496,7 @@ footer{padding:0 16px 10px;color:var(--muted);font-size:12px;display:flex;gap:12
 .slat td.pc{font-weight:700}
 #pSla h3{justify-content:flex-start;gap:4px}
 .slaper{display:inline-flex;align-items:center;gap:6px;margin-left:6px}
-.slacard{margin-left:14px;padding:4px 12px;border:1px solid var(--line,#d7dce3);border-radius:8px;background:var(--bg);font-size:13px;letter-spacing:0;text-transform:none;font-weight:600}.slacard b{color:var(--green);font-size:17px;margin-left:6px}
+.slacard{margin-left:16px;padding:8px 16px;border-radius:8px;background:var(--teal);color:#fff;font:inherit;display:inline-flex;align-items:center;gap:10px}.slacard b{color:#fff;font-size:20px}
 .slat tr.totp td{border-top:3px double var(--ink);background:var(--bg)}
 .slaseta{border:0;background:none;color:var(--teal);font-size:18px;line-height:1;cursor:pointer;padding:2px 4px;border-radius:4px}.slaseta:hover{background:var(--bg)}
 .panel h3{font-size:18px;color:var(--ink)}
@@ -815,7 +815,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
  <div class="expb"><div class="expl" id="expList"></div><div class="expv"><canvas id="expCv" width="1080" height="600"></canvas><div class="note" id="expMeta"></div></div></div>
 </div></div>
 <div class="panel slap" id="pSla"><div class="card">
- <h3>SLA · Período de apuração: <span class="slaper"><button type="button" class="slaseta" id="slaAnt" title="Período anterior" aria-label="Período anterior">◀</button><span id="slaPer"></span><button type="button" class="slaseta" id="slaProx" title="Próximo período" aria-label="Próximo período">▶</button></span><span class="slacard" id="slaCard" title="Aderência SLA do período: soma do Cálculo SLA ÷ soma das programadas" hidden></span></h3>
+ <h3>SLA · Período de apuração: <span class="slaper"><button type="button" class="slaseta" id="slaAnt" title="Período anterior" aria-label="Período anterior">◀</button><span id="slaPer"></span><button type="button" class="slaseta" id="slaProx" title="Próximo período" aria-label="Próximo período">▶</button></span><span class="slacard" id="slaCard" title="Aderência SLA do período: total do Cálculo SLA ÷ total de programadas" hidden></span></h3>
  <div id="slaBody"></div>
  <div class="row"><button class="pb pri" data-close type="button">Fechar</button></div>
 </div></div>
@@ -1676,7 +1676,7 @@ function renderSLA(){
  const L=lista.filter(x=>semPer(x.ini)===SLAFIM).sort((a,b)=>a.ini<b.ini?-1:1); // da semana mais antiga para a mais nova
  const falta=FB&&Object.values(semIdx()).some(x=>x&&x.ini&&semPer(x.ini)===SLAFIM&&!L.some(y=>y.ini===x.ini));
  const pc={prog:0,sla:0};L.forEach(x=>{if(!x.carr)Object.values(x.pags).forEach(a=>{pc.prog+=a.prog||0;pc.sla+=(a.ex||0)+(a.nv||0)})});
- $("slaCard").hidden=!pc.prog;$("slaCard").innerHTML=pc.prog?`Aderência SLA do período<b>${pct(pc.sla/pc.prog)}</b>`:"";
+ $("slaCard").hidden=!pc.prog;$("slaCard").innerHTML=pc.prog?`Total do período<b>${pct(pc.sla/pc.prog)}</b>`:"";
  if(!L.length){$("slaBody").innerHTML=`<div class="empty">${falta?"Carregando as semanas do período…":"Nenhuma semana neste período."}</div>`;return}
  const NC=7; // Aderência SLA = SLA ÷ programadas
  const lin=(nome,a,cls)=>{const sla=a.ex+a.nv;return `<tr class="${cls||""}"><td>${esc(nome)}</td><td>${a.prog}</td><td>${a.ex}</td><td>${a.nv}</td><td>${a.nn}</td><td class="sla">${sla}</td><td class="sla">${a.prog?pct(sla/a.prog):"—"}</td></tr>`};
