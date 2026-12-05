@@ -89,3 +89,12 @@ Toda alteração concluída e validada deve ser registrada no GitHub.
 Fluxo obrigatório:
 
 ANÁLISE → PLANEJAMENTO → IMPLEMENTAÇÃO → TESTES → COMMIT → PUSH → RELATÓRIO.
+
+## Pendências do responsável (auxiliar quando ele pedir; feitas no console, não no código)
+Ao ser pedido auxílio com segurança, guiar passo a passo e lembrar também do item 4:
+1. **App Check obrigatório**: Firebase Console → App Check → Cloud Firestore e Authentication → "Aplicar (Enforce)". Antes, conferir que o site atualizado está no ar e testar login no PC, no celular (PIN) e no `?ponto`.
+2. **Restringir a chave da API**: Google Cloud Console → APIs e serviços → Credenciais → chave do navegador → Restrições de aplicativo → Referenciadores HTTP (domínio do site, `aderenciapacrec.firebaseapp.com/*`, `aderenciapacrec.web.app/*`). Não muda nada no site.
+3. **Sem login, nada**: as regras do Firestore não devem ter `allow read` ou `allow write` sem `request.auth != null` (todas as coleções exigem login: planejador, ponto ou colaborador).
+4. **Setas desligadas**: apagar das regras o bloco `match /presenca/{id}` (o site não usa mais).
+
+Notas de economia (Firebase plano gratuito, sem custos): semanas carregadas sob demanda (lista em `config/semIdx`); `config/site` separado em `config/efetivos`, `config/ferias`, `config/lista`, `config/slaHist`, `config/semIdx`; fotos das atividades ficam no Firebase só enquanto a semana está aberta (fechou e criaram outra → apagadas do Firebase, ficam só no PC de quem anexou).

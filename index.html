@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://www.google.com https://cdn.sheetjs.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.google.com https://www.gstatic.com https://cdn.sheetjs.com https://cdnjs.cloudflare.com; frame-src https://aderenciapacrec.firebaseapp.com https://www.google.com https://recaptcha.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Programação Semanal | NPE</title>
 <script>try{var t=localStorage.getItem('progsem-tema');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -541,6 +541,7 @@ footer{padding:0 16px 10px;color:var(--muted);font-size:12px;display:flex;gap:12
 .wtab small{font-weight:400;font-size:11px}
 .wtab:hover{background:var(--track);color:var(--ink)}
 .wtab.on{color:var(--teal);border-bottom-color:var(--teal);background:color-mix(in srgb,var(--teal) 8%,transparent)}
+.wtab.fora:not(.on){opacity:.55} /* semana antiga ainda não carregada: abre (e lê do Firebase) só ao clicar */
 .wdel{flex:none;border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;padding:0 6px}.wdel:hover{color:var(--red)}
 .wadd{flex:none;border:1px dashed var(--line);background:none;color:var(--teal);border-radius:4px;margin:4px 6px;padding:0 12px;font-size:18px;font-weight:700;cursor:pointer;line-height:1}
 .wadd:hover{border-color:var(--teal);background:var(--track)}
@@ -709,7 +710,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
   <button class="btn tg" id="bEdit" type="button" title="Editar estrutura" aria-label="Editar estrutura" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.47.47 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button>
   <button class="btn" id="bLogin" type="button" hidden>Entrar com Google</button>
   <div class="perfil" id="perfil" hidden><button class="btn tg av" id="bPerfil" type="button" aria-haspopup="true" aria-expanded="false" title="Conta"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.2c-3.6 0-8 1.8-8 4.9V21h16v-1.9c0-3.1-4.4-4.9-8-4.9z"/></svg></button>
-   <div class="pmenu" id="pMenu" hidden><div class="pml">Conectado como</div><div class="who" id="who"></div><button class="pb" id="bImp" type="button" hidden>Importar base (uma vez)</button><input type="file" id="fImp" accept="application/json,.json" hidden><button class="pb" id="bSair" type="button">Sair</button></div></div>
+   <div class="pmenu" id="pMenu" hidden><div class="pml">Conectado como</div><div class="who" id="who"></div><button class="pb" id="bImp" type="button" hidden>Importar base (uma vez)</button><input type="file" id="fImp" accept="application/json,.json" hidden><button class="pb" id="bVerJ" type="button" title="Abre um .json exportado antes, só para ver (nada é gravado)">Abrir semana salva (JSON)</button><input type="file" id="fVerJ" accept="application/json,.json" hidden><button class="pb" id="bExpJ" type="button" title="Baixa um arquivo .json com toda a semana aberta (programação, diária, aderência e cadastro; sem fotos)">Exportar semana (JSON)</button><button class="pb" id="bSair" type="button">Sair</button></div></div>
   <button class="btn tg" id="bTheme" type="button" aria-label="Alternar tema" title="Alternar tema">☀</button>
  </div>
 </div></header>
@@ -899,8 +900,10 @@ const wi=()=>{const i=S.semanas.findIndex(w=>w.n==CUR);return i<0?S.semanas.leng
 const W=()=>S.semanas[wi()];
 const get=p=>p.split(".").reduce((o,k)=>o?.[k],S);
 const set=(p,v)=>{const ks=p.split("."),l=ks.pop();ks.reduce((o,k)=>o[k],S)[l]=v};
-const save=()=>{if(!FB)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
- if(MODE==="nuvem"&&!RO&&ready){setST("Salvando…");clearTimeout(wT);wT=setTimeout(flush,600)}};
+let VIEWJSON=false; // abrindo um .json salvo: só visualização neste computador, nada é gravado nem sincronizado
+const save=()=>{if(VIEWJSON)return;if(!FB)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(MODE==="nuvem"&&!RO&&ready){setST("Salvando…");clearTimeout(wT);wT=setTimeout(flush,3000)}}; // junta edições seguidas em uma gravação
+addEventListener("visibilitychange",()=>{if(document.hidden&&wT&&MODE==="nuvem"&&!RO&&ready){clearTimeout(wT);flush()}}); // saindo da aba: grava na hora
 const setCur=n=>{CUR=n;try{localStorage.setItem("progsem-cur",n)}catch(e){}};
 const histUI=()=>{$("bUndo").disabled=!hist.length;$("bRedo").disabled=!fut.length};
 const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>80)hist.shift();fut=[];histUI()};
@@ -955,6 +958,17 @@ function pie(vals,cols){
    Sem Firebase: ficam só neste aparelho, como antes. */
 let FOTOS={},fotoWeek=null,FOTOMSG="",fotoUnsub=null;const SUBINDO=new Set();
 const NUVEM=()=>FB&&!!DB&&!!FBU&&typeof DB.batch==="function";
+/* Fotos das atividades: durante a semana ficam no Firebase (todos veem). Quando os dias da semana acabam E alguém cria
+   uma semana mais nova, a semana "fecha": as fotos dela são apagadas do Firebase e ficam só no PC de quem as anexou. */
+const semFechada=ini=>!!ini&&addDays(ini,6)<hojeIso()&&(S.semanas.some(w=>w.ini>ini)||Object.keys((S.site&&S.site.semIdx)||{}).some(k=>k>ini));
+const fotoNuvemSem=sem=>NUVEM()&&!semFechada(String(sem||"").replace(/^w/,""));
+let limpando=false;
+async function limpaFotosFechadas(){if(VIEWJSON||limpando||!NUVEM()||RO||PONTO||!S.site||!S.site.semIdx)return;limpando=true;
+ try{const ix=S.site.semIdx;for(const ini of Object.keys(ix)){if(!ix[ini]||ix[ini].fl||!semFechada(ini))continue;
+   const q=await DB.collection("fotos").where("semana","==","w"+ini).get();let b=DB.batch(),n=0;
+   for(const d of q.docs){b.delete(d.ref);b.delete(DB.doc("fotosData/"+d.id));if((n+=2)>=400){await b.commit();b=DB.batch();n=0}}if(n)await b.commit();
+   ix[ini].fl=1;save()}}
+ catch(e){console.warn("limpeza de fotos",e)}finally{limpando=false}}
 let _idb=null;
 const idb=()=>_idb||(_idb=new Promise((ok,ko)=>{try{const r=indexedDB.open("progsem-fotos",1);
  r.onupgradeneeded=()=>{const st=r.result.createObjectStore("fotos",{keyPath:"id"});st.createIndex("semana","semana")};
@@ -963,12 +977,14 @@ const idbReq=(mode,fn)=>idb().then(d=>new Promise((ok,ko)=>{const t=d.transactio
 const fotosDaSemana=sem=>idbReq("readonly",st=>st.index("semana").getAll(sem));
 async function carregarFotos(){const sem=fotoWeek;if(!sem)return;
  if(fotoUnsub)return; // fotos do banco: a lista se atualiza sozinha
- try{const all=await fotosDaSemana(sem);if(sem!==fotoWeek)return;const m={};
+ try{let all=await fotosDaSemana(sem);if(sem!==fotoWeek)return;const m={};if(NUVEM())all=all.filter(v=>!v.daNuvem);
   all.forEach(v=>{const key=v.pagina+"|"+v.k;(m[key]=m[key]||[]).push({id:v.id,thumb:v.thumb,em:v.em||0,nome:v.nome||""})});
   Object.values(m).forEach(a=>a.sort((x,y)=>x.em-y.em));FOTOS=m;rerender();if(EXPON)expAtualizar()}catch(e){}}
 /* fotos das OUTRAS semanas (só a lista leve com miniaturas), para puxar a foto de uma atividade igual de outra semana */
 let OUTRAS={},outrasKey=null,outrasUnsub=null;
-function watchOutras(){const cur=S.semanas.length?wid(W()):null,ids=S.semanas.map(wid).filter(x=>x!==cur),key=ids.join(",");
+function watchOutras(){OUTRAS={};return; // desligado junto com a foto automática
+}
+function watchOutrasAntigo(){const cur=S.semanas.length?wid(W()):null,ids=S.semanas.map(wid).filter(x=>x!==cur),key=ids.join(",");
  if(key===outrasKey)return;outrasKey=key;if(outrasUnsub){try{outrasUnsub()}catch(e){}outrasUnsub=null}OUTRAS={};
  if(!ids.length)return;
  const local=async()=>{const m={};for(const sem of ids){try{m[sem]=(await fotosDaSemana(sem)).map(v=>({id:v.id,thumb:v.thumb||"",em:v.em||0,nome:v.nome||"",k:v.k}))}catch(e){}}
@@ -978,7 +994,7 @@ function watchOutras(){const cur=S.semanas.length?wid(W()):null,ids=S.semanas.ma
  else local()}
 function watchFotos(){watchOutras();const id=S.semanas.length?wid(W()):null;if(id===fotoWeek)return;FOTOS={};fotoWeek=id;
  if(fotoUnsub){try{fotoUnsub()}catch(e){}fotoUnsub=null}
- if(id&&NUVEM())ouvirFotos(id);else if(id)carregarFotos()}
+ if(id&&fotoNuvemSem(id))ouvirFotos(id);else if(id)carregarFotos()}
 function ouvirFotos(sem){
  fotoUnsub=DB.collection("fotos").where("semana","==",sem).onSnapshot(q=>{if(sem!==fotoWeek)return;const m={},ids=new Set();
   q.docs.forEach(d=>{const v=d.data();ids.add(d.id);const key=v.pagina+"|"+v.k;(m[key]=m[key]||[]).push({id:d.id,thumb:String(v.thumb||""),em:v.em||0,nome:v.nome||""})});
@@ -998,12 +1014,12 @@ async function migrarFotos(sem,ids){let loc=[];try{loc=await fotosDaSemana(sem)}
 /* registro completo (com a foto inteira): primeiro a cópia local, senão busca no banco e guarda a cópia */
 async function fotoReg(id){let v=null;try{v=await idbReq("readonly",st=>st.get(id))}catch(e){}
  if((!v||!v.data)&&NUVEM()){try{const [m,d]=await Promise.all([DB.doc("fotos/"+id).get(),DB.doc("fotosData/"+id).get()]);
-  if(m.exists&&d.exists){v=Object.assign({},m.data(),{id,data:d.data().data,nuvem:true});try{await idbReq("readwrite",st=>st.put(v))}catch(e){}}}catch(e){}}
+  if(m.exists&&d.exists){v=Object.assign({},m.data(),{id,data:d.data().data,nuvem:true,daNuvem:1});try{await idbReq("readwrite",st=>st.put(v))}catch(e){}}}catch(e){}}
  return v}
 async function apagarFoto(id){const v=await fotoReg(id);
- if(NUVEM()){const b=DB.batch();b.delete(DB.doc("fotos/"+id));b.delete(DB.doc("fotosData/"+id));await b.commit()}
+ if(fotoNuvemSem(v&&v.semana)){const b=DB.batch();b.delete(DB.doc("fotos/"+id));b.delete(DB.doc("fotosData/"+id));await b.commit()}
  try{await idbReq("readwrite",st=>st.delete(id))}catch(e){}return v}
-async function restaurarFoto(v){if(!v)return;if(NUVEM()){await subirFoto(v);v.nuvem=true}await idbReq("readwrite",st=>st.put(v))}
+async function restaurarFoto(v){if(!v)return;if(fotoNuvemSem(v.semana)){await subirFoto(v);v.nuvem=true}await idbReq("readwrite",st=>st.put(v))}
 /* ao apagar uma semana antiga: some com as fotos dela (banco e aparelho) */
 async function apagarFotosSemana(sem){
  if(NUVEM()){try{const q=await DB.collection("fotos").where("semana","==",sem).get();let b=DB.batch(),n=0;
@@ -1024,7 +1040,9 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-foto
    ("Piso 1 - TC08" = "PISO 1 – TC-08" = "piso 1  tc08"), para a mesma atividade/ativo sempre casar */
 const normAtv=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]+/g,"");
 const chaveAtv=r=>normAtv(r.desc)+"§"+normAtv(r.ativo);
-function fotosIguais(k,prog=false){const w=S.semanas.length?W():null,pr=w&&w.pages.find(q=>q.tipo==="programacao");if(!pr)return[];
+function fotosIguais(k,prog=false){return []; // desligado: não puxa mais foto de outra atividade
+}
+function fotosIguaisAntigo(k,prog=false){const w=S.semanas.length?W():null,pr=w&&w.pages.find(q=>q.tipo==="programacao");if(!pr)return[];
  const rows=new Map();pr.secoes.forEach(s=>s.linhas.forEach(r=>rows.set(r.uid,r)));
  const r=rows.get(String(k).split("|")[0]);if(!r||!(r.desc||"").trim())return[];const ch=chaveAtv(r),vistos=new Set(),out=[];
  Object.keys(FOTOS).forEach(key=>{const kp=key.split("|"),u=kp[1],o=rows.get(u);if((kp[2]==="P")!==prog||!o||chaveAtv(o)!==ch)return;
@@ -1059,8 +1077,8 @@ async function enviarFotos(files,pid,k){
  const sem=wid(W());let n=0,nf0=0;
  for(const f of files){setST(`Anexando foto ${++n} de ${files.length}…`);
   try{const im=await lerImagem(f),full=reduzir(im,2400,.85),thumb=reduzir(im,180,.6);URL.revokeObjectURL(im.src);
-   const v={id:newUid(),semana:sem,pagina:pid,k,em:Date.now(),nome:String(f.name||"foto").slice(0,80),data:full,thumb};
-   if(NUVEM()){SUBINDO.add(v.id);setST(`Enviando foto ${n} de ${files.length} para todos verem…`);try{await subirFoto(v);v.nuvem=true}catch(e){nf0=1}finally{SUBINDO.delete(v.id)}}
+   const v={id:newUid(),semana:sem,pagina:pid,k,em:Date.now(),nome:String(f.name||"foto").slice(0,80),data:full,thumb,meu:1};
+   if(fotoNuvemSem(sem)){SUBINDO.add(v.id);setST(`Enviando foto ${n} de ${files.length} para todos verem…`);try{await subirFoto(v);v.nuvem=true}catch(e){nf0=1}finally{SUBINDO.delete(v.id)}}
    await idbReq("readwrite",st=>st.put(v))}
   catch(e){setST("Não foi possível anexar a foto: "+(e&&e.name==="QuotaExceededError"?"o armazenamento deste navegador está cheio":(e.message||e)));return}}
  setST(NUVEM()&&!nf0?(files.length>1?`${files.length} fotos anexadas · visíveis para todos`:"Foto anexada · visível para todos"):(files.length>1?`${files.length} fotos anexadas (salvas neste aparelho)`:"Foto anexada (salva neste aparelho)")+(NUVEM()?" · não foi possível enviar ao banco agora; tento de novo depois":""));await carregarFotos()}
@@ -1389,7 +1407,9 @@ function fit(){
   while(box.scrollHeight>box.clientHeight+1&&(fs>10||tp>1)){if(tp>1)tp-=.5;else fs-=.5;st()}})}
 function renderTabs(){
  const cur=S.semanas.length?W():null;
- $("wtabs").innerHTML=`<div class="wrow">${S.semanas.map(x=>`<button type="button" class="wtab${x===cur?" on":""}" role="tab" aria-selected="${x===cur}" data-w="${x.n}" title="Semana ${x.n} · ${ddmm(x.ini)} a ${ddmm(addDays(x.ini,5))}">S${x.n}<small>${ddmm(x.ini)}</small></button>${x===cur&&edit&&!RO&&S.semanas.length>1?`<button type="button" class="wdel" data-w="${x.n}" data-del="1" title="Excluir a semana ${x.n}" aria-label="Excluir a semana ${x.n}">×</button>`:""}`).join("")}${RO?"":`<button type="button" class="wadd" id="addW" title="Nova semana em branco" aria-label="Nova semana em branco">+</button>`}</div>`}
+ const fora=VIEWJSON?[]:Object.values(semIdx()).filter(x=>x&&x.ini&&!S.semanas.some(w=>w.ini===x.ini)).map(x=>({n:x.n,ini:x.ini,fora:1}));
+ const todas=[...S.semanas,...fora].sort((a,b)=>a.ini<b.ini?-1:1);
+ $("wtabs").innerHTML=`<div class="wrow">${todas.map(x=>x.fora?`<button type="button" class="wtab fora${WIN.pend===x.ini?" on":""}" role="tab" data-wi="${esc(x.ini)}" title="Semana ${x.n} · ${ddmm(x.ini)} a ${ddmm(addDays(x.ini,5))} · clique para abrir">S${x.n}<small>${ddmm(x.ini)}</small></button>`:`<button type="button" class="wtab${x===cur?" on":""}" role="tab" aria-selected="${x===cur}" data-w="${x.n}" title="Semana ${x.n} · ${ddmm(x.ini)} a ${ddmm(addDays(x.ini,5))}">S${x.n}<small>${ddmm(x.ini)}</small></button>${x===cur&&edit&&!RO&&S.semanas.length>1?`<button type="button" class="wdel" data-w="${x.n}" data-del="1" title="Excluir a semana ${x.n}" aria-label="Excluir a semana ${x.n}">×</button>`:""}`).join("")}${RO?"":`<button type="button" class="wadd" id="addW" title="Nova semana em branco" aria-label="Nova semana em branco">+</button>`}</div>`}
 /* Guarda a posição de rolagem (planilha, listas e página) para que clicar em um botão não faça a tela pular */
 let lastView="";
 function render(){
@@ -1680,7 +1700,12 @@ const BASE={ok:false};
 async function baseCarrega(){
  if(!DB)return;
  try{
-  const [ef,sd,rs]=await Promise.all([DB.doc("base/efetivo").get(),DB.doc("base/seed").get(),DB.collection("rostos").get()]);
+  // do cache do aparelho; do servidor só se o cache estiver vazio ou com mais de 7 dias (as fotos só mudam ao importar a base)
+  let t0=0;try{t0=+localStorage.getItem("progsem-base-t")||0}catch(e){}
+  const pega=async(cache)=>{const o=cache?{source:"cache"}:undefined;return Promise.all([DB.doc("base/efetivo").get(o),DB.doc("base/seed").get(o),DB.collection("rostos").get(o)])};
+  let r=null;if(Date.now()-t0<7*864e5)try{r=await pega(true);if(!r[0].exists||r[2].empty)r=null}catch(e){r=null}
+  if(!r){r=await pega(false);try{localStorage.setItem("progsem-base-t",String(Date.now()))}catch(e){}}
+  const [ef,sd,rs]=r;
   if(ef.exists&&Array.isArray(ef.data().lista)){EFETIVO_INICIAL=ef.data().lista;_matNome=null}
   if(sd.exists&&typeof sd.data().json==="string"){try{const o=JSON.parse(sd.data().json);if(o&&Array.isArray(o.semanas)){o.semanas.forEach(norm);ORIG=o}}catch(e){}}
   rs.forEach(d=>{const v=d.data();if(v&&rostoOk(v.img))ROSTOS[d.id]=v.img});
@@ -1753,7 +1778,8 @@ function linhaDia(iso){const sd=semanaDoDia(iso);if(!sd||sd.d>6)return null;cons
  const fe=feriasNoDia(iso);
  return {atv:out,aus:ausDia(sd.w,sd.d,false).map(x=>E.find(q=>q.id===x)).filter(Boolean).map(q=>pesQ(q)),fer:E.filter(q=>fe.has(q.id)).map(q=>pesQ(q))}}
 function escalaDe(p,cache){const E=EFET(),hj=hojeIso(),dias={};cache=cache||{};
- for(let k=-1;k<=13;k++){const iso=addDays(hj,k),sd=semanaDoDia(iso),fer=FERIAS().find(f=>f.pid===p.id&&f.ini<=iso&&iso<=f.fim);
+ const seg=addDays(hj,-((new Date(hj+"T12:00:00").getDay()+6)%7)); // só a semana atual: o documento só muda quando a programação muda
+ for(let k=0;k<=6;k++){const iso=addDays(seg,k),sd=semanaDoDia(iso),fer=FERIAS().find(f=>f.pid===p.id&&f.ini<=iso&&iso<=f.fim);
   if(fer){dias[iso]={st:"ferias",ate:fer.fim};continue}
   if(!sd||sd.d>6)continue;
   if(ausDia(sd.w,sd.d,false).includes(p.id)){dias[iso]={st:"ausente"};continue}
@@ -1764,11 +1790,18 @@ function escalaDe(p,cache){const E=EFET(),hj=hojeIso(),dias={};cache=cache||{};
   dias[iso]={st:"",atv}}
  return {sab:SAB?1:0,dom:DOMG?1:0,mat:matN(p.mat),nome:p.nome||"",cargo:p.cargo?cargoBase(p.cargo):"",eq:eqNome(eqPes(p)),dias}}
 const ESC={};let escT=null,escRun=false,escAviso=false;
-function agendaEscala(){if(PONTO||!FB||!FBU||RO||DENIED||!DB)return;clearTimeout(escT);escT=setTimeout(publicaEscala,2500)}
+// só o navegador de quem editou publica (chamado depois de cada gravação própria), e só as pessoas cuja escala mudou
+function agendaEscala(){if(VIEWJSON||PONTO||!FB||!FBU||RO||DENIED||!DB)return;clearTimeout(escT);escT=setTimeout(publicaEscala,2500)}
+const escH=j=>{let h=5381;for(let i=0;i<j.length;i++)h=(h*33^j.charCodeAt(i))>>>0;return h.toString(36)+j.length.toString(36)};
+try{Object.assign(ESC,JSON.parse(localStorage.getItem("progsem-esc")||"{}"))}catch(e){} // o que este navegador já publicou (sobrevive ao recarregar)
 let escOk=false;
+const escSem=()=>{const hj=hojeIso();return addDays(hj,-((new Date(hj+"T12:00:00").getDay()+6)%7))};
+// virou a semana desde a última publicação deste navegador: publica uma vez ao abrir (só quem mudou é gravado)
+function escVirada(){if(ESC.__sem!==escSem())agendaEscala()}
 async function publicaEscala(){if(escRun){agendaEscala();return}escRun=true;let n=0,tot=0;const cache={};
- try{for(const p of EFET()){const m=matN(p.mat)||matN(matPorNome(p.nome));if(!m)continue;tot++;const o=escalaDe(p,cache);o.mat=m;const j=JSON.stringify(o);if(ESC[m]===j)continue;
+ try{for(const p of EFET()){const m=matN(p.mat)||matN(matPorNome(p.nome));if(!m)continue;tot++;const o=escalaDe(p,cache);o.mat=m;const j=escH(JSON.stringify(o));if(ESC[m]===j)continue;
    o.gerado=Date.now();await DB.doc("escala/"+m).set(o);ESC[m]=j;n++}
+  ESC.__sem=escSem();try{localStorage.setItem("progsem-esc",JSON.stringify(ESC))}catch(e){}
   if(n&&!escOk){escOk=true;aviso("Efetivo carregado")}}
  catch(e){console.warn("escala",e);if(!escAviso){escAviso=true;aviso("Erro ao atualizar o celular do efetivo.",null,null,8000)}
   if(!(e&&e.code==="permission-denied"))setTimeout(agendaEscala,15000)}
@@ -1793,6 +1826,12 @@ function efvIniciar(){if(!ehCelular()||PONTO)return;document.documentElement.cla
  $("efvSair").onclick=()=>{try{localStorage.removeItem("progsem-mat")}catch(e){}if(EFV.unsub){try{EFV.unsub()}catch(e){}EFV.unsub=null}EFV={mat:"",doc:null,dia:"",unsub:null};const a=efvAuth();if(a)a.signOut();efvLogin()};
  const a=efvAuth();if(!a){let m="";try{m=localStorage.getItem("progsem-mat")||""}catch(e){}if(m)efvAbrir(m,true);else efvLogin();return}
  let primeira=true;a.onAuthStateChanged(u=>{const m=u&&(/^(\d+)@npe\.local$/i.exec(u.email||"")||[])[1];if(m){if(EFV.mat!==m||!EFV.doc)efvAbrir(m,true)}else if(primeira||!EFV.doc)efvLogin();primeira=false})}
+// limite de tentativas do PIN neste aparelho: 5 erros seguidos bloqueiam por 15 min (o Firebase também limita do lado dele)
+const PINMAX=5,PINBLOQ=15*60e3;
+const pinErr=()=>{try{return JSON.parse(localStorage.getItem("progsem-pin-err")||"{}")}catch(e){return {}}};
+const pinErrSet=v=>{try{v?localStorage.setItem("progsem-pin-err",JSON.stringify(v)):localStorage.removeItem("progsem-pin-err")}catch(e){}};
+const pinBloq=()=>{const e=pinErr();return e.n>=PINMAX&&Date.now()-e.t<PINBLOQ?Math.ceil((PINBLOQ-(Date.now()-e.t))/60e3):0};
+function pinErrou(){const e=pinErr(),n=(Date.now()-(e.t||0)<PINBLOQ?e.n||0:0)+1;pinErrSet({n,t:Date.now()});return n}
 function efvLogin(msg){$("efvSair").hidden=true;let m0="";try{m0=localStorage.getItem("progsem-mat")||""}catch(e){}const comPin=!!efvAuth();
  $("efvC").innerHTML=`<form class="efv-log" id="efvF"><h2>Olá!</h2>
  <input id="efvM" inputmode="numeric" autocomplete="username" placeholder="Matrícula" aria-label="Matrícula" value="${esc(m0)}">
@@ -1802,14 +1841,15 @@ function efvLogin(msg){$("efvSair").hidden=true;let m0="";try{m0=localStorage.ge
  const fim=t=>{$("efvMsg").textContent=t||"";const b=$("efvB");b.disabled=false;b.textContent=$("efvP2")&&!$("efvP2").hidden?"Criar PIN e entrar":"Entrar"};
  $("efvF").onsubmit=async e=>{e.preventDefault();const m=matN($("efvM").value);if(!m){fim("Digite a matrícula.");return}const a=efvAuth();if(!a){efvAbrir(m);return}
   const pin=$("efvP").value.trim(),p2=$("efvP2");if(!/^\d{4}$/.test(pin)){fim("O PIN tem 4 números.");return}
+  const bq=pinBloq();if(bq){fim(`Muitas tentativas. Tente de novo em ${bq} min.`);return}
   const b=$("efvB");b.disabled=true;b.textContent="Entrando…";try{localStorage.setItem("progsem-mat",m)}catch(x){}
-  if(p2.hidden){try{await a.signInWithEmailAndPassword(efvEmail(m),efvSenha(pin));return}
+  if(p2.hidden){try{await a.signInWithEmailAndPassword(efvEmail(m),efvSenha(pin));pinErrSet(null);return}
    catch(x){const c=x.code||"";if(/too-many-requests/.test(c)){fim("Muitas tentativas.");return}
     if(/network/.test(c)){fim("Sem internet. Conecte e tente de novo.");return}
     p2.hidden=false;p2.value="";p2.focus();fim("Confirme o PIN.");return}}
   if(p2.value!==pin){fim("Os PINs não são iguais. Digite de novo.");p2.value="";return}
   try{const r=await a.createUserWithEmailAndPassword(efvEmail(m),efvSenha(pin));EFV.novo=r.user}
-  catch(x){const c=x.code||"";p2.hidden=true;fim(/email-already-in-use/.test(c)?"PIN incorreto.":/too-many-requests/.test(c)?"Muitas tentativas.":"Não foi possível criar o PIN.")}}}
+  catch(x){const c=x.code||"";p2.hidden=true;if(/email-already-in-use/.test(c)){const n=pinErrou();fim(n>=PINMAX?"PIN incorreto. Muitas tentativas: aguarde 15 min.":`PIN incorreto. Restam ${PINMAX-n} tentativa${PINMAX-n>1?"s":""}.`);return}fim(/too-many-requests/.test(c)?"Muitas tentativas.":"Não foi possível criar o PIN.")}}}
 function efvAbrir(m,auto){EFV.mat=m;if(!auto){const b=$("efvB");if(b){b.disabled=true;b.textContent="Entrando…"}}
  const ok=doc=>{EFV.doc=doc;try{localStorage.setItem("progsem-mat",m)}catch(e){}efvRender()};
  const nao=()=>{try{localStorage.removeItem("progsem-mat")}catch(e){}const a=efvAuth();if(a&&a.currentUser){const u=a.currentUser;(EFV.novo===u?u.delete():Promise.resolve()).catch(()=>{}).finally(()=>a.signOut())}EFV.novo=null;efvLogin("Matrícula "+m+" não encontrada. Confira o número. Se estiver certo, a programação ainda não publicou para o celular.")};
@@ -1915,7 +1955,7 @@ function listaExist(){const sd=semanaDoDia(DIA),el=$("deLista");if(!sd){el.inner
    const ks=[...G.keys()].sort((a,b)=>(a<0)-(b<0)||Math.abs(a-d)-Math.abs(b-d)||a-b);
    return `<h4 class="ferh">Outras atividades da semana (${outras.length})</h4>`+ks.map(k=>{const tag=k<0?"":k<d?"dia anterior":"dia posterior";
     return `<div class="degh${k>d?" pos":k<0?" sem":" ant"}">${k<0?"Sem dia marcado na semanal":`Programadas para ${DSEMANA[(k+1)%7]}, ${ddmm(addDays(w.ini,k))}`}${tag?`<em>${tag}</em>`:""}</div><div class="del">${G.get(k).map(item).join("")}</div>`}).join("")})()}`}
-function renderDiaria(){
+function renderDiaria(){garanteDia(DIA);
  const el=$("diaria");
  if(FB&&(!FBU||DENIED)){el.innerHTML=`<div class="card"><h3>Programação diária</h3><div class="empty">${DENIED?"Esta conta não está liberada.":"Entre com uma conta Google liberada para ver a programação."}</div>${FBU?"":`<div class="row"><button class="pb pri" type="button" id="dLogin">Entrar com Google</button></div>`}</div>`;const b=$("dLogin");if(b)b.onclick=()=>doLogin();return}
  semearEfetivo();
@@ -2402,15 +2442,29 @@ $("bPerfil").onclick=e=>{e.stopPropagation();const m=$("pMenu");m.hidden=!m.hidd
 document.addEventListener("click",e=>{if(!e.target.closest("#perfil")){$("pMenu").hidden=true;$("bPerfil").setAttribute("aria-expanded","false")}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("pMenu").hidden=true});
 $("bSla").onclick=()=>{renderSLA();open("pSla")};
+// abrir um .json exportado: só visualização, só para quem abriu; "Fechar" recarrega a página e volta ao normal
+$("bVerJ").onclick=()=>{$("pMenu").hidden=true;$("fVerJ").value="";$("fVerJ").click()};
+$("fVerJ").onchange=async e=>{const f=e.target.files[0];if(!f)return;let d=null;try{d=JSON.parse(await f.text())}catch(x){}
+ if(!d||!Array.isArray(d.semanas)||!d.semanas.length||!d.site){aviso("Arquivo inválido: use um .json exportado pelo site.");return}
+ VIEWJSON=true;RO=true;clearTimeout(wT);S={site:d.site,semanas:d.semanas.map(norm)};setCur(S.semanas[S.semanas.length-1].n);hist=[];fut=[];histUI();
+ setST("Visualizando "+f.name+" · somente visualização, nada é gravado");
+ const bn=document.createElement("div");bn.id="vjBan";bn.style.cssText="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:200;background:#111;color:#fff;padding:9px 14px;border-radius:8px;font-size:13px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35)";
+ bn.innerHTML=`<span>Visualizando arquivo salvo · nada é gravado</span><button type="button" class="pb" style="background:#fff;color:#111;border:0;border-radius:5px;padding:4px 10px;cursor:pointer">Fechar</button>`;
+ bn.querySelector("button").onclick=()=>location.reload();document.body.append(bn);render()};
+// backup: baixa a semana aberta com todo o contexto (dados do site + fotos guardadas neste computador)
+$("bExpJ").onclick=async()=>{$("pMenu").hidden=true;if(!S.semanas.length){aviso("Nenhuma semana aberta.");return}const w=W();
+ const o={tipo:"programacao-npe-semana",versao:1,exportadoEm:new Date().toISOString(),site:clone(S.site),semanas:[clone(w)]}; // sem fotos
+ const a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));
+ a.href=u;a.download=`programacao-S${w.n}-${w.ini}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);aviso("Semana exportada.")};
 function novaSemana(){
  const base=S.semanas.length?S.semanas.reduce((a,b)=>a.ini>b.ini?a:b):(ORIG.semanas[1]||ORIG.semanas[0]);
  const w=nextWeek(base,false);while(S.semanas.some(x=>x.ini===w.ini||x.n===w.n)){w.ini=addDays(w.ini,7);w.n=isoWeek(w.ini)}
  for(const p of w.pages)if(p.tipo==="aderencia")p.periodo=`${ddmm(w.ini)} a ${ddmm(addDays(w.ini,4))}`;
  snap();S.semanas.push(w);S.semanas.sort((a,b)=>a.ini<b.ini?-1:1);
- setCur(w.n);save();render();
+ setCur(w.n);save();render();setTimeout(()=>{idxAtualiza();limpaFotosFechadas()},4000); // semana anterior fechou: fotos dela saem do Firebase
  const t=document.querySelector(".wtab.on"),rw=t&&t.parentElement;if(rw)rw.scrollLeft=rw.scrollWidth}
-$("wtabs").addEventListener("click",e=>{const t=e.target.closest("[data-w]");
- if(t){const n=+t.dataset.w;if(t.dataset.del){if(S.semanas.length<2)return;snap();S.semanas=S.semanas.filter(x=>x.n!==n);setCur(S.semanas[S.semanas.length-1].n);save();render();return}
+$("wtabs").addEventListener("click",e=>{const fo=e.target.closest("[data-wi]");if(fo){carregaSemana(fo.dataset.wi,true);renderTabs();return}const t=e.target.closest("[data-w]");
+ if(t){const n=+t.dataset.w;if(t.dataset.del){if(S.semanas.length<2)return;snap();S.semanas.filter(x=>x.n===n).forEach(x=>idxRemove(x.ini));S.semanas=S.semanas.filter(x=>x.n!==n);setCur(S.semanas[S.semanas.length-1].n);save();render();return}
   setCur(n);render();return}
  if(e.target.closest("#addW"))novaSemana()});
 const msg=t=>{$("msg").textContent=t};
@@ -2418,7 +2472,7 @@ $("bCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("json").v
 const load=txt=>{try{const d=JSON.parse(txt);if(!d||!Array.isArray(d.semanas)||!d.semanas.length||!d.site)throw 0;snap();S={site:d.site,semanas:d.semanas.map(norm)};save();close();render()}catch(e){msg("JSON inválido: precisa ter \"site\" e \"semanas\".")}};
 $("bApply").onclick=()=>load($("json").value);
 $("file").onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{$("json").value=t;load(t)});e.target.value=""};
-$("bDelW").onclick=()=>{if(S.semanas.length<2){msg("É preciso manter pelo menos uma semana.");return}snap();S.semanas.splice(wi(),1);setCur(S.semanas[S.semanas.length-1].n);save();close();render()};
+$("bDelW").onclick=()=>{if(S.semanas.length<2){msg("É preciso manter pelo menos uma semana.");return}snap();idxRemove(W().ini);S.semanas.splice(wi(),1);setCur(S.semanas[S.semanas.length-1].n);save();close();render()};
 $("bReset").onclick=()=>{snap();S=clone(ORIG);save();close();render()};
 const bT=$("bTheme");
 function setTheme(m){document.documentElement.dataset.theme=m;bT.textContent=m==="dark"?"☾":"☀";bT.title=bT.ariaLabel=m==="dark"?"Ativar tema claro":"Ativar tema escuro"}
@@ -2432,12 +2486,21 @@ const typing=()=>{const a=document.activeElement;return !!a&&(a.isContentEditabl
 function rerender(){if(typing()){needRender=true;return}
  const sh=document.querySelector(".sheet"),sc=sh?sh.scrollTop:0;render();const s2=document.querySelector(".sheet");if(s2)s2.scrollTop=sc}
 // grava sem esperar a resposta do servidor: cada alteração entra na fila do Firestore (que fica guardada no aparelho quando está offline)
-async function flush(){
+/* config/site separado em partes: o que é grande fica em documentos próprios (o limite do Firestore é 1 MB por documento).
+   Na tela nada muda: tudo continua em S.site. */
+const PARTES=["efetivos","ferias","lista","slaHist","semIdx"],PK=q=>"__p_"+q,PART={};
+const siteResto=o=>{const r=Object.assign({},o||{});PARTES.forEach(q=>delete r[q]);return r};
+async function flush(){if(VIEWJSON)return;
  const ps=[],mexi=[];
  try{for(const w of S.semanas){const id=wid(w),j=stab(w);if(SYNC[id]!==j){ps.push(DB.doc("semanas/"+id).set(JSON.parse(j)));SYNC[id]=j;mexi.push(id)}}
   const ids=new Set(S.semanas.map(wid));
-  for(const id of Object.keys(SYNC))if(id!=="__site"&&!ids.has(id)){ps.push(DB.doc("semanas/"+id).delete());delete SYNC[id]}
-  const sj=stab(S.site);if(SYNC.__site!==sj){ps.push(DB.doc("config/site").set(JSON.parse(sj)));SYNC.__site=sj;mexi.push("__site")}}
+  for(const id of Object.keys(SYNC))if(!id.startsWith("__")&&!ids.has(id)){ps.push(DB.doc("semanas/"+id).delete());delete SYNC[id]}
+  if(FB){ // config separado: config/site (resto) + um documento por parte grande (config/efetivos, config/ferias, ...)
+   if(SYNC.__site!==undefined&&PARTES.every(q=>PART[q])){ // só grava quando todas as partes já foram lidas (para nunca apagar nada)
+    for(const q of PARTES){if(S.site[q]===undefined)continue;const pj=stab({v:S.site[q]});if(SYNC[PK(q)]!==pj){ps.push(DB.doc("config/"+q).set(JSON.parse(pj)));SYNC[PK(q)]=pj;mexi.push(PK(q))}}
+    const sj=stab(siteResto(S.site));if(SYNC.__site!==sj){ps.push(DB.doc("config/site").set(JSON.parse(sj)));SYNC.__site=sj;mexi.push("__site")}}
+   else if(stab(siteResto(S.site))!==SYNC.__site||PARTES.some(q=>S.site[q]!==undefined&&stab({v:S.site[q]})!==SYNC[PK(q)]))setTimeout(flush,1500)}
+  else{const sj=stab(S.site);if(SYNC.__site!==sj){ps.push(DB.doc("config/site").set(JSON.parse(sj)));SYNC.__site=sj;mexi.push("__site")}}}
  catch(e){setST("Não foi possível salvar agora · tentando de novo…");mexi.forEach(id=>{SYNC[id]=undefined});setTimeout(flush,4000);return}
  if(!ps.length)return;
  if(!navigator.onLine)setST("Offline · alterações guardadas neste aparelho; serão enviadas quando a internet voltar");
@@ -2449,24 +2512,49 @@ async function flush(){
  finally{writing=false}}
 addEventListener("offline",()=>{if(FB)setST("Offline · você pode continuar; as alterações serão enviadas quando a internet voltar")});
 addEventListener("online",()=>{if(FB)setST("Conexão de volta · sincronizando…")});
+/* Semanas sob demanda: escuta só da semana passada em diante (inclui hoje e as futuras);
+   uma semana antiga só é lida quando alguém a abre (aba ou dia na diária). A lista de todas fica em config/site (semIdx). */
+const WIN={docs:null,extra:{},un:{},pend:null,mig:false};
+const winIni=()=>addDays(hojeIso(),-14);
+function winPara(){Object.values(WIN.un).forEach(f=>{try{f()}catch(e){}});WIN.docs=null;WIN.extra={};WIN.un={};WIN.pend=null;WIN.mig=false}
+const semIdx=()=>(S.site&&S.site.semIdx)||{};
+function carregaSemana(ini,abrir){if(VIEWJSON)return;const id="w"+ini;if(S.semanas.some(w=>w.ini===ini)){if(abrir){setCur(S.semanas.find(w=>w.ini===ini).n);render()}return}
+ if(abrir)WIN.pend=ini;if(WIN.un[id]||!DB||!FB)return;setST("Carregando a semana…");
+ WIN.un[id]=DB.doc("semanas/"+id).onSnapshot(sn=>{if(sn.metadata.fromCache&&!sn.exists)return;if(sn.exists)WIN.extra[id]=sn.data();else{delete WIN.extra[id];if(WIN.pend===ini){WIN.pend=null;setST("Essa semana não existe mais")}if(!RO&&!PONTO&&S.site&&S.site.semIdx&&S.site.semIdx[ini]){delete S.site.semIdx[ini];save()}rerender()}
+  if(WIN.docs)onWeeks(WIN.docs)},()=>{setST("Não foi possível abrir a semana agora")})}
+function garanteDia(iso){if(!iso||semanaDoDia(iso))return;const e=Object.values(semIdx()).find(x=>x&&x.ini<=iso&&iso<addDays(x.ini,7));if(e)carregaSemana(e.ini,false)}
+function idxAtualiza(){if(PONTO||RO||!S.site||!S.site.semIdx)return;const ix=S.site.semIdx;let mud=false;
+ S.semanas.forEach(w=>{if(!ix[w.ini]||ix[w.ini].n!==w.n){ix[w.ini]={n:w.n,ini:w.ini};mud=true}});
+ if(WIN.docs)Object.keys(ix).forEach(k=>{if(k>=winIni()&&!S.semanas.some(w=>w.ini===k)&&!WIN.docs.docs.some(d=>d.id==="w"+k)){delete ix[k];mud=true}}); // apagada por alguém
+ if(mud)save()}
+function idxRemove(ini){if(S.site&&S.site.semIdx)delete S.site.semIdx[ini]}
+// primeira vez: monta a lista de semanas lendo todas uma única vez (depois só a lista é usada)
+function idxMigra(){if(PONTO||WIN.mig||(FB&&!PART.semIdx)||!ready||!WIN.docs||RO||DENIED||!FB||!FBU||SYNC.__site===undefined||(S.site&&S.site.semIdx))return;WIN.mig=true;
+ DB.collection("semanas").get().then(q=>{if(S.site.semIdx)return;const ix={};q.docs.forEach(d=>{const v=d.data();if(v&&v.ini)ix[v.ini]={n:v.n,ini:v.ini}});
+  S.semanas.forEach(w=>{ix[w.ini]={n:w.n,ini:w.ini}});S.site.semIdx=ix;save();rerender()}).catch(()=>{WIN.mig=false})}
 function onWeeks(q){
- clearTimeout(lt);if(q.metadata.fromCache&&!ready)return;
- const first=!ready;ready=true;if(first)setTimeout(agendaEscala,4000);
+ clearTimeout(lt);if(VIEWJSON)return;if(q.metadata.fromCache&&!ready)return;if(FB)WIN.docs=q;
+ const first=!ready;ready=true;if(first&&FB)setTimeout(escVirada,4000);
  const remote={};q.docs.forEach(d=>{const v=d.data();if(v&&v.ini)remote[d.id]=norm(clone(v))});
  const local={};S.semanas.forEach(w=>local[wid(w)]=w);
  const out=[];let push=false;
+ Object.entries(WIN.extra).forEach(([id,v])=>{if(v&&v.ini&&!remote[id])remote[id]=norm(clone(v))}); // semanas antigas abertas sob demanda
  for(const id of Object.keys(remote)){const j=stab(remote[id]),l=local[id];
   const dirty=!first&&l&&SYNC[id]!==undefined&&stab(l)!==SYNC[id];
   let v=clone(remote[id]);if(dirty){v=norm(m3(JSON.parse(SYNC[id]),l,remote[id]));if(stab(v)!==j)push=true}
   out.push(v);SYNC[id]=j;delete local[id]}
  if(!first)for(const id of Object.keys(local))if(SYNC[id]===undefined)out.push(local[id]); // semana nova ainda não gravada
- for(const id of Object.keys(SYNC))if(id!=="__site"&&!remote[id]&&!out.some(w=>wid(w)===id))delete SYNC[id];
+ for(const id of Object.keys(SYNC))if(!id.startsWith("__")&&!remote[id]&&!out.some(w=>wid(w)===id))delete SYNC[id];
  out.sort((a,b)=>a.ini<b.ini?-1:1);S.semanas=out;
  if(first&&!out.length&&FB&&FBU&&!RO&&!DENIED){ // banco vazio: já carrega a S47 e a S48 da planilha, sem precisar clicar
+  if(FB&&DB){DB.collection("semanas").limit(1).get({source:"server"}).then(q2=>{if(!q2.empty||S.semanas.length)return; // só se o banco estiver vazio de verdade
+   const o=clone(ORIG);S.site=o.site;S.semanas=o.semanas;setCur(S.semanas[S.semanas.length-1].n);save();rerender()}).catch(()=>{});rerender();return}
   const o=clone(ORIG);S.site=o.site;S.semanas=o.semanas;setCur(S.semanas[S.semanas.length-1].n);save();rerender();return}
  if(!FB)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  if(!writing&&!wT)setST(RO?(FB&&!FBU?"Acesso restrito · entre com uma conta Google liberada":"Somente visualização · atualiza sozinho quando a programação muda"):"Compartilhado · todas as alterações salvas");
  if(push)save();
+ if(WIN.pend&&S.semanas.some(w=>w.ini===WIN.pend)){setCur(S.semanas.find(w=>w.ini===WIN.pend).n);WIN.pend=null}
+ if(FB){idxAtualiza();idxMigra();if(first)setTimeout(limpaFotosFechadas,6000)}
  rerender()}
 /* Junta edições feitas ao mesmo tempo por pessoas diferentes na mesma semana:
    base = última versão do servidor, l = a minha, r = a que chegou. Cada um mantém o que mudou. */
@@ -2509,11 +2597,11 @@ async function bootFirebase(){
  doLogin=async()=>{try{await auth.signInWithPopup(prov)}catch(e){if(/popup|operation-not-supported|web-storage/.test(e.code||""))auth.signInWithRedirect(prov);else setST("Não foi possível entrar: "+(e.message||e.code))}};
  bL.onclick=()=>FBU?auth.signOut():doLogin();
  auth.getRedirectResult().catch(()=>{});
- const stop=()=>{unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];clearTimeout(lt);if(fotoUnsub){try{fotoUnsub()}catch(e){}fotoUnsub=null}fotoWeek=null;FOTOS={};if(outrasUnsub){try{outrasUnsub()}catch(e){}outrasUnsub=null}outrasKey=null;OUTRAS={}};
+ const stop=()=>{unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];winPara();clearTimeout(lt);if(fotoUnsub){try{fotoUnsub()}catch(e){}fotoUnsub=null}fotoWeek=null;FOTOS={};if(outrasUnsub){try{outrasUnsub()}catch(e){}outrasUnsub=null}outrasKey=null;OUTRAS={}};
  auth.onAuthStateChanged(u=>{
   if(u&&!PONTO&&/@npe\.local$/i.test(u.email||"")){ // contas internas (ponto e colaboradores) não usam o site de programação
    if(/^\d+@/.test(u.email||"")){auth.signOut();return}location.replace(location.pathname+"?ponto");return}
-  FBU=u;stop();DENIED=false;ready=false;SYNC={};S.semanas=[];hist=[];fut=[];histUI();RO=!u;ROSTOS={};EFETIVO_INICIAL=[];_matNome=null;BASE.ok=false;
+  FBU=u;stop();DENIED=false;ready=false;SYNC={};for(const k in PART)delete PART[k];S.semanas=[];hist=[];fut=[];histUI();RO=!u;ROSTOS={};EFETIVO_INICIAL=[];_matNome=null;BASE.ok=false;
   bL.hidden=!!u;bL.textContent="Entrar com Google";$("perfil").hidden=!u;$("pMenu").hidden=true;who.textContent=u?(u.email||""):"";who.title=who.textContent;
 $("bPerfil").title=u?"Conta: "+(u.email||""):"Conta";
   { // foto da conta Google no ícone (volta ao ícone padrão se não houver ou não carregar)
@@ -2540,11 +2628,18 @@ $("bPerfil").title=u?"Conta: "+(u.email||""):"Conta";
   setST("Carregando a programação…");render();
   lt=setTimeout(()=>{if(!ready)setST("Sem conexão")},12000);
   const negado=e=>{clearTimeout(lt);ready=true;if(e&&e.code==="permission-denied"){DENIED=true;RO=true;setST("Sem acesso · o e-mail "+(u.email||"")+" não está liberado")}else setST("Os dados do Firebase não puderam ser carregados agora");render()};
-  unsubs.push(fs.collection("semanas").onSnapshot(onWeeks,negado));
-  unsubs.push(fs.doc("config/site").onSnapshot(s=>{if(!s.exists)return;const v=s.data(),j=stab(v);
-   if(SYNC.__site===undefined||stab(S.site)===SYNC.__site)S.site=clone(v);SYNC.__site=j;if(S.site&&S.site.sab!==undefined)SAB=!!S.site.sab;if(S.site&&S.site.dom!==undefined)DOMG=!!S.site.dom;
-   if(!RO&&!PONTO&&EFET().some(p=>/motorista/i.test(p.cargo||""))){EFET().forEach(p=>{if(/motorista/i.test(p.cargo||""))p.cargo="Operador de Munck"});save()} // cargo renomeado
-   rerender();agendaEscala()},()=>{}));
+  unsubs.push(fs.collection("semanas").where("ini",">=",winIni()).onSnapshot(onWeeks,negado)); // só da semana passada em diante
+  const aposSite=()=>{if(S.site&&S.site.sab!==undefined)SAB=!!S.site.sab;if(S.site&&S.site.dom!==undefined)DOMG=!!S.site.dom;
+   if(SYNC.__site!==undefined&&PART.efetivos&&!RO&&!PONTO&&EFET().some(p=>/motorista/i.test(p.cargo||""))){EFET().forEach(p=>{if(/motorista/i.test(p.cargo||""))p.cargo="Operador de Munck"});save()} // cargo renomeado
+   if(WIN.docs)idxAtualiza();rerender();idxMigra()};
+  unsubs.push(fs.doc("config/site").onSnapshot(s=>{if(VIEWJSON)return;if(!s.exists){if(SYNC.__site===undefined){SYNC.__site="";aposSite()}return} /* ainda não existe: pode criar */ const v=s.data(),resto=siteResto(v),j=stab(resto);
+   if(SYNC.__site===undefined||stab(siteResto(S.site||{}))===SYNC.__site){const keep={};PARTES.forEach(q=>{if(PART[q]==="doc"&&S.site)keep[q]=S.site[q]});S.site=Object.assign(clone(resto),keep)}
+   let velho=false;PARTES.forEach(q=>{if(v[q]!==undefined){velho=true;if(PART[q]!=="doc")S.site[q]=clone(v[q])}}); // formato antigo: vale até existir o documento próprio (o documento próprio sempre vence)
+   SYNC.__site=velho&&!RO&&!PONTO?j+"*":j;aposSite();if(velho&&!RO&&!PONTO)save()},()=>{}));
+  PARTES.forEach(q=>unsubs.push(fs.doc("config/"+q).onSnapshot(s=>{if(VIEWJSON)return;const k=PK(q);
+   if(!s.exists){if(!PART[q]){PART[q]="novo";aposSite()}return} // ainda não separado: vem do config/site e é criado na próxima gravação
+   const v=s.data(),j=stab(v);if(!S.site)S.site={};
+   if(SYNC[k]===undefined||stab({v:S.site[q]})===SYNC[k])S.site[q]=clone(v.v);SYNC[k]=j;PART[q]="doc";aposSite()},()=>{})));
  });
 }
 async function boot(){
@@ -2566,7 +2661,7 @@ async function boot(){
 }
 /* ---------- Quem está mexendo agora (só no computador, para quem está logado) ----------
    Cada editor publica a posição da seta e o que está fazendo (presenca/{uid}); os outros veem uma seta com o nome.
-   Para não pesar: no máximo 1 gravação por segundo, e só enquanto a pessoa mexe. Parado há 10 s fica apagado; 60 s some. */
+   Para não pesar: só grava ao clicar, arrastar/soltar ou digitar (mover o mouse não grava), no máximo 1 vez a cada 3 s. Parado há 10 s fica apagado; 60 s some. */
 const PRES={unsub:null,outros:{},last:0,pend:null,tm:null,acao:"",acaoT:0,x:0,y:0,on:false,limpo:false,
  sid:(()=>{try{let v=sessionStorage.getItem("progsem-sid");if(!v){v=Math.random().toString(36).slice(2,8);sessionStorage.setItem("progsem-sid",v)}return v}catch(e){return Math.random().toString(36).slice(2,8)}})()};
 const presId=()=>FBU.uid+"_"+PRES.sid; // um por aba/computador: a mesma conta em dois PCs também aparece
@@ -2574,19 +2669,19 @@ const presCor=()=>"#1f6feb";
 const presNome=u=>{const n=(u&&u.displayName)||(u&&u.email||"").split("@")[0]||"Alguém";return n.split(/\s+/)[0].replace(/^./,c=>c.toUpperCase())};
 const presSc=()=>VIEW==="diaria"?$("diaria"):$("main");
 const presCtx=()=>VIEW==="diaria"?"d:"+DIA:"s:"+(S&&S.semanas&&S.semanas.length?wid(W()):"")+":"+((document.querySelector("#nav .on")||{}).textContent||"");
-function presAcao(t){PRES.acao=t;PRES.acaoT=Date.now();presEnvia(true)}
-function presPos(cx,cy){const sc=presSc();if(!sc)return;const r=sc.getBoundingClientRect();if(!r.width)return;PRES.x=(cx-r.left)/r.width;PRES.y=cy-r.top+sc.scrollTop;presEnvia(false)}
-function presEnvia(ja){if(!PRES.on||!FBU||!DB)return;const agora=Date.now(),falta=1000-(agora-PRES.last);
- if(falta>0&&!ja){if(!PRES.tm)PRES.tm=setTimeout(()=>{PRES.tm=null;presEnvia(true)},falta);return}
- if(falta>0&&ja&&agora-PRES.last<350){if(!PRES.tm)PRES.tm=setTimeout(()=>{PRES.tm=null;presEnvia(true)},350);return}
+function presAcao(t){PRES.acao=t;PRES.acaoT=Date.now();presEnvia()}
+function presPos(cx,cy){const sc=presSc();if(!sc)return;const r=sc.getBoundingClientRect();if(!r.width)return;PRES.x=(cx-r.left)/r.width;PRES.y=cy-r.top+sc.scrollTop} // só guarda a posição; quem envia é presAcao (clique, arraste, digitação)
+function presEnvia(){if(!PRES.on||!FBU||!DB)return;const agora=Date.now(),falta=3000-(agora-PRES.last); // no máximo 1 gravação a cada 3 s
+ if(falta>0){if(!PRES.tm)PRES.tm=setTimeout(()=>{PRES.tm=null;presEnvia()},falta);return}
  clearTimeout(PRES.tm);PRES.tm=null;PRES.last=agora;const a=agora-PRES.acaoT<4000?PRES.acao:"";
  DB.doc("presenca/"+presId()).set({n:presNome(FBU),x:+PRES.x.toFixed(4),y:Math.round(PRES.y),k:presCtx(),a,t:agora}).catch(e=>{if(e&&e.code==="permission-denied"){presPara();0}})}
 function presPara(){PRES.on=false;if(PRES.unsub){try{PRES.unsub()}catch(e){}PRES.unsub=null}PRES.outros={};$("pres").innerHTML=""}
-function presInicia(){if(PONTO||ehCelular()||!FB||!FBU||DENIED||PRES.on)return;PRES.on=true;
+const PRES_LIGADO=false; // por enquanto desligado (economia do Firebase): não grava nem lê as setas dos outros
+function presInicia(){if(!PRES_LIGADO||PONTO||ehCelular()||!FB||!FBU||DENIED||PRES.on)return;PRES.on=true;
  PRES.unsub=DB.collection("presenca").onSnapshot(q=>{const m={},me=presId(),agora=Date.now();q.docs.forEach(d=>{if(d.id===me)return;const v=d.data();
    if(!PRES.limpo&&agora-(v.t||0)>6*3600e3){d.ref.delete().catch(()=>{});return} // limpa setas velhas
    m[d.id]=v});PRES.limpo=true;PRES.outros=m;presDesenha()},e=>{presPara();if(e&&e.code==="permission-denied")0});
- presEnvia(true)}
+presEnvia()}
 function presDesenha(){const L=$("pres");if(!PRES.on){L.innerHTML="";return}const sc=presSc(),r=sc&&sc.getBoundingClientRect(),agora=Date.now(),k=presCtx();
  const vis=Object.entries(PRES.outros).filter(([,v])=>v&&v.k===k&&agora-(v.t||0)<60000&&r&&r.width);
  [...L.children].forEach(c=>{if(!vis.some(([id])=>"pc-"+id===c.id))c.remove()});
@@ -2601,6 +2696,7 @@ setInterval(()=>{if(PRES.on)presDesenha()},3000);
 addEventListener("scroll",()=>{if(PRES.on)presDesenha()},true);addEventListener("resize",()=>{if(PRES.on)presDesenha()});
 document.addEventListener("pointermove",e=>{if(PRES.on&&e.pointerType!=="touch")presPos(e.clientX,e.clientY)},{passive:true});
 document.addEventListener("dragover",e=>{if(PRES.on)presPos(e.clientX,e.clientY)},{passive:true});
+document.addEventListener("drop",e=>{if(PRES.on){presPos(e.clientX,e.clientY);presAcao("soltou")}},true);
 document.addEventListener("pointerdown",e=>{if(!PRES.on)return;PRES.x0=e.clientX;presPos(e.clientX,e.clientY);
  const t=e.target;const pe=t.closest&&t.closest("[data-arr],[data-pes]");const nm=pe&&(pe.querySelector(".fnome")||{}).textContent;
  presAcao(nm?"selecionando "+nm.trim().split(" ")[0]:t.closest&&t.closest("td,input,textarea,select")?"editando":"clicando")},{passive:true});
