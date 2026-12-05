@@ -2153,6 +2153,13 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
   if(!best||k>best.k+.01)best={k,cols,uw,H}}
  best.b=b;const area=x=>x.uw*x.k*x.H*x.k;if(!bestB||area(best)>area(bestB)*1.03)bestB=best} // a que mais ocupa a imagem
  best=bestB;setBW(best.b);
+ // sobrou espaço dos lados: alarga os quadros até a largura do cabeçalho (mesma escala; mais cartinhas por linha)
+ {const n=best.cols.length,bw2=(AW/best.k-(n-1)*CG)/n;
+  if(bw2>BW+1){setBW(bw2);monta();let lo=Math.max(...ent.map(e=>custo(e,true))),hi=ent.reduce((a,e,i)=>a+custo(e,i===0),0)+1;
+   if(n>1)while(hi-lo>4){const m=(lo+hi)/2;if(arruma(n,m))hi=m;else lo=m}
+   const cols=arruma(n,hi);
+   if(cols&&cols.length===n){const H=Math.max(...cols.map(altCol)),uw=n*BW+(n-1)*CG;best={k:Math.min(AW/uw,AH/H),cols,uw,H,b:bw2}}
+   else{setBW(best.b);monta()}}}
  XDH=XDMAX;cv.height=XDH; // sempre no formato da tela do celular (9:19,5); o conteúdo é ampliado ou reduzido para caber
  // fundo, cabeçalho e rodapé (fora da escala)
  g.fillStyle="#fff";g.fillRect(0,0,XDW,XDH);g.fillStyle=XC.teal;g.fillRect(0,0,XDW,150);
@@ -2187,10 +2194,10 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
   if(t.length){gy+=14;const {cw,cg,ind}=dir(it);t.forEach((L,i)=>{const c=Math.floor(i/3),x0=ex+c*(cw+cg);let yy=gy+t.slice(c*3,i).reduce((a,M)=>a+6+M.length*28,0);
    L.forEach((l,k)=>{yy+=22;if(!k){g.fillStyle=XC.teal;g.beginPath();g.arc(x0+8,yy-8,5,0,Math.PI*2);g.fill()}T(l,x0+ind,yy,fTP);yy+=6})})}};
  const resumo=(y,W)=>{const RGAP=20,bw=(W-(RG.length-1)*RGAP)/RG.length; // um quadro por equipe (LTREC, LTPAC), lado a lado
-  RG.forEach((gr,i)=>{const x=i*(bw+RGAP),tt=gr?`RESUMO ${gr.g} · Efetivo disponível`:"RESUMO";
+  RG.forEach((gr,i)=>{const x=i*(bw+RGAP),tt=gr?`EFETIVO DISPONÍVEL ${gr.g}`:"EFETIVO DISPONÍVEL";
    g.fillStyle=XC.teal;rr(x,y,bw,SH,12);g.fill();g.fillRect(x,y+SH-12,bw,12);let fs=34;while(fs>20&&tw(tt,F(700,fs,1))>bw-30)fs--;T(tt,x+bw/2,y+SH/2+fs*.36,F(700,fs,1),"#fff","center");
    let yy=y+SH+8;if(!gr){yy+=36;T("Ninguém disponível neste dia.",x+24,yy,F(400,24),XC.ink)}
-   else gr.cargos.forEach(([c,n])=>{yy+=36;T(corta(n+" "+c,bw-48,F(400,24)),x+24,yy,F(400,24),XC.ink)});
+   else gr.cargos.forEach(([c,n])=>{yy+=36;T(corta(n+" "+String(c).toUpperCase(),bw-48,F(400,24)),x+24,yy,F(400,24),XC.ink)});
    g.strokeStyle=XC.teal;g.lineWidth=2.5;rr(x,y,bw,SUMH,12);g.stroke()})};
  const {k,cols,uw}=best,ox=XM+(AW-uw*k)/2;
  if(!D.sites.length){g.setTransform(1,0,0,1,0,0);T(XD.eq?"Nenhuma atividade da equipe "+eqNome(XD.eq)+" neste dia.":"Nenhuma atividade programada para este dia.",XDW/2,Y0+40,"italic "+F(400,30),XC.mut,"center")}
