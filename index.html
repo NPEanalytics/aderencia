@@ -494,6 +494,9 @@ footer{padding:0 16px 10px;color:var(--muted);font-size:12px;display:flex;gap:12
 .slat tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 .slat td.sla{font-weight:700;color:var(--green)}
 .slat td.pc{font-weight:700}
+#pSla h3{justify-content:flex-start;gap:4px}
+.slaper{display:inline-flex;align-items:center;gap:6px;margin-left:6px}
+.slaseta{border:0;background:none;color:var(--teal);font-size:18px;line-height:1;cursor:pointer;padding:2px 4px;border-radius:4px}.slaseta:hover{background:var(--bg)}
 .panel h3{font-size:18px;color:var(--ink)}
 .panel textarea{width:100%;height:260px;font:12px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px}
 .panel .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
@@ -810,8 +813,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
  <div class="expb"><div class="expl" id="expList"></div><div class="expv"><canvas id="expCv" width="1080" height="600"></canvas><div class="note" id="expMeta"></div></div></div>
 </div></div>
 <div class="panel slap" id="pSla"><div class="card">
- <h3>SLA · por semana</h3>
- <p class="note">SLA = atividades programadas <b>executadas</b> + <b>não executadas por responsabilidade da Vale</b> (a NPE não perde por motivo da contratante), somando todas as páginas de aderência (LTREC, LTPAC…). Cada semana aparece com a data de início e de fim, para somar os períodos de medição (21 a 20) à mão. Só consulta, não entra no PDF.</p>
+ <h3>SLA · Período de apuração: <span class="slaper"><button type="button" class="slaseta" id="slaAnt" title="Período anterior" aria-label="Período anterior">◀</button><span id="slaPer"></span><button type="button" class="slaseta" id="slaProx" title="Próximo período" aria-label="Próximo período">▶</button></span></h3>
  <div id="slaBody"></div>
  <div class="row"><button class="pb pri" data-close type="button">Fechar</button></div>
 </div></div>
@@ -1654,18 +1656,32 @@ function slaSemana(w){const out={}; // {página: contagens}
   a.xt=extrasAuto(p,w).filter(i=>xs(i.k)===true).length+(p.extrasItens||[]).length});
  return out}
 function slaGuardar(ws){const h=S.site.slaHist=S.site.slaHist||{};ws.forEach(w=>{h[w.ini]={n:w.n,ini:w.ini,pags:slaSemana(w)}})}
+/* Período de apuração: do dia 21 de um mês ao dia 20 do mês seguinte. A semana entra inteira no período em que ela termina
+   (sábado): se o dia 20/21 cair no meio da semana, os dias dela antes do dia 21 ficam para o período seguinte. Por isso há períodos com 4 e com 5 semanas. */
+let SLAFIM=null; // fim do período escolhido (AAAA-MM-20)
+const perFim=(Y,M)=>{while(M>12){M-=12;Y++}while(M<1){M+=12;Y--}return `${Y}-${String(M).padStart(2,"0")}-20`};
+const perFimDe=iso=>{const [y,m,d]=iso.split("-").map(Number);return perFim(y,d>=21?m+1:m)};
+const perIniDe=fim=>{const [y,m]=fim.split("-").map(Number);return perFim(y,m-1).slice(0,8)+"21"};
+const perMove=(fim,n)=>{const [y,m]=fim.split("-").map(Number);return perFim(y,m+n)};
+const semPer=ini=>perFimDe(addDays(ini,5)); // a semana inteira vai para o período do seu último dia
 function renderSLA(){
+ if(!SLAFIM)SLAFIM=perFimDe(hojeIso());const ini=perIniDe(SLAFIM);
+ $("slaPer").textContent=`${ddmm(ini)} a ${ddmm(SLAFIM)}/${SLAFIM.slice(2,4)}`;
+ $("slaAnt").onclick=()=>{SLAFIM=perMove(SLAFIM,-1);renderSLA();if(FB)semSinc()};$("slaProx").onclick=()=>{SLAFIM=perMove(SLAFIM,1);renderSLA();if(FB)semSinc()};
+ if(FB&&!VIEWJSON)Object.values(semIdx()).forEach(x=>{if(x&&x.ini&&semPer(x.ini)===SLAFIM&&!S.semanas.some(w=>w.ini===x.ini))carregaSemana(x.ini,false)}); // semanas antigas do período: lê sob demanda
  const lista=[...Object.values((S.site&&S.site.slaHist)||{}).filter(x=>x&&x.ini&&x.pags).map(x=>({n:x.n,ini:x.ini,pags:x.pags,hist:1}))];
- S.semanas.forEach(w=>{const i=lista.findIndex(x=>x.ini===w.ini);const v={n:w.n,ini:w.ini,pags:slaSemana(w)};if(i>=0)lista[i]=v;else lista.push(v)});
- lista.sort((a,b)=>a.ini<b.ini?-1:1); // da semana mais antiga para a mais nova
- if(!lista.length){$("slaBody").innerHTML='<div class="empty">Ainda não há semanas.</div>';return}
- const pc=(a,b)=>b?(a/b*100).toLocaleString("pt-BR",{maximumFractionDigits:1})+"%":"–";
- const lin=(nome,a,cls)=>{const sla=a.ex+a.nv;return `<tr class="${cls||""}"><td>${esc(nome)}</td><td>${a.prog}</td><td>${a.ex}</td><td>${a.nv}</td><td>${a.nn}</td><td>${a.pe}</td><td class="sla">${sla}</td><td class="pc">${pc(sla,a.prog)}</td><td>${a.xt}</td><td>${sla+a.xt}</td></tr>`};
- let t=`<table class="slat"><thead><tr><th>Semana / página</th><th>Programadas</th><th>Executadas</th><th>Não exec. Vale</th><th>Não exec. NPE</th><th>Sem resposta</th><th>SLA</th><th>SLA %</th><th>Extras exec.</th><th>SLA + extras</th></tr></thead><tbody>`;
- lista.forEach(x=>{const fim=addDays(x.ini,5),tot=SLA0(),pn=Object.keys(x.pags).sort();
+ S.semanas.forEach(w=>{const i=lista.findIndex(x=>x.ini===w.ini);const v={n:w.n,ini:w.ini,pags:slaSemana(w),carr:FB&&w.pages.some(p=>p.__off&&(p.tipo==="aderencia"||p.tipo==="programacao"))};if(i>=0)lista[i]=v;else lista.push(v)});
+ const L=lista.filter(x=>semPer(x.ini)===SLAFIM).sort((a,b)=>a.ini<b.ini?-1:1); // da semana mais antiga para a mais nova
+ const falta=FB&&Object.values(semIdx()).some(x=>x&&x.ini&&semPer(x.ini)===SLAFIM&&!L.some(y=>y.ini===x.ini));
+ if(!L.length){$("slaBody").innerHTML=`<div class="empty">${falta?"Carregando as semanas do período…":"Nenhuma semana neste período."}</div>`;return}
+ const lin=(nome,a,cls)=>{const sla=a.ex+a.nv;return `<tr class="${cls||""}"><td>${esc(nome)}</td><td>${a.prog}</td><td>${a.ex}</td><td>${a.nv}</td><td>${a.nn}</td><td class="sla">${sla}</td></tr>`};
+ let t=`<table class="slat"><thead><tr><th>Semana / página</th><th>Programadas</th><th>Executadas</th><th>Não exec. Vale</th><th>Não exec. NPE</th><th>SLA</th></tr></thead><tbody>`;
+ L.forEach(x=>{const fim=addDays(x.ini,5),tot=SLA0(),pn=Object.keys(x.pags).sort();
   pn.forEach(k=>Object.keys(tot).forEach(c=>tot[c]+=x.pags[k][c]||0));
-  t+=`<tr class="per"><td colspan="10">Semana ${x.n} · ${ddmm(x.ini)}/${x.ini.slice(0,4)} a ${ddmm(fim)}/${fim.slice(0,4)}${x.hist?" · semana já apagada (totais guardados)":""}</td></tr>`;
+  t+=`<tr class="per"><td colspan="6">Semana ${x.n} · ${ddmm(x.ini)}/${x.ini.slice(0,4)} a ${ddmm(fim)}/${fim.slice(0,4)}${x.hist?" · semana já apagada (totais guardados)":""}</td></tr>`;
+  if(x.carr){t+=`<tr><td colspan="6" class="note">Carregando…</td></tr>`;return}
   pn.forEach(k=>t+=lin(k,x.pags[k]));if(pn.length>1)t+=lin("Total da semana",tot,"tot")});
+ if(falta)t+=`<tr><td colspan="6" class="note">Carregando outras semanas do período…</td></tr>`;
  $("slaBody").innerHTML=t+"</tbody></table>"}
 /* ---------- Programação diária ----------
    Puxa da programação semanal as atividades marcadas no dia escolhido (padrão: hoje).
@@ -2589,6 +2605,7 @@ function chega(k,sn){if(VIEWJSON)return;const id=kWid(k),cache=!!(sn.metadata&&s
  semSinc();semVer();
  if(ready&&$("pSla").classList.contains("open"))renderSLA();
  if(ready&&SP.old[id]&&!RO&&!PONTO&&FBU&&!DENIED)save(); // converte a semana antiga para o formato por aba
+ if(ready&&ST==="Carregando a semana…")stNormal();
  rerender()}
 function erroSem(k,e){if(e&&e.code==="permission-denied"){if(!ready){DENIED=true;RO=true;ready=true;REPARO.ok=true;setST("Sem acesso · o e-mail "+((FBU&&FBU.email)||"")+" não está liberado");render()}return}
  setST("Os dados do Firebase não puderam ser carregados agora")}
