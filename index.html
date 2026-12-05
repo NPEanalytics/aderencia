@@ -2523,7 +2523,8 @@ function idxMigra(){if(PONTO||WIN.mig||(FB&&!PART.semIdx)||!ready||!WIN.docs||RO
  DB.collection("semanas").get().then(q=>{if(S.site.semIdx)return;const ix={};q.docs.forEach(d=>{const v=d.data();if(v&&v.ini)ix[v.ini]={n:v.n,ini:v.ini}});
   S.semanas.forEach(w=>{ix[w.ini]={n:w.n,ini:w.ini}});S.site.semIdx=ix;save();rerender()}).catch(()=>{WIN.mig=false})}
 function onWeeks(q){
- clearTimeout(lt);if(VIEWJSON)return;if(q.metadata.fromCache&&!ready)return;if(FB)WIN.docs=q;
+ if(VIEWJSON)return;if(q.metadata.fromCache&&!ready&&!REPARO.usaCache){REPARO.cache=q;return}clearTimeout(lt);if(FB)WIN.docs=q;
+ if(!q.metadata.fromCache)try{sessionStorage.removeItem("progsem-reparo")}catch(e){}
  const first=!ready;ready=true;if(first&&FB)setTimeout(escVirada,4000);
  const remote={};q.docs.forEach(d=>{const v=d.data();if(v&&v.ini)remote[d.id]=norm(clone(v))});
  const local={};S.semanas.forEach(w=>local[wid(w)]=w);
@@ -2570,6 +2571,20 @@ function m3(b,l,r){
   const o=l.map(clone);r.forEach(x=>{const sx=stab(x);if(!o.some(y=>stab(y)===sx)&&!B.some(y=>stab(y)===sx))o.push(clone(x))});return o}
  return clone(l)}
 let lt=null,FB=false,FBU=null;
+/* Reparo automático: se os dados não chegam do servidor em 12 s (memória do Firebase travada neste navegador),
+   limpa a memória do Firebase e recarrega UMA vez. Se ainda assim não vier, mostra a cópia salva no aparelho em vez de ficar em "Carregando".
+   Não limpa se houver alteração ainda não enviada. As fotos guardadas no PC (progsem-fotos) não são apagadas. */
+const REPARO={cache:null,usaCache:false};
+function reparaTravado(){if(ready||VIEWJSON)return;
+ let ja=null;try{ja=sessionStorage.getItem("progsem-reparo")}catch(e){}
+ const pend=REPARO.cache&&REPARO.cache.metadata.hasPendingWrites;
+ if(!ja&&!pend&&navigator.onLine!==false&&DB){try{sessionStorage.setItem("progsem-reparo","1")}catch(e){}
+  setST("Reconectando ao Firebase…");
+  const fim=()=>location.reload();setTimeout(fim,5000);
+  DB.terminate().then(()=>DB.clearPersistence()).then(fim,fim);return}
+ REPARO.usaCache=true;
+ if(REPARO.cache){onWeeks(REPARO.cache);setST("Sem conexão com o Firebase · mostrando a cópia salva neste aparelho (atualiza sozinho quando conectar)")}
+ else setST("Sem conexão com o Firebase · tente recarregar a página")}
 const fallbackLocal=msg=>{clearTimeout(lt);MODE="local";try{S=JSON.parse(localStorage.getItem(KEY))||clone(ORIG)}catch(e){S=clone(ORIG)}S.semanas.forEach(norm);RO=false;setST(msg);render()};
 /* Firebase (versão do GitHub Pages): só os e-mails liberados nas regras do Firestore entram, veem e editam.
    Nada fica guardado no navegador: ao sair, a programação some da tela. */
@@ -2591,7 +2606,7 @@ async function bootFirebase(){
  auth.onAuthStateChanged(u=>{
   if(u&&!PONTO&&/@npe\.local$/i.test(u.email||"")){ // contas internas (ponto e colaboradores) não usam o site de programação
    if(/^\d+@/.test(u.email||"")){auth.signOut();return}location.replace(location.pathname+"?ponto");return}
-  FBU=u;stop();DENIED=false;ready=false;SYNC={};for(const k in PART)delete PART[k];S.semanas=[];hist=[];fut=[];histUI();RO=!u;ROSTOS={};EFETIVO_INICIAL=[];_matNome=null;BASE.ok=false;
+  FBU=u;stop();DENIED=false;ready=false;REPARO.cache=null;SYNC={};for(const k in PART)delete PART[k];S.semanas=[];hist=[];fut=[];histUI();RO=!u;ROSTOS={};EFETIVO_INICIAL=[];_matNome=null;BASE.ok=false;
   bL.hidden=!!u;bL.textContent="Entrar com Google";$("perfil").hidden=!u;$("pMenu").hidden=true;who.textContent=u?(u.email||""):"";who.title=who.textContent;
 $("bPerfil").title=u?"Conta: "+(u.email||""):"Conta";
   { // foto da conta Google no ícone (volta ao ícone padrão se não houver ou não carregar)
@@ -2616,7 +2631,7 @@ $("bPerfil").title=u?"Conta: "+(u.email||""):"Conta";
   setTimeout(presInicia,1500);
   baseCarrega();
   setST("Carregando a programação…");render();
-  lt=setTimeout(()=>{if(!ready)setST("Sem conexão")},12000);
+  lt=setTimeout(reparaTravado,12000);
   const negado=e=>{clearTimeout(lt);ready=true;if(e&&e.code==="permission-denied"){DENIED=true;RO=true;setST("Sem acesso · o e-mail "+(u.email||"")+" não está liberado")}else setST("Os dados do Firebase não puderam ser carregados agora");render()};
   unsubs.push(fs.collection("semanas").where("ini",">=",winIni()).onSnapshot(onWeeks,negado)); // só da semana passada em diante
   const aposSite=()=>{if(S.site&&S.site.sab!==undefined)SAB=!!S.site.sab;if(S.site&&S.site.dom!==undefined)DOMG=!!S.site.dom;
