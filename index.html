@@ -1407,7 +1407,7 @@ function render(){
  const view=(S.semanas.length?wid(W()):"")+"#"+location.hash,same=view===lastView;lastView=view;
  const pos=same?{win:scrollY,sheet:document.querySelector(".sheet")?.scrollTop||0,scr:[...document.querySelectorAll("#main .scr")].map(e=>e.scrollTop)}:null;
  if(!same)SEL=null;
- renderCore();pintaSel();if(VIEW==="diaria")renderDiaria();if(PRES.on)requestAnimationFrame(presDesenha);
+ renderCore();pintaSel();if(VIEW==="diaria")renderDiaria();if(PRES.on)requestAnimationFrame(presDesenha);if(FB)semSinc();
  if(pos){const sh=document.querySelector(".sheet");if(sh)sh.scrollTop=pos.sheet;document.querySelectorAll("#main .scr").forEach((e,i)=>{if(pos.scr[i]!=null)e.scrollTop=pos.scr[i]});if(scrollY!==pos.win)scrollTo(0,pos.win);requestAnimationFrame(()=>{if(scrollY!==pos.win)scrollTo(0,pos.win)})}}
 function renderCore(){
  watchFotos();
@@ -1426,7 +1426,8 @@ function renderCore(){
  $("sub").innerHTML=`Semana ${w.n} · ${ddmm(w.ini)} a ${ddmm(addDays(w.ini,5))}/${w.ini.slice(0,4)} · ${edit?`<span data-p="semanas.${wi()}.rev"${ce}>${esc(w.rev)}</span>`:esc(w.rev)}`;
  $("nav").innerHTML=w.pages.map((q,i)=>`<a href="#${q.id}" class="${i===pi?"on":""}">${esc(q.nome)}</a>`).join("")+(edit?`<button type="button" data-a="newprog">+ Programação</button><button type="button" data-a="newader">+ Aderência</button>`:"");
  $("etools").innerHTML=edit?`<button class="pb" type="button" data-a="mvl">◀ Mover</button><button class="pb" type="button" data-a="mvr">Mover ▶</button><button class="pb" type="button" data-a="dup">Duplicar página</button><button class="pb" type="button" data-a="delpage"${w.pages.length<2?" disabled":""}>Excluir página</button>`:"";
- $("main").innerHTML=p?(p.tipo==="aderencia"?renderAder(p,P):renderProg(p,P)):`<p class="empty">Esta semana não tem páginas.</p>`;
+ const carregando=p&&(p.__off||(p.tipo==="aderencia"&&(progDe(w)||{}).__off));
+ $("main").innerHTML=!p?`<p class="empty">Esta semana não tem páginas.</p>`:carregando?`<div class="card" style="margin:auto;max-width:520px;text-align:center"><h3 style="justify-content:center">Carregando a aba…</h3></div>`:(p.tipo==="aderencia"?renderAder(p,P):renderProg(p,P));
  {const b=$("bEdit");b.title=edit?"Concluir edição da estrutura":"Editar estrutura";b.setAttribute("aria-label",b.title);b.setAttribute("aria-pressed",String(edit));b.classList.toggle("on",edit)}
  const na=document.querySelector("nav a.on");if(na){const nv=na.parentElement;if(na.offsetLeft<nv.scrollLeft||na.offsetLeft+na.offsetWidth>nv.scrollLeft+nv.clientWidth)nv.scrollLeft=na.offsetLeft-16}
  document.title=`S${w.n} · ${p?p.nome:""} | NPE`;
@@ -1789,7 +1790,12 @@ let escOk=false;
 const escSem=()=>{const hj=hojeIso();return addDays(hj,-((new Date(hj+"T12:00:00").getDay()+6)%7))};
 // virou a semana desde a última publicação deste navegador: publica uma vez ao abrir (só quem mudou é gravado)
 function escVirada(){if(ESC.__sem!==escSem())agendaEscala()}
-async function publicaEscala(){if(escRun){agendaEscala();return}escRun=true;let n=0,tot=0;const cache={};
+let escTenta=0;
+async function publicaEscala(){if(escRun){agendaEscala();return}
+ {const ws=semanaDoDia(escSem());if(FB&&ws&&!semPronta(ws.w,true)){ // precisa da diária e da programação desta semana antes de publicar
+   const id=wid(ws.w),pr=progDe(ws.w);SP.tmp.add(id);if(pr)SP.tmp.add(kP(id,pr.id));semSinc();if(++escTenta<40)setTimeout(agendaEscala,3000);return}
+  escTenta=0;if(ws){const id=wid(ws.w),pr=progDe(ws.w);setTimeout(()=>{SP.tmp.delete(id);if(pr)SP.tmp.delete(kP(id,pr.id));semSinc()},5000)}}
+ escRun=true;let n=0,tot=0;const cache={};
  try{for(const p of EFET()){const m=matN(p.mat)||matN(matPorNome(p.nome));if(!m)continue;tot++;const o=escalaDe(p,cache);o.mat=m;const j=escH(JSON.stringify(o));if(ESC[m]===j)continue;
    o.gerado=Date.now();await DB.doc("escala/"+m).set(o);ESC[m]=j;n++}
   ESC.__sem=escSem();try{localStorage.setItem("progsem-esc",JSON.stringify(ESC))}catch(e){}
@@ -1949,7 +1955,8 @@ function listaExist(){const sd=semanaDoDia(DIA),el=$("deLista");if(!sd){el.inner
 function renderDiaria(){garanteDia(DIA);
  const el=$("diaria");
  if(FB&&(!FBU||DENIED)){el.innerHTML=`<div class="card"><h3>Programação diária</h3><div class="empty">${DENIED?"Esta conta não está liberada.":"Entre com uma conta Google liberada para ver a programação."}</div>${FBU?"":`<div class="row"><button class="pb pri" type="button" id="dLogin">Entrar com Google</button></div>`}</div>`;const b=$("dLogin");if(b)b.onclick=()=>doLogin();return}
- semearEfetivo();
+ semearEfetivo();if(FB)semSinc();
+ {const s0=semanaDoDia(DIA);if(s0&&!semPronta(s0.w,true)){el.innerHTML=`<div class="card"><h3>Programação diária</h3><div class="empty">Carregando…</div></div>`;return}}
  const sd=semanaDoDia(DIA),dt=new Date(DIA+"T12:00:00"),dow=dt.getDay(),E=EFET();
  let top=`<div class="dtop"><button class="pb" type="button" data-d="-1" title="Dia anterior">◀</button><input type="date" id="dData" value="${DIA}"><button class="pb" type="button" data-d="1" title="Próximo dia">▶</button>${DIA!==hojeIso()?`<button class="pb" type="button" data-d="0">Hoje</button>`:""}
   <div class="dinfo">${DSEMANA[dow].replace(/^./,c=>c.toUpperCase())}, ${ddmm(DIA)}/${DIA.slice(0,4)}<small>${sd?`Semana ${sd.w.n} · ${sd.w.rev||""}`:"Fora das semanas cadastradas"}${DIA===hojeIso()?" · hoje":""}</small></div>${sd&&sd.d<=6&&!RO?`<button class="pb" type="button" id="dCarga" title="Carregar efetivo">📋 Carregar efetivo</button>`:""}${sd&&sd.d<=6?`<button class="pb pri dexp" type="button" id="dExp" title="Baixar a programação do dia em JPG ou PDF, ou enviar via WhatsApp">⬇ Exportar</button>`:""}</div>`;
@@ -2432,7 +2439,7 @@ setView(VIEW,true);
 $("bPerfil").onclick=e=>{e.stopPropagation();const m=$("pMenu");m.hidden=!m.hidden;$("bPerfil").setAttribute("aria-expanded",String(!m.hidden))};
 document.addEventListener("click",e=>{if(!e.target.closest("#perfil")){$("pMenu").hidden=true;$("bPerfil").setAttribute("aria-expanded","false")}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("pMenu").hidden=true});
-$("bSla").onclick=()=>{renderSLA();open("pSla")};
+$("bSla").onclick=()=>{open("pSla");renderSLA();if(FB)semSinc()};
 // abrir um .json exportado: só visualização, só para quem abriu; "Fechar" recarrega a página e volta ao normal
 $("bVerJ").onclick=()=>{$("pMenu").hidden=true;$("fVerJ").value="";$("fVerJ").click()};
 $("fVerJ").onchange=async e=>{const f=e.target.files[0];if(!f)return;let d=null;try{d=JSON.parse(await f.text())}catch(x){}
@@ -2444,11 +2451,15 @@ $("fVerJ").onchange=async e=>{const f=e.target.files[0];if(!f)return;let d=null;
  bn.querySelector("button").onclick=()=>location.reload();document.body.append(bn);render()};
 // backup: baixa a semana aberta com todo o contexto (dados do site + fotos guardadas neste computador)
 $("bExpJ").onclick=async()=>{$("pMenu").hidden=true;if(!S.semanas.length){aviso("Nenhuma semana aberta.");return}const w=W();
+ if(FB&&!VIEWJSON){aviso("Buscando os dados atuais de todas as abas…");try{await carregaTudo(w)}catch(e){}
+  if(w.pages.some(p=>p.__off)||!semPronta(w,true)){aviso("Não foi possível ler todas as abas agora. Tente de novo.");return}}
  const o={tipo:"programacao-npe-semana",versao:1,exportadoEm:new Date().toISOString(),site:clone(S.site),semanas:[clone(w)]}; // sem fotos
  const a=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));
  a.href=u;a.download=`programacao-S${w.n}-${w.ini}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);aviso("Semana exportada.")};
-function novaSemana(){
+async function novaSemana(){
  const base=S.semanas.length?S.semanas.reduce((a,b)=>a.ini>b.ini?a:b):(ORIG.semanas[1]||ORIG.semanas[0]);
+ if(FB&&S.semanas.length){setST("Preparando a nova semana…");try{await carregaTudo(base)}catch(e){}
+  if(base.pages.some(p=>p.__off)){aviso("Não foi possível ler a semana anterior agora. Tente de novo.");stNormal();return}}
  const w=nextWeek(base,false);while(S.semanas.some(x=>x.ini===w.ini||x.n===w.n)){w.ini=addDays(w.ini,7);w.n=isoWeek(w.ini)}
  for(const p of w.pages)if(p.tipo==="aderencia")p.periodo=`${ddmm(w.ini)} a ${ddmm(addDays(w.ini,4))}`;
  snap();S.semanas.push(w);S.semanas.sort((a,b)=>a.ini<b.ini?-1:1);
@@ -2483,46 +2494,188 @@ const PARTES=["efetivos","ferias","lista","slaHist","semIdx"],PK=q=>"__p_"+q,PAR
 const siteResto=o=>{const r=Object.assign({},o||{});PARTES.forEach(q=>delete r[q]);return r};
 async function flush(){if(VIEWJSON)return;
  const ps=[],mexi=[];
- try{for(const w of S.semanas){const id=wid(w),j=stab(w);if(SYNC[id]!==j){ps.push(DB.doc("semanas/"+id).set(JSON.parse(j)));SYNC[id]=j;mexi.push(id)}}
+ try{if(FB)flushSemanas(ps,mexi);else{for(const w of S.semanas){const id=wid(w),j=stab(w);if(SYNC[id]!==j){ps.push(DB.doc("semanas/"+id).set(JSON.parse(j)));SYNC[id]=j;mexi.push(id)}}
   const ids=new Set(S.semanas.map(wid));
-  for(const id of Object.keys(SYNC))if(!id.startsWith("__")&&!ids.has(id)){ps.push(DB.doc("semanas/"+id).delete());delete SYNC[id]}
+  for(const id of Object.keys(SYNC))if(!id.startsWith("__")&&!ids.has(id)){ps.push(DB.doc("semanas/"+id).delete());delete SYNC[id]}}
   if(FB){ // config separado: config/site (resto) + um documento por parte grande (config/efetivos, config/ferias, ...)
    if(SYNC.__site!==undefined&&PARTES.every(q=>PART[q])){ // só grava quando todas as partes já foram lidas (para nunca apagar nada)
     for(const q of PARTES){if(S.site[q]===undefined)continue;const pj=stab({v:S.site[q]});if(SYNC[PK(q)]!==pj){ps.push(DB.doc("config/"+q).set(JSON.parse(pj)));SYNC[PK(q)]=pj;mexi.push(PK(q))}}
     const sj=stab(siteResto(S.site));if(SYNC.__site!==sj){ps.push(DB.doc("config/site").set(JSON.parse(sj)));SYNC.__site=sj;mexi.push("__site")}}
    else if(stab(siteResto(S.site))!==SYNC.__site||PARTES.some(q=>S.site[q]!==undefined&&stab({v:S.site[q]})!==SYNC[PK(q)]))setTimeout(flush,1500)}
   else{const sj=stab(S.site);if(SYNC.__site!==sj){ps.push(DB.doc("config/site").set(JSON.parse(sj)));SYNC.__site=sj;mexi.push("__site")}}}
- catch(e){setST("Não foi possível salvar agora · tentando de novo…");mexi.forEach(id=>{SYNC[id]=undefined});setTimeout(flush,4000);return}
+ catch(e){console.warn("salvar",e);setST("Não foi possível salvar agora · tentando de novo…");mexi.forEach(id=>{SYNC[id]=FB&&!id.startsWith("__")?"!":undefined});setTimeout(flush,4000);return}
  if(!ps.length)return;
  if(!navigator.onLine)setST("Offline · alterações guardadas neste aparelho; serão enviadas quando a internet voltar");
  writing=true;
- try{await Promise.all(ps);agendaEscala();setST("Compartilhado · todas as alterações salvas")}
+ try{await Promise.all(ps);if(!FB||mexi.some(escMexe))agendaEscala();setST("Compartilhado · todas as alterações salvas")}
  catch(e){if(e&&(e.code==="invalid_argument"||e.code==="permission-denied")){RO=true;setST("Somente visualização");render()}
   else if(e&&e.code==="quota_exceeded")setST("Não foi possível salvar: limite de espaço atingido. Exclua semanas antigas.");
-  else{mexi.forEach(id=>{SYNC[id]=undefined});setST("Não foi possível salvar agora · tentando de novo…");setTimeout(flush,4000)}}
+  else{mexi.forEach(id=>{SYNC[id]=FB&&!id.startsWith("__")?"!":undefined});setST("Não foi possível salvar agora · tentando de novo…");setTimeout(flush,4000)}}
  finally{writing=false}}
 addEventListener("offline",()=>{if(FB)setST("Offline · você pode continuar; as alterações serão enviadas quando a internet voltar")});
 addEventListener("online",()=>{if(FB)setST("Conexão de volta · sincronizando…")});
-/* Semanas sob demanda: escuta só da semana passada em diante (inclui hoje e as futuras);
-   uma semana antiga só é lida quando alguém a abre (aba ou dia na diária). A lista de todas fica em config/site (semIdx). */
-const WIN={docs:null,extra:{},un:{},pend:null,mig:false};
+/* ---------- Semanas divididas por aba (economia de download) ----------
+   semanas/{wid}          → diária da semana (quem vai, ausentes, tópicos) · o ponto também grava aqui
+   config/wm_{wid}        → cabeçalho da semana: revisão e lista de abas (pequeno, quase não muda)
+   config/wp_{wid}_{aba}  → uma aba (Programação, Aderência LTREC, Aderência LTPAC...)
+   Cada pessoa só escuta o que está vendo: a aba aberta (a aderência também lê a programação) ou,
+   na diária, a diária + a programação daquela semana. Quem está em outra aba não recebe a mudança.
+   Semana no formato antigo (inteira em semanas/{wid}) é convertida sozinha, com cópia intacta em config/bkp_{wid}. */
+const WIN={pend:null,mig:false,extra:new Set(),busca:false};
+const SP={un:{},have:{},gone:{},old:{},raw:{},morre:{},tmp:new Set(),migr:{}};
+// semana criada neste aparelho e ainda não gravada (nenhuma parte dela veio do Firebase)
+const ehNova=id=>!SP.old[id]&&SYNC[kT(id)]===undefined&&SYNC[id]===undefined&&S.semanas.some(w=>wid(w)===id);
 const winIni=()=>addDays(hojeIso(),-14);
-function winPara(){Object.values(WIN.un).forEach(f=>{try{f()}catch(e){}});WIN.docs=null;WIN.extra={};WIN.un={};WIN.pend=null;WIN.mig=false}
+const kT=id=>id+"|m",kP=(id,p)=>id+"|p|"+p,kWid=k=>k.split("|")[0];
+const kPath=k=>{const a=k.split("|");return a.length===1?"semanas/"+a[0]:a[1]==="m"?"config/wm_"+a[0]:"config/wp_"+a[0]+"_"+a.slice(2).join("|")};
 const semIdx=()=>(S.site&&S.site.semIdx)||{};
+const abaVazia=pg=>pg.tipo==="aderencia"?{id:pg.id,nome:pg.nome,tipo:"aderencia",periodo:"",secoes:[],status:{},extStatus:{},exp:{},extrasItens:[],__off:1}:{id:pg.id,nome:pg.nome,tipo:pg.tipo||"programacao",obs:"",secoes:[],__off:1};
+const progDe=w=>w&&w.pages.find(q=>q.tipo==="programacao");
+// a parte da semana como vai para o Firebase (undefined = aba ainda não carregada neste aparelho)
+function parteDe(w,k){const a=k.split("|");
+ if(a.length===1){const o={};for(const x of Object.keys(w))if(x!=="pages"&&x!=="rev")o[x]=w[x];o.fmt=2;return o}
+ if(a[1]==="m")return {ini:w.ini,n:w.n,rev:w.rev||"",pg:w.pages.map(p=>({id:p.id,tipo:p.tipo,nome:p.nome}))};
+ const p=w.pages.find(q=>q.id===a.slice(2).join("|"));return p&&!p.__off?{v:p}:undefined}
+function poeParte(w,k,d){const a=k.split("|");
+ if(a.length===1){for(const x of Object.keys(w))if(!["pages","rev","ini","n"].includes(x))delete w[x];for(const x of Object.keys(d))if(!["fmt","pages","rev"].includes(x))w[x]=clone(d[x]);return}
+ if(a[1]==="m"){const id=a[0],ant=w.pages||[];w.rev=d.rev;
+  w.pages=(d.pg||[]).map(pg=>{const p=ant.find(q=>q.id===pg.id);if(p){p.nome=pg.nome;return p}const r=SP.raw[kP(id,pg.id)];if(r&&r.v){SYNC[kP(id,pg.id)]=stab(r);return clone(r.v)}return abaVazia(pg)});return}
+ const pid=a.slice(2).join("|"),i=w.pages.findIndex(q=>q.id===pid);if(i>=0){const v=clone(d.v);delete v.__off;w.pages[i]=v}}
+// a semana está pronta para mostrar? (diaria=true: precisa também da diária e da programação)
+function semPronta(w,diaria){if(!FB||VIEWJSON||!w)return true;const id=wid(w);if(SP.old[id]||ehNova(id))return true;
+ if(diaria&&!SP.have[id])return false;const pr=progDe(w);return !(diaria&&pr&&pr.__off)}
+const tiraSemana=id=>{S.semanas=S.semanas.filter(w=>wid(w)!==id);Object.keys(SYNC).forEach(k=>{if(kWid(k)===id)delete SYNC[k]})};
+// chegou um documento (escuta ou leitura avulsa)
+function chega(k,sn){if(VIEWJSON)return;const id=kWid(k),cache=!!(sn.metadata&&sn.metadata.fromCache),ehMain=k===id;
+ if(!cache&&!REPARO.ok){REPARO.ok=true;if(ready)stNormal()}
+ if(sn.exists&&SP.have[k]&&SP.raw[k]&&stab(sn.data())===stab(SP.raw[k]))return; // só mudou o estado (confirmado pelo servidor / gravação enviada)
+ if(!sn.exists){if(cache)return; // memória vazia não quer dizer que não existe: espera o servidor
+  SP.gone[k]=1;SP.have[k]=1;delete SP.raw[k];
+  if(ehMain)delete SP.old[id];
+  if(SP.gone[kT(id)]&&SP.gone[id]&&!ehNova(id)){ // semana apagada (ou não existe)
+   if(S.semanas.some(w=>wid(w)===id)){tiraSemana(id);if(WIN.pend===id.slice(1)){WIN.pend=null;setST("Essa semana não existe mais")}}
+   if(!RO&&!PONTO&&S.site&&S.site.semIdx&&S.site.semIdx[id.slice(1)]){delete S.site.semIdx[id.slice(1)];save()}}
+  semSinc();semVer();rerender();return}
+ const d=sn.data();SP.raw[k]=d;delete SP.gone[k];SP.have[k]=1;
+ let w=S.semanas.find(x=>wid(x)===id),push=false;
+ if(!w&&Object.keys(SYNC).some(x=>kWid(x)===id))return; // semana apagada aqui e ainda não gravada: não ressuscita
+ if(ehMain&&Array.isArray(d.pages)){ // formato antigo: a semana inteira num documento só
+  SP.old[id]=1;const j=stab(d);
+  if(!w){w=norm(clone(d));S.semanas.push(w);S.semanas.sort((a,b)=>a.ini<b.ini?-1:1)}
+  else{const dirty=SYNC[id]!==undefined&&stab(w)!==SYNC[id];let v=d;if(dirty){v=m3(JSON.parse(SYNC[id]),w,d);if(stab(v)!==j)push=true}
+   for(const x of Object.keys(w))delete w[x];Object.assign(w,clone(v));norm(w)}
+  SYNC[id]=j}
+ else{
+  if(ehMain&&SP.old[id]){delete SP.old[id];delete SYNC[id]} // alguém converteu a semana: passa a ler por aba
+  if(!w){if(k!==kT(id))return; // espera o cabeçalho da semana
+   w={ini:d.ini,n:d.n,rev:d.rev||"",pages:[]};S.semanas.push(w);S.semanas.sort((a,b)=>a.ini<b.ini?-1:1)}
+  const j=stab(d),l=parteDe(w,k),dirty=l!==undefined&&SYNC[k]!==undefined&&stab(l)!==SYNC[k];
+  let v=d;if(dirty){v=m3(JSON.parse(SYNC[k]),l,d);if(stab(v)!==j)push=true}
+  poeParte(w,k,v);SYNC[k]=j;
+  if(k===kT(id)&&SP.raw[id]&&!Array.isArray(SP.raw[id].pages)&&SYNC[id]===undefined){poeParte(w,id,SP.raw[id]);SYNC[id]=stab(SP.raw[id])}
+  norm(w)}
+ if(WIN.pend&&w.ini===WIN.pend){setCur(w.n);WIN.pend=null}
+ if(push)save();
+ semSinc();semVer();
+ if(ready&&$("pSla").classList.contains("open"))renderSLA();
+ if(ready&&SP.old[id]&&!RO&&!PONTO&&FBU&&!DENIED)save(); // converte a semana antiga para o formato por aba
+ rerender()}
+function erroSem(k,e){if(e&&e.code==="permission-denied"){if(!ready){DENIED=true;RO=true;ready=true;REPARO.ok=true;setST("Sem acesso · o e-mail "+((FBU&&FBU.email)||"")+" não está liberado");render()}return}
+ setST("Os dados do Firebase não puderam ser carregados agora")}
+// o que este aparelho precisa escutar agora
+function semQuero(){const D=new Set();if(!FB||!FBU||DENIED||VIEWJSON||!DB)return D;
+ const win=winIni(),ids=new Set();
+ Object.values(semIdx()).forEach(x=>{if(x&&x.ini&&x.ini>=win)ids.add("w"+x.ini)});
+ WIN.extra.forEach(i=>ids.add(i));if(WIN.pend)ids.add("w"+WIN.pend);
+ S.semanas.forEach(w=>ids.add(wid(w)));
+ ids.forEach(id=>{if(ehNova(id))return;D.add(kT(id));if(SP.gone[kT(id)]||SP.old[id])D.add(id)}); // sem cabeçalho: lê o documento antigo
+ const aba=(w,p)=>{if(w&&p&&!SP.old[wid(w)]&&!ehNova(wid(w)))D.add(kP(wid(w),p.id))};
+ if(S.semanas.length){
+  if(PONTO||VIEW==="diaria"){const sd=semanaDoDia(DIA);if(sd&&!SP.old[wid(sd.w)]){D.add(wid(sd.w));if(!PONTO)aba(sd.w,progDe(sd.w))}}
+  else{const w=W(),p=w.pages[curIdx()];aba(w,p);if(p&&p.tipo==="aderencia")aba(w,progDe(w))}
+  if($("pSla").classList.contains("open"))S.semanas.forEach(w=>{aba(w,progDe(w));w.pages.forEach(p=>{if(p.tipo==="aderencia")aba(w,p)})})}
+ SP.tmp.forEach(k=>D.add(k));
+ return D}
+function semSinc(){if(!FB||!DB||VIEWJSON)return;const D=semQuero();
+ D.forEach(k=>{if(SP.morre[k]){clearTimeout(SP.morre[k]);delete SP.morre[k]}if(SP.un[k])return;
+  SP.un[k]=DB.doc(kPath(k)).onSnapshot({includeMetadataChanges:true},sn=>chega(k,sn),e=>erroSem(k,e))});
+ Object.keys(SP.un).forEach(k=>{if(D.has(k)||SP.morre[k])return;
+  SP.morre[k]=setTimeout(()=>{delete SP.morre[k];if(!SP.un[k]||semQuero().has(k))return;
+   const w=S.semanas.find(x=>wid(x)===kWid(k)),l=w&&!SP.old[kWid(k)]&&parteDe(w,k);if(l&&SYNC[k]!==undefined&&stab(l)!==SYNC[k])return; // ainda não gravada
+   try{SP.un[k]()}catch(e){}delete SP.un[k];SP.have[k]=0},20000)})}
+function semPara(){Object.keys(SP.un).forEach(k=>{try{SP.un[k]()}catch(e){}});Object.values(SP.morre).forEach(clearTimeout);
+ SP.un={};SP.have={};SP.gone={};SP.old={};SP.raw={};SP.morre={};SP.tmp=new Set();SP.migr={};
+ WIN.pend=null;WIN.mig=false;WIN.extra=new Set();WIN.busca=false}
+const winPara=semPara;
+// pronto para mostrar: a lista de semanas e os cabeçalhos das semanas recentes chegaram
+function semVer(){if(ready||!FB||VIEWJSON)return;
+ if(!(PART.semIdx==="doc"||PART.semIdx==="novo"))return;
+ if(!S.site.semIdx&&!WIN.busca){WIN.busca=true; // ainda sem a lista de semanas: procura as recentes uma vez
+  DB.collection("semanas").where("ini",">=",winIni()).get().then(q=>{q.docs.forEach(d=>WIN.extra.add(d.id));WIN.busca="ok";semSinc();semVer()}).catch(()=>{WIN.busca="ok";semVer()});return}
+ if(WIN.busca===true)return;
+ for(const k of semQuero()){if(k.includes("|p|"))continue;if(!SP.have[k])return}
+ for(const id of semQuero()){if(id.includes("|"))continue;if(SP.gone[kT(id)]&&!SP.have[id])return}
+ ready=true;clearTimeout(lt);setTimeout(escVirada,4000);setTimeout(limpaFotosFechadas,6000);
+ if(!S.semanas.length&&!Object.keys(semIdx()).length&&FBU&&!RO&&!DENIED&&!PONTO){ // banco vazio: já carrega a programação-modelo
+  DB.collection("semanas").limit(1).get({source:"server"}).then(q2=>{if(!q2.empty||S.semanas.length)return;
+   const o=clone(ORIG);S.site=Object.assign(S.site||{},{titulo:o.site.titulo});S.semanas=o.semanas;setCur(S.semanas[S.semanas.length-1].n);save();rerender()}).catch(()=>{})}
+ stNormal();idxAtualiza();idxMigra();rerender()}
+// lê agora, do servidor, todas as abas e a diária de uma semana (exportar JSON e criar a semana seguinte)
+async function carregaTudo(w){if(!FB||!DB||VIEWJSON||!w)return;const id=wid(w);if(SP.old[id]||ehNova(id))return;
+ const ks=[id,...w.pages.map(p=>kP(id,p.id))];
+ await Promise.all(ks.map(k=>SP.un[k]&&SP.have[k]?null:DB.doc(kPath(k)).get({source:"server"}).then(sn=>chega(k,sn))))}
 function carregaSemana(ini,abrir){if(VIEWJSON)return;const id="w"+ini;if(S.semanas.some(w=>w.ini===ini)){if(abrir){setCur(S.semanas.find(w=>w.ini===ini).n);render()}return}
- if(abrir)WIN.pend=ini;if(WIN.un[id]||!DB||!FB)return;setST("Carregando a semana…");
- WIN.un[id]=DB.doc("semanas/"+id).onSnapshot(sn=>{if(sn.metadata.fromCache&&!sn.exists)return;if(sn.exists)WIN.extra[id]=sn.data();else{delete WIN.extra[id];if(WIN.pend===ini){WIN.pend=null;setST("Essa semana não existe mais")}if(!RO&&!PONTO&&S.site&&S.site.semIdx&&S.site.semIdx[ini]){delete S.site.semIdx[ini];save()}rerender()}
-  if(WIN.docs)onWeeks(WIN.docs)},()=>{setST("Não foi possível abrir a semana agora")})}
+ if(abrir)WIN.pend=ini;WIN.extra.add(id);if(!DB||!FB)return;setST("Carregando a semana…");semSinc()}
 function garanteDia(iso){if(!iso||semanaDoDia(iso))return;const e=Object.values(semIdx()).find(x=>x&&x.ini<=iso&&iso<addDays(x.ini,7));if(e)carregaSemana(e.ini,false)}
 function idxAtualiza(){if(PONTO||RO||!S.site||!S.site.semIdx)return;const ix=S.site.semIdx;let mud=false;
  S.semanas.forEach(w=>{if(!ix[w.ini]||ix[w.ini].n!==w.n){ix[w.ini]={n:w.n,ini:w.ini};mud=true}});
- if(WIN.docs)Object.keys(ix).forEach(k=>{if(k>=winIni()&&!S.semanas.some(w=>w.ini===k)&&!WIN.docs.docs.some(d=>d.id==="w"+k)){delete ix[k];mud=true}}); // apagada por alguém
  if(mud)save()}
 function idxRemove(ini){if(S.site&&S.site.semIdx)delete S.site.semIdx[ini]}
 // primeira vez: monta a lista de semanas lendo todas uma única vez (depois só a lista é usada)
-function idxMigra(){if(PONTO||WIN.mig||(FB&&!PART.semIdx)||!ready||!WIN.docs||RO||DENIED||!FB||!FBU||SYNC.__site===undefined||(S.site&&S.site.semIdx))return;WIN.mig=true;
+function idxMigra(){if(PONTO||WIN.mig||(FB&&!PART.semIdx)||!ready||RO||DENIED||!FB||!FBU||SYNC.__site===undefined||(S.site&&S.site.semIdx))return;WIN.mig=true;
  DB.collection("semanas").get().then(q=>{if(S.site.semIdx)return;const ix={};q.docs.forEach(d=>{const v=d.data();if(v&&v.ini)ix[v.ini]={n:v.n,ini:v.ini}});
   S.semanas.forEach(w=>{ix[w.ini]={n:w.n,ini:w.ini}});S.site.semIdx=ix;save();rerender()}).catch(()=>{WIN.mig=false})}
+// converte uma semana do formato antigo: guarda a cópia intacta e grava cabeçalho, abas e diária de uma vez só
+async function migraSemana(w){const id=wid(w);if(SP.migr[id])return;SP.migr[id]=true;
+ try{let ok=false;
+  await DB.runTransaction(async t=>{const m=await t.get(DB.doc("semanas/"+id));ok=false;
+   if(!m.exists||!Array.isArray(m.data().pages))return; // já convertida por outra pessoa
+   if(stab(m.data())!==SYNC[id])throw new Error("a semana mudou");
+   t.set(DB.doc("config/bkp_"+id),{v:JSON.stringify(m.data()),em:Date.now()});
+   t.set(DB.doc(kPath(kT(id))),parteDe(w,kT(id)));
+   w.pages.forEach(p=>t.set(DB.doc(kPath(kP(id,p.id))),{v:p}));
+   t.set(DB.doc("semanas/"+id),parteDe(w,id));ok=true});
+  if(ok){delete SP.old[id];SYNC[id]=stab(parteDe(w,id));SYNC[kT(id)]=stab(parteDe(w,kT(id)));w.pages.forEach(p=>{SYNC[kP(id,p.id)]=stab({v:p})});semSinc()}}
+ catch(e){console.warn("conversão da semana",id,e);setTimeout(()=>{SP.migr[id]=false;save()},5000);return}
+ SP.migr[id]=false}
+// a gravação mexeu em algo que aparece no celular do efetivo? (diária, programação, efetivo/configuração)
+const escMexe=k=>{if(k.startsWith("__")||!k.includes("|"))return true;if(!k.includes("|p|"))return false;const w=S.semanas.find(x=>wid(x)===kWid(k)),p=w&&w.pages.find(q=>kP(wid(w),q.id)===k);return !!p&&p.tipo==="programacao"};
+// grava só as partes que mudaram (FB)
+function flushSemanas(ps,mexi){
+ const ids=new Set(S.semanas.map(wid));
+ for(const w of S.semanas){const id=wid(w);
+  if(SP.old[id]){ // formato antigo
+   if(!PONTO&&FBU&&!RO&&!DENIED){if(!SP.migr[id])ps.push(migraSemana(w));continue}
+   const j=stab(w);if(SYNC[id]!==j){ps.push(DB.doc("semanas/"+id).set(JSON.parse(j)));SYNC[id]=j;mexi.push(id)}continue}
+  if(PONTO){const v=parteDe(w,id),j=stab(v);if(SYNC[id]!==undefined&&SYNC[id]!==j&&SP.un[id]&&SP.have[id]){ps.push(DB.doc("semanas/"+id).set(JSON.parse(j)));SYNC[id]=j;mexi.push(id)}continue}
+  if(ehNova(id)){ // semana nova: grava tudo junto
+   const b=DB.batch(),ks=[kT(id),id,...w.pages.map(p=>kP(id,p.id))];
+   ks.forEach(k=>{const v=parteDe(w,k);if(v===undefined)return;const j=stab(v);b.set(DB.doc(kPath(k)),JSON.parse(j));SYNC[k]=j;SP.have[k]=1;mexi.push(k)});
+   ps.push(b.commit());continue}
+  const pgAnt=SYNC[kT(id)]!==undefined?(JSON.parse(SYNC[kT(id)]).pg||[]).map(x=>x.id):[];
+  const ks=[id,kT(id),...w.pages.filter(p=>!p.__off).map(p=>kP(id,p.id))];
+  for(const k of ks){const v=parteDe(w,k);if(v===undefined)continue;const j=stab(v);if(SYNC[k]===j)continue;
+   const abaNova=k.includes("|p|")&&!pgAnt.includes(k.split("|").slice(2).join("|")); // aba criada agora neste aparelho
+   if(SYNC[k]===undefined&&!abaNova)continue; // nunca lida neste aparelho: não há o que gravar
+   if(!abaNova&&!(SP.un[k]&&SP.have[k])){SP.tmp.add(k);continue} // lê a versão atual antes de gravar (a junção grava depois)
+   if(k===kT(id))pgAnt.forEach(pid=>{if(!w.pages.some(p=>p.id===pid)){const kd=kP(id,pid);ps.push(DB.doc(kPath(kd)).delete());delete SYNC[kd]}}); // abas apagadas
+   ps.push(DB.doc(kPath(k)).set(JSON.parse(j)));SYNC[k]=j;SP.have[k]=1;mexi.push(k)}}
+ // semanas apagadas
+ if(!PONTO){const fora=new Set(Object.keys(SYNC).filter(k=>!k.startsWith("__")).map(kWid).filter(id=>!ids.has(id)));
+  fora.forEach(id=>{const pg=SYNC[kT(id)]!==undefined?(JSON.parse(SYNC[kT(id)]).pg||[]):[];
+   const b=DB.batch();b.delete(DB.doc("semanas/"+id));b.delete(DB.doc(kPath(kT(id))));pg.forEach(p=>b.delete(DB.doc(kPath(kP(id,p.id)))));
+   ps.push(b.commit());Object.keys(SYNC).forEach(k=>{if(kWid(k)===id)delete SYNC[k]})})}
+ if(SP.tmp.size)semSinc()}
 function onWeeks(q){
  if(VIEWJSON)return;if(q.metadata.fromCache&&!ready&&!q.docs.length&&FB)return; // memória vazia: espera o servidor
  if(!FB)clearTimeout(lt);if(FB)WIN.docs=q;
@@ -2583,7 +2736,7 @@ function stNormal(){if(writing||wT)return;
    Se o servidor não responder em 25 s, limpa a memória do Firebase e recarrega — no máximo 1 vez por dia neste aparelho. */
 function reparaTravado(){if(REPARO.ok||VIEWJSON)return;
  let t=0;try{t=+localStorage.getItem("progsem-reparo-t")||0}catch(e){}
- const pend=WIN.docs&&WIN.docs.metadata.hasPendingWrites;
+ const pend=!!wT||writing;
  if(Date.now()-t>864e5&&!pend&&navigator.onLine!==false&&DB){try{localStorage.setItem("progsem-reparo-t",String(Date.now()))}catch(e){}
   setST("Reconectando ao Firebase…");
   const fim=()=>location.reload();setTimeout(fim,5000);
@@ -2637,13 +2790,10 @@ $("bPerfil").title=u?"Conta: "+(u.email||""):"Conta";
   setST("Carregando a programação…");render();
   lt=setTimeout(reparaTravado,25000);
   const negado=e=>{clearTimeout(lt);ready=true;REPARO.ok=true;if(e&&e.code==="permission-denied"){DENIED=true;RO=true;setST("Sem acesso · o e-mail "+(u.email||"")+" não está liberado")}else setST("Os dados do Firebase não puderam ser carregados agora");render()};
-  unsubs.push(fs.collection("semanas").where("ini",">=",winIni()).onSnapshot({includeMetadataChanges:true},q=>{
-   const conf=!q.metadata.fromCache&&!REPARO.ok;if(conf){REPARO.ok=true;clearTimeout(lt)}
-   if(ready&&!q.docChanges().length){if(conf)stNormal();return} // só mudou o estado (servidor confirmou / gravação enviada): não reprocessa
-   onWeeks(q)},negado)); // só da semana passada em diante
+  // as semanas são lidas por aba (semSinc), a partir da lista de semanas em config/semIdx // só da semana passada em diante
   const aposSite=()=>{if(S.site&&S.site.sab!==undefined)SAB=!!S.site.sab;if(S.site&&S.site.dom!==undefined)DOMG=!!S.site.dom;
    if(SYNC.__site!==undefined&&PART.efetivos&&!RO&&!PONTO&&EFET().some(p=>/motorista/i.test(p.cargo||""))){EFET().forEach(p=>{if(/motorista/i.test(p.cargo||""))p.cargo="Operador de Munck"});save()} // cargo renomeado
-   if(WIN.docs)idxAtualiza();rerender();idxMigra()};
+   semSinc();semVer();if(ready)idxAtualiza();rerender();idxMigra()};
   unsubs.push(fs.doc("config/site").onSnapshot(s=>{if(VIEWJSON)return;if(!s.exists){if(SYNC.__site===undefined){SYNC.__site="";aposSite()}return} /* ainda não existe: pode criar */ const v=s.data(),resto=siteResto(v),j=stab(resto);
    if(SYNC.__site===undefined||stab(siteResto(S.site||{}))===SYNC.__site){const keep={};PARTES.forEach(q=>{if(PART[q]==="doc"&&S.site)keep[q]=S.site[q]});S.site=Object.assign(clone(resto),keep)}
    let velho=false;PARTES.forEach(q=>{if(v[q]!==undefined){velho=true;if(PART[q]!=="doc")S.site[q]=clone(v[q])}}); // formato antigo: vale até existir o documento próprio (o documento próprio sempre vence)
