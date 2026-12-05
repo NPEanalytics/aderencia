@@ -1322,9 +1322,9 @@ document.addEventListener("click",async e=>{if(!e.target.closest("[data-pasta]")
 /* Cada PDF abre a janela "Salvar como" na hora do clique; o navegador lembra a última pasta usada.
    Navegadores sem essa janela (Firefox, celular) baixam em Downloads. */
 let DESTINO=null;const limpaNome=n=>n.replace(/[\\/:*?"<>|]+/g,"-").trim();
-async function pedirArquivo(nome){nome=limpaNome(nome);if(!("showSaveFilePicker" in window))return {nome};
- try{const h=await showSaveFilePicker({id:"progsem-pdf",suggestedName:nome,types:[{description:"PDF",accept:{"application/pdf":[".pdf"]}}]});return {h,nome:h.name}}
- catch(e){if(e&&e.name==="AbortError")return null;aviso(`Não foi possível abrir a janela de salvar (${e.message||e.name}). O PDF vai para Downloads.`,null,null,12000);return {nome}}}
+async function pedirArquivo(nome,png){nome=limpaNome(nome);if(!("showSaveFilePicker" in window))return {nome};
+ try{const h=await showSaveFilePicker({id:"progsem-pdf",suggestedName:nome,types:[png?{description:"Imagem PNG",accept:{"image/png":[".png"]}}:{description:"PDF",accept:{"application/pdf":[".pdf"]}}]});return {h,nome:h.name}}
+ catch(e){if(e&&e.name==="AbortError")return null;aviso(`Não foi possível abrir a janela de salvar (${e.message||e.name}). O ${png?"arquivo":"PDF"} vai para Downloads.`,null,null,12000);return {nome}}}
 async function gravarPDF(d,blob){
  if(d.h){try{const w=await d.h.createWritable();await w.write(blob);await w.close();return "PDF salvo: "+d.h.name}
   catch(e){baixar(blob,d.nome);return `Não consegui gravar nessa pasta (${e.message||e.name}). O PDF foi baixado em Downloads: ${d.nome}`}}
@@ -1720,12 +1720,13 @@ async function slaCanvas(){const tb=document.querySelector("#slaBody table");if(
   const pl=parseFloat(f.paddingLeft)||0,pr=parseFloat(f.paddingRight)||0,al=f.textAlign==="right"||f.textAlign==="end"?"right":f.textAlign==="center"?"center":"left";g.textAlign=al;
   g.fillText(t,al==="right"?x+r.width-pr:al==="center"?x+r.width/2:x+pl,y+r.height/2+(bt-bb)/2)})});
  g.restore();g.strokeStyle=cor("line");g.lineWidth=1;rr(P+.5,HT+.5,TB.width-1,TB.height-1,8);g.stroke();return cv}
-async function slaExportar(tipo){const b=$("slaExp");b.disabled=true;b.title="Gerando…";
+async function slaExportar(tipo){const img=tipo==="img",dest=await pedirArquivo(slaNome(img?"png":"pdf"),img);if(!dest)return; // escolhe a pasta e o nome (onde o navegador permite)
+ const b=$("slaExp");b.disabled=true;b.title="Gerando…";
  try{const cv=await slaCanvas();
-  if(tipo==="img"){const bl=await new Promise((ok,ko)=>cv.toBlob(x=>x?ok(x):ko(new Error("não foi possível montar a imagem")),"image/png"));baixar(bl,slaNome("png"));setST("Imagem baixada: "+slaNome("png"))}
+  if(img){const bl=await new Promise((ok,ko)=>cv.toBlob(x=>x?ok(x):ko(new Error("não foi possível montar a imagem")),"image/png"));const m=(await gravarPDF(dest,bl)).replace(/^PDF/,"Imagem").replace("O PDF","A imagem");setST(m);aviso(m,null,null,8000)}
   else{const {jsPDF}=await loadJsPDF(),w=297,h=Math.max(60,w*cv.height/cv.width),doc=new jsPDF({orientation:h>w?"portrait":"landscape",unit:"mm",format:[w,h],compress:true});
    doc.addImage(cv.toDataURL("image/jpeg",.95),"JPEG",0,0,w,w*cv.height/cv.width,undefined,"SLOW");doc.setProperties({title:slaNome("pdf").replace(/\.pdf$/,""),author:"Programação NPE"});
-   const m=await salvarPDF(doc.output("blob"),slaNome("pdf"));setST(m);if(!/não aceitou/.test(m))aviso(m,null,null,8000)}}
+   DESTINO=dest;const m=await salvarPDF(doc.output("blob"),slaNome("pdf"));setST(m);aviso(m,null,null,8000)}}
  catch(e){aviso("Não foi possível exportar: "+(e.message||e),null,null,10000)}
  finally{b.disabled=false;b.title="Exportar"}}
 $("slaExp").onclick=e=>{e.stopPropagation();const m=$("slaMenu");m.hidden=!m.hidden;$("slaExp").setAttribute("aria-expanded",String(!m.hidden))};
