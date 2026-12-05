@@ -495,10 +495,14 @@ footer{padding:0 16px 10px;color:var(--muted);font-size:12px;display:flex;gap:12
 .slat tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
 .slat td.sla{font-weight:700;color:var(--green)}
 .slat td.pc{font-weight:700}
-#pSla h3{justify-content:flex-start;gap:4px}
+#pSla .card{width:min(980px,100%)}#pSla h3{justify-content:flex-start;gap:4px;white-space:nowrap;flex-wrap:wrap;row-gap:8px}
 .slaper{display:inline-flex;align-items:center;gap:6px;margin-left:6px}
 .slacard{margin-left:16px;padding:8px 16px;border-radius:8px;background:var(--teal);color:#fff;font:inherit;display:inline-flex;align-items:center;gap:10px}.slacard b{color:#fff;font-size:20px}
 .slat tr.totp td{border-top:3px double var(--ink);background:var(--bg)}
+.slaexp{margin-left:auto;position:relative;text-transform:none;letter-spacing:0;font-family:inherit}
+.slaicon{border:0;background:none;color:var(--teal);cursor:pointer;padding:6px;border-radius:6px;display:inline-flex;line-height:0}.slaicon:hover{background:var(--bg)}.slaicon:disabled{opacity:.5;cursor:wait}
+.slamenu{position:absolute;right:0;top:calc(100% + 4px);z-index:5;display:flex;flex-direction:column;min-width:130px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);overflow:hidden}.slamenu[hidden]{display:none}
+.slamenu button{border:0;background:none;color:var(--ink);font:500 14px var(--body,inherit);text-align:left;padding:9px 14px;cursor:pointer}.slamenu button:hover{background:var(--bg)}
 .slaseta{border:0;background:none;color:var(--teal);font-size:18px;line-height:1;cursor:pointer;padding:2px 4px;border-radius:4px}.slaseta:hover{background:var(--bg)}
 .panel h3{font-size:18px;color:var(--ink)}
 .panel textarea{width:100%;height:260px;font:12px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px}
@@ -816,7 +820,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
  <div class="expb"><div class="expl" id="expList"></div><div class="expv"><canvas id="expCv" width="1080" height="600"></canvas><div class="note" id="expMeta"></div></div></div>
 </div></div>
 <div class="panel slap" id="pSla"><div class="card">
- <h3>SLA · Período de apuração: <span class="slaper"><button type="button" class="slaseta" id="slaAnt" title="Período anterior" aria-label="Período anterior">◀</button><span id="slaPer"></span><button type="button" class="slaseta" id="slaProx" title="Próximo período" aria-label="Próximo período">▶</button></span><span class="slacard" id="slaCard" title="Aderência SLA do período: total do Cálculo SLA ÷ total de programadas" hidden></span></h3>
+ <h3>SLA · Período de apuração: <span class="slaper"><button type="button" class="slaseta" id="slaAnt" title="Período anterior" aria-label="Período anterior">◀</button><span id="slaPer"></span><button type="button" class="slaseta" id="slaProx" title="Próximo período" aria-label="Próximo período">▶</button></span><span class="slacard" id="slaCard" title="Aderência SLA do período: total do Cálculo SLA ÷ total de programadas" hidden></span><span class="slaexp"><button type="button" class="slaicon" id="slaExp" title="Exportar" aria-label="Exportar" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1zM4 17a1 1 0 0 1 1 1v1h14v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/></svg></button><span class="slamenu" id="slaMenu" hidden><button type="button" data-slaexp="pdf">PDF</button><button type="button" data-slaexp="img">Imagem</button></span></span></h3>
  <div id="slaBody"></div>
  <div class="row"><button class="pb pri" data-close type="button">Fechar</button></div>
 </div></div>
@@ -1691,6 +1695,42 @@ function renderSLA(){
  if(L.some(x=>!x.carr))t+=lin("Total do período",tg,"tot totp");
  if(falta)t+=`<tr><td colspan="${NC}" class="note">Carregando outras semanas do período…</td></tr>`;
  $("slaBody").innerHTML=t+"</tbody></table>"}
+/* Exportar o SLA (PDF ou imagem): desenha a tabela que está na tela num canvas, célula por célula, com as mesmas cores */
+const slaNome=ext=>{const ini=perIniDe(SLAFIM);return limpaNome(`SLA ${ddmm(ini).replace("/","-")} a ${ddmm(SLAFIM).replace("/","-")}-${SLAFIM.slice(0,4)}.${ext}`)};
+async function slaCanvas(){const tb=document.querySelector("#slaBody table");if(!tb)throw new Error("não há semanas neste período");
+ const K=2,P=24,TB=tb.getBoundingClientRect(),W0=Math.ceil(TB.width)+2*P,HT=64,H0=HT+Math.ceil(TB.height)+P;
+ const cv=document.createElement("canvas");cv.width=W0*K;cv.height=H0*K;const g=cv.getContext("2d");g.scale(K,K);
+ const css=getComputedStyle(document.documentElement),cor=k=>css.getPropertyValue("--"+k).trim(),bf=getComputedStyle(tb).fontFamily;
+ const vazio=c=>!c||c==="transparent"||/rgba\(.*,\s*0\)$/.test(c);
+ g.fillStyle=cor("card")||"#fff";g.fillRect(0,0,W0,H0);
+ const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+ // cabeçalho: título e período à esquerda, card do total à direita
+ const h3=$("pSla").querySelector("h3"),hf=getComputedStyle(h3);g.textBaseline="middle";
+ g.fillStyle=hf.color;g.font=`${hf.fontWeight} 17px ${hf.fontFamily}`;const tit=("SLA · Período de apuração: "+$("slaPer").textContent).toUpperCase();g.fillText(tit,P,HT/2);
+ if(!$("slaCard").hidden){const lb="TOTAL DO PERÍODO",v=$("slaCard").querySelector("b").textContent;g.font=`${hf.fontWeight} 17px ${hf.fontFamily}`;const w1=g.measureText(lb).width;g.font=`700 22px ${hf.fontFamily}`;const w2=g.measureText(v).width;
+  const cw=w1+w2+44,cx=W0-P-cw;g.fillStyle=cor("teal");rr(cx,HT/2-20,cw,40,8);g.fill();g.fillStyle="#fff";g.font=`${hf.fontWeight} 17px ${hf.fontFamily}`;g.fillText(lb,cx+16,HT/2);g.font=`700 22px ${hf.fontFamily}`;g.fillText(v,cx+28+w1,HT/2)}
+ // tabela
+ g.save();g.translate(P,HT);rr(0,0,TB.width,TB.height,8);g.clip();
+ [...tb.rows].forEach(tr=>{const rb=getComputedStyle(tr).backgroundColor;[...tr.cells].forEach(c=>{const r=c.getBoundingClientRect(),x=r.left-TB.left,y=r.top-TB.top,f=getComputedStyle(c);
+  const bg=vazio(f.backgroundColor)?(vazio(rb)?"":rb):f.backgroundColor;if(bg){g.fillStyle=bg;g.fillRect(x,y,r.width,r.height)}
+  const bt=parseFloat(f.borderTopWidth)||0,bb=parseFloat(f.borderBottomWidth)||0;
+  if(bt){g.fillStyle=f.borderTopColor;if(f.borderTopStyle==="double"){g.fillRect(x,y,r.width,1);g.fillRect(x,y+bt-1,r.width,1)}else g.fillRect(x,y,r.width,bt)}
+  if(bb){g.fillStyle=f.borderBottomColor;g.fillRect(x,y+r.height-bb,r.width,bb)}
+  const t=c.textContent.trim();if(!t)return;g.fillStyle=f.color;g.font=`${f.fontStyle} ${f.fontWeight} ${f.fontSize} ${f.fontFamily||bf}`;
+  const pl=parseFloat(f.paddingLeft)||0,pr=parseFloat(f.paddingRight)||0,al=f.textAlign==="right"||f.textAlign==="end"?"right":f.textAlign==="center"?"center":"left";g.textAlign=al;
+  g.fillText(t,al==="right"?x+r.width-pr:al==="center"?x+r.width/2:x+pl,y+r.height/2+(bt-bb)/2)})});
+ g.restore();g.strokeStyle=cor("line");g.lineWidth=1;rr(P+.5,HT+.5,TB.width-1,TB.height-1,8);g.stroke();return cv}
+async function slaExportar(tipo){const b=$("slaExp");b.disabled=true;b.title="Gerando…";
+ try{const cv=await slaCanvas();
+  if(tipo==="img"){const bl=await new Promise((ok,ko)=>cv.toBlob(x=>x?ok(x):ko(new Error("não foi possível montar a imagem")),"image/png"));baixar(bl,slaNome("png"));setST("Imagem baixada: "+slaNome("png"))}
+  else{const {jsPDF}=await loadJsPDF(),w=297,h=Math.max(60,w*cv.height/cv.width),doc=new jsPDF({orientation:h>w?"portrait":"landscape",unit:"mm",format:[w,h],compress:true});
+   doc.addImage(cv.toDataURL("image/jpeg",.95),"JPEG",0,0,w,w*cv.height/cv.width,undefined,"SLOW");doc.setProperties({title:slaNome("pdf").replace(/\.pdf$/,""),author:"Programação NPE"});
+   const m=await salvarPDF(doc.output("blob"),slaNome("pdf"));setST(m);if(!/não aceitou/.test(m))aviso(m,null,null,8000)}}
+ catch(e){aviso("Não foi possível exportar: "+(e.message||e),null,null,10000)}
+ finally{b.disabled=false;b.title="Exportar"}}
+$("slaExp").onclick=e=>{e.stopPropagation();const m=$("slaMenu");m.hidden=!m.hidden;$("slaExp").setAttribute("aria-expanded",String(!m.hidden))};
+$("slaMenu").onclick=e=>{const b=e.target.closest("[data-slaexp]");if(!b)return;$("slaMenu").hidden=true;$("slaExp").setAttribute("aria-expanded","false");slaExportar(b.dataset.slaexp)};
+document.addEventListener("click",e=>{if(!e.target.closest||!e.target.closest(".slaexp"))$("slaMenu").hidden=true});
 /* ---------- Programação diária ----------
    Puxa da programação semanal as atividades marcadas no dia escolhido (padrão: hoje).
    "+ Atividade extra" grava na seção Oportunidades/Extra da semana, marcada nesse dia.
