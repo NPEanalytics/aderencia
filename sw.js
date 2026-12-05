@@ -1,6 +1,6 @@
 // Service worker da Programação Semanal NPE
 // Ao alterar qualquer arquivo do app, aumente a versão abaixo para forçar a atualização.
-const VERSAO = 'programacao-npe-v195';
+const VERSAO = 'programacao-npe-v196';
 const CACHE_APP = VERSAO + '-app';
 const CACHE_EXT = VERSAO + '-ext';
 
@@ -22,7 +22,6 @@ const EXTERNOS = [
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js',
-  'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js',
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
   'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'
 ];

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://www.google.com https://cdn.sheetjs.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.google.com https://www.gstatic.com https://cdn.sheetjs.com https://cdnjs.cloudflare.com; frame-src https://aderenciapacrec.firebaseapp.com https://www.google.com https://recaptcha.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://cdn.sheetjs.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://cdn.sheetjs.com https://cdnjs.cloudflare.com; frame-src https://aderenciapacrec.firebaseapp.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Programação Semanal | NPE</title>
 <script>try{var t=localStorage.getItem('progsem-tema');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -17,21 +17,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
-// Inicia o Firebase e liga o App Check (reCAPTCHA v3). A chave do site é pública.
-// Se o App Check falhar, o app segue funcionando (a exigência só vale quando "Aplicar" for ativado no console).
+// Inicia o Firebase (sem App Check/reCAPTCHA: a segurança fica nas regras do Firestore, que exigem login).
 window.npeInitFB=function(){
- if(!firebase.apps.length){
-  firebase.initializeApp(window.FIREBASE_CONFIG);
-  try{
-   if(firebase.appCheck){
-    if(location.hostname==='localhost'||location.hostname==='127.0.0.1'){self.FIREBASE_APPCHECK_DEBUG_TOKEN=true}
-    firebase.appCheck().activate('6LfX0D4uAAAAAJjAtBLNQWlbJO8AIHqQFGBRF948',true);
-   }
-  }catch(e){try{console.warn('App Check não iniciou',e)}catch(_){}}
- }
+ if(!firebase.apps.length)firebase.initializeApp(window.FIREBASE_CONFIG);
 };
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap">

@@ -92,7 +92,7 @@ ANÁLISE → PLANEJAMENTO → IMPLEMENTAÇÃO → TESTES → COMMIT → PUSH →
 
 ## Pendências do responsável (auxiliar quando ele pedir; feitas no console, não no código)
 Ao ser pedido auxílio com segurança, guiar passo a passo e lembrar também do item 4:
-1. **App Check obrigatório**: Firebase Console → App Check → Cloud Firestore e Authentication → "Aplicar (Enforce)". Antes, conferir que o site atualizado está no ar e testar login no PC, no celular (PIN) e no `?ponto`.
+1. **App Check/reCAPTCHA removido do site** (a pedido do responsável, 05/12/2026: o reCAPTCHA dava erro 400 e bloqueava tudo). No console, App Check do Cloud Firestore e do Authentication deve ficar **Desaplicado (Unenforce)**; se for "Aplicar", o site para de carregar.
 2. **Restringir a chave da API**: Google Cloud Console → APIs e serviços → Credenciais → chave do navegador → Restrições de aplicativo → Referenciadores HTTP (domínio do site, `aderenciapacrec.firebaseapp.com/*`, `aderenciapacrec.web.app/*`). Não muda nada no site.
 3. **Sem login, nada**: as regras do Firestore não devem ter `allow read` ou `allow write` sem `request.auth != null` (todas as coleções exigem login: planejador, ponto ou colaborador).
 4. **Setas desligadas**: apagar das regras o bloco `match /presenca/{id}` (o site não usa mais).
