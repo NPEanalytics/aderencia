@@ -1072,18 +1072,19 @@ async function enviarFotos(files,pid,k){
    await idbReq("readwrite",st=>st.put(v))}
   catch(e){setST("Não foi possível anexar a foto: "+(e&&e.name==="QuotaExceededError"?"o armazenamento deste navegador está cheio":(e.message||e)));return}}
  setST(NUVEM()&&!nf0?(files.length>1?`${files.length} fotos anexadas · visíveis para todos`:"Foto anexada · visível para todos"):(files.length>1?`${files.length} fotos anexadas (salvas neste aparelho)`:"Foto anexada (salva neste aparelho)")+(NUVEM()?" · não foi possível enviar ao banco agora; tento de novo depois":""));await carregarFotos()}
-/* coluna Foto da semanal: ao passar o mouse, abre as fotos em pop-up (miniatura na hora; troca pela foto inteira quando carrega) */
+/* coluna Foto da semanal: ao passar o mouse sobre uma miniatura, abre SÓ aquela foto em pop-up ("+N" abre as restantes) (miniatura na hora; troca pela foto inteira quando carrega) */
 (()=>{let pop=null,cur=null,t=null;const POPC={};
  const esconde=()=>{cur=null;clearTimeout(t);if(pop){pop.classList.remove("on")}};
  const posiciona=td=>{const r=td.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;let x=r.left,y=r.bottom+6;
   if(x+pw>innerWidth-8)x=innerWidth-8-pw;if(y+ph>innerHeight-8)y=r.top-6-ph;pop.style.left=Math.max(8,x)+"px";pop.style.top=Math.max(8,y)+"px"};
- document.addEventListener("mouseover",e=>{const td=e.target.closest&&e.target.closest("td[data-fpop]");if(!td){if(cur&&!(e.target.closest&&e.target.closest("#fpop")))esconde();return}
-  if(td===cur)return;cur=td;clearTimeout(t);t=setTimeout(()=>{if(cur!==td)return;const a=fotosProg(td.dataset.fpop);if(!a.length)return;
+ document.addEventListener("mouseover",e=>{const cl=s=>e.target.closest&&e.target.closest(s),td=cl("td[data-fpop]"),el=td&&cl("[data-foto-ver]");if(!el){if(cur&&!cl("#fpop"))esconde();return}
+  if(el===cur)return;cur=el;clearTimeout(t);t=setTimeout(()=>{if(cur!==el)return;const a=fotosProg(td.dataset.fpop);if(!a.length)return;
    if(!pop){pop=document.createElement("div");pop.id="fpop";document.body.append(pop)}
-   const L=a.slice(0,4);pop.className=L.length===1?"um":"";
-   pop.innerHTML=L.map((f,i)=>`<figure><img data-pid="${esc(f.id)}" src="${POPC[f.id]||(String(f.thumb||"").startsWith("data:image/")?f.thumb:"")}" alt="">${a.length>1?`<figcaption>${i===0?"1ª · vai para a diária":(i+1)+"ª"}</figcaption>`:""}</figure>`).join("")+(a.length>4?`<figure><figcaption>+${a.length-4} fotos</figcaption></figure>`:"");
-   posiciona(td);requestAnimationFrame(()=>pop.classList.add("on"));
-   L.forEach(f=>{if(POPC[f.id])return;fotoReg(f.id).then(v=>{if(v&&String(v.data||"").startsWith("data:image/")){POPC[f.id]=v.data;const im=pop.querySelector(`img[data-pid="${CSS.escape(f.id)}"]`);if(im){im.src=v.data;if(cur===td)posiciona(td)}}}).catch(()=>{})})},180)});
+   const ix=el.classList.contains("fmais")?a.slice(2).map((_,k)=>k+2):[a.findIndex(f=>f.id===el.dataset.fotoVer)].filter(k=>k>=0);if(!ix.length)return;
+   const L=ix.map(k=>a[k]);pop.className=L.length===1?"um":"";
+   pop.innerHTML=L.map((f,j)=>{const i=ix[j];return `<figure><img data-pid="${esc(f.id)}" src="${POPC[f.id]||(String(f.thumb||"").startsWith("data:image/")?f.thumb:"")}" alt="">${a.length>1?`<figcaption>${i===0?"1ª · vai para a diária":(i+1)+"ª"}</figcaption>`:""}</figure>`}).join("");
+   posiciona(el);requestAnimationFrame(()=>pop.classList.add("on"));
+   L.forEach(f=>{if(POPC[f.id])return;fotoReg(f.id).then(v=>{if(v&&String(v.data||"").startsWith("data:image/")){POPC[f.id]=v.data;const im=pop.querySelector(`img[data-pid="${CSS.escape(f.id)}"]`);if(im){im.src=v.data;if(cur===el)posiciona(el)}}}).catch(()=>{})})},180)});
  document.addEventListener("scroll",esconde,true);document.addEventListener("click",esconde,true)})();
 let fotoAtual=null;
 async function verFoto(id){
