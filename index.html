@@ -2017,7 +2017,10 @@ const cargoBase=c=>{const t=String(c||"").trim();if(/^t[ée]cnico\b/i.test(t)&&/
  if(/munck/i.test(t))return "Operador de Munck";
  return t.split(/\s+/)[0]||"Sem cargo"};
 function grupos(ps){const m=new Map();[...ps].sort((a,b)=>(a.nome||"").localeCompare(b.nome||"","pt-BR")).forEach(p=>{const g=cargoBase(p.cargo);if(!m.has(g))m.set(g,[]);m.get(g).push(p)});
- return [...m.entries()].sort((a,b)=>a[0]==="Sem cargo"?1:b[0]==="Sem cargo"?-1:a[0].localeCompare(b[0],"pt-BR"))}
+ return [...m.entries()].sort((a,b)=>a[0]==="Sem cargo"?1:b[0]==="Sem cargo"?-1:ordFun(a[0])-ordFun(b[0])||a[0].localeCompare(b[0],"pt-BR"))}
+// ordem das funções no painel do efetivo; função nova (fora da lista) vai depois das conhecidas, antes de "Férias"
+const ORDFUN=[/^encarregad/,/^soldad/,/^caldeireir/,/^mecanic/,/^ajudant/,/munck|munk/,/^eletricist/,/^supervisor/,/^pintor/,/seguranca/,/^analista/];
+const ordFun=c=>{const t=semAc(c),i=ORDFUN.findIndex(r=>r.test(t));return i<0?ORDFUN.length:i};
 function alocar(id,uid,de){const sd=semanaDoDia(DIA);if(!sd||RO||sd.d>6)return;if(de===uid)return;snap();const al=alocDia(sd.w,sd.d,true);
  if(uid===AUS){Object.keys(al).forEach(k=>{al[k]=al[k].filter(x=>x!==id);if(!al[k].length)delete al[k]}); // ausente sai de todas as atividades do dia
   const a=ausDia(sd.w,sd.d,true);if(!a.includes(id))a.push(id);SELP=null;save();render();return}
