@@ -1082,7 +1082,7 @@ async function enviarFotos(files,pid,k){
    if(!pop){pop=document.createElement("div");pop.id="fpop";document.body.append(pop)}
    const ix=el.classList.contains("fmais")?a.slice(2).map((_,k)=>k+2):[a.findIndex(f=>f.id===el.dataset.fotoVer)].filter(k=>k>=0);if(!ix.length)return;
    const L=ix.map(k=>a[k]);pop.className=L.length===1?"um":"";
-   pop.innerHTML=L.map((f,j)=>{const i=ix[j];return `<figure><img data-pid="${esc(f.id)}" src="${POPC[f.id]||(String(f.thumb||"").startsWith("data:image/")?f.thumb:"")}" alt="">${a.length>1?`<figcaption>${i===0?"1ª · vai para a diária":(i+1)+"ª"}</figcaption>`:""}</figure>`}).join("");
+   pop.innerHTML=L.map(f=>{return `<figure><img data-pid="${esc(f.id)}" src="${POPC[f.id]||(String(f.thumb||"").startsWith("data:image/")?f.thumb:"")}" alt=""></figure>`}).join("");
    posiciona(el);requestAnimationFrame(()=>pop.classList.add("on"));
    L.forEach(f=>{if(POPC[f.id])return;fotoReg(f.id).then(v=>{if(v&&String(v.data||"").startsWith("data:image/")){POPC[f.id]=v.data;const im=pop.querySelector(`img[data-pid="${CSS.escape(f.id)}"]`);if(im){im.src=v.data;if(cur===el)posiciona(el)}}}).catch(()=>{})})},180)});
  document.addEventListener("scroll",esconde,true);document.addEventListener("click",esconde,true)})();
