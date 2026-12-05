@@ -497,6 +497,7 @@ footer{padding:0 16px 10px;color:var(--muted);font-size:12px;display:flex;gap:12
 #pSla h3{justify-content:flex-start;gap:4px}
 .slaper{display:inline-flex;align-items:center;gap:6px;margin-left:6px}
 .slacard{margin-left:14px;padding:4px 12px;border:1px solid var(--line,#d7dce3);border-radius:8px;background:var(--bg);font-size:13px;letter-spacing:0;text-transform:none;font-weight:600}.slacard b{color:var(--green);font-size:17px;margin-left:6px}
+.slat tr.totp td{border-top:3px double var(--ink);background:var(--bg)}
 .slaseta{border:0;background:none;color:var(--teal);font-size:18px;line-height:1;cursor:pointer;padding:2px 4px;border-radius:4px}.slaseta:hover{background:var(--bg)}
 .panel h3{font-size:18px;color:var(--ink)}
 .panel textarea{width:100%;height:260px;font:12px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px}
@@ -1680,11 +1681,13 @@ function renderSLA(){
  const NC=7; // Aderência SLA = SLA ÷ programadas
  const lin=(nome,a,cls)=>{const sla=a.ex+a.nv;return `<tr class="${cls||""}"><td>${esc(nome)}</td><td>${a.prog}</td><td>${a.ex}</td><td>${a.nv}</td><td>${a.nn}</td><td class="sla">${sla}</td><td class="sla">${a.prog?pct(sla/a.prog):"—"}</td></tr>`};
  let t=`<table class="slat"><thead><tr><th>Semana / página</th><th>Programadas</th><th>Executadas</th><th>Não exec. Vale</th><th>Não exec. NPE</th><th>Cálculo SLA</th><th>Aderência SLA</th></tr></thead><tbody>`;
+ const tg=SLA0(); // total do período (todas as semanas)
  L.forEach(x=>{const fim=addDays(x.ini,5),tot=SLA0(),pn=Object.keys(x.pags).sort();
   pn.forEach(k=>Object.keys(tot).forEach(c=>tot[c]+=x.pags[k][c]||0));
   t+=`<tr class="per"><td colspan="${NC}">Semana ${x.n} · ${ddmm(x.ini)}/${x.ini.slice(0,4)} a ${ddmm(fim)}/${fim.slice(0,4)}${x.hist?" · semana já apagada (totais guardados)":""}</td></tr>`;
   if(x.carr){t+=`<tr><td colspan="${NC}" class="note">Carregando…</td></tr>`;return}
-  pn.forEach(k=>t+=lin(k,x.pags[k]));if(pn.length>1)t+=lin("Total da semana",tot,"tot")});
+  pn.forEach(k=>t+=lin(k,x.pags[k]));if(pn.length>1)t+=lin("Total da semana",tot,"tot");Object.keys(tg).forEach(c=>tg[c]+=tot[c])});
+ if(L.some(x=>!x.carr))t+=lin("Total do período",tg,"tot totp");
  if(falta)t+=`<tr><td colspan="${NC}" class="note">Carregando outras semanas do período…</td></tr>`;
  $("slaBody").innerHTML=t+"</tbody></table>"}
 /* ---------- Programação diária ----------
