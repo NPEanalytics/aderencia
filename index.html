@@ -391,6 +391,34 @@ header{background:var(--head);color:#fff}
 #diaria{padding-block:14px}
 body:not(.vdiaria) #diaria{display:none}
 body.vdiaria #main,body.vdiaria .tabbar,body.vdiaria .wtabs,body.vdiaria .hist{display:none}
+body:not(.vmensal) #mensal{display:none}
+body.vmensal #main,body.vmensal .tabbar,body.vmensal .wtabs,body.vmensal .hist{display:none}
+/* Programação mensal: em construção (animação simples) */
+.obra{max-width:560px;margin:40px auto;text-align:center;padding:28px 24px}
+.obra h2{margin:6px 0 4px;font:700 22px var(--disp);color:var(--teal);letter-spacing:.04em;text-transform:uppercase}
+.obra-t{margin:0 0 6px;font-size:18px;font-weight:600;color:var(--ink)}
+.obra-svg{width:min(320px,100%);height:auto;display:block;margin:0 auto}
+.obra-chao{stroke:var(--grid);stroke-width:3;stroke-linecap:round}
+.obra-grua{fill:#f2b705}.obra-grua path{fill:#e09b00}
+.obra-cabo{stroke:var(--muted);stroke-width:1.5}
+.obra-carro>rect{fill:var(--teal)}.obra-gancho path{fill:var(--muted)}
+.obra-b{fill:var(--teal);stroke:#fff;stroke-width:1.5}
+.obra-cone path{fill:#f26b1d}
+.obra-carro{animation:obraCarro 4s ease-in-out infinite alternate}
+.obra-gancho{transform-origin:0 46px;animation:obraBalanca 1.6s ease-in-out infinite alternate}
+.obra-b1,.obra-b2,.obra-b3{transform-box:fill-box;transform-origin:50% 100%;animation:obraPop 4s ease-in-out infinite}
+.obra-b2{animation-delay:.5s}.obra-b3{animation-delay:1s}
+.obra-cone{transform-box:fill-box;transform-origin:50% 100%;animation:obraPula 1.2s ease-in-out infinite}
+.obra-dots i{font-style:normal;display:inline-block;animation:obraPonto 1.2s infinite}.obra-dots i:nth-child(2){animation-delay:.2s}.obra-dots i:nth-child(3){animation-delay:.4s}
+.obra-bar{height:8px;border-radius:8px;background:var(--bg);overflow:hidden;margin:16px auto 0;max-width:300px}
+.obra-bar span{display:block;height:100%;width:40%;border-radius:8px;background:repeating-linear-gradient(45deg,#f2b705 0 10px,#1e212e 10px 20px);animation:obraBarra 2.4s ease-in-out infinite}
+@keyframes obraCarro{from{transform:translateX(110px)}to{transform:translateX(225px)}}
+@keyframes obraBalanca{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@keyframes obraPop{0%,10%{transform:scale(0)}25%{transform:scale(1.15)}32%,85%{transform:scale(1)}100%{transform:scale(0)}}
+@keyframes obraPula{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes obraPonto{0%,60%,100%{opacity:.2;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
+@keyframes obraBarra{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){.obra *{animation:none!important}}
 .ttl [contenteditable]{outline:1px dashed #fff8;outline-offset:1px}
 .hact{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin-left:auto}
 .wsel label{display:block;font-size:11px;font-weight:600;margin-bottom:2px}
@@ -722,6 +750,20 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 <div id="efv" hidden><div class="efv-top"><div class="brand"><img src="imagens/npelogob.png" alt="NPE"></div><span class="efv-t">Programação</span><button type="button" id="efvSair" hidden>Sair</button></div><div id="efvC"></div></div>
 <!-- Programação diária: ainda sem dados (só a estrutura da página) -->
 <section class="wrap" id="diaria"></section>
+<!-- Programação mensal: em construção -->
+<section class="wrap" id="mensal"><div class="card obra">
+ <svg class="obra-svg" viewBox="0 0 320 200" role="img" aria-label="Guindaste montando blocos">
+  <line x1="10" y1="186" x2="310" y2="186" class="obra-chao"/>
+  <g class="obra-grua"><rect x="56" y="40" width="10" height="146"/><rect x="40" y="32" width="210" height="8"/><rect x="20" y="40" width="26" height="14"/><path d="M61 32 L61 14 L72 32 Z"/></g>
+  <g class="obra-carro"><rect x="-8" y="40" width="16" height="6" rx="1"/><line x1="0" y1="46" x2="0" y2="96" class="obra-cabo"/><g class="obra-gancho"><path d="M-4 96 h8 v5 a4 4 0 1 1 -8 0z"/><rect x="-14" y="104" width="28" height="18" rx="2" class="obra-b obra-b0"/></g></g>
+  <rect x="200" y="166" width="30" height="20" rx="2" class="obra-b obra-b1"/><rect x="232" y="166" width="30" height="20" rx="2" class="obra-b obra-b2"/><rect x="216" y="144" width="30" height="20" rx="2" class="obra-b obra-b3"/>
+  <g class="obra-cone"><path d="M110 186 l9 -26 h4 l9 26z"/><rect x="113" y="174" width="16" height="4" fill="#fff"/></g>
+ </svg>
+ <h2>Programação mensal</h2>
+ <p class="obra-t">Página em construção<span class="obra-dots"><i>.</i><i>.</i><i>.</i></span></p>
+ <p class="note">Nossa equipe está montando esta tela. Em breve, novidades por aqui! 🚧</p>
+ <div class="obra-bar"><span></span></div>
+</div></section>
 <div id="ponto" hidden><div class="pt-top"><img src="imagens/npelogob.png" alt="NPE"><b>Carregar efetivo</b><button type="button" class="pb" id="ptSair" hidden>Sair</button></div>
  <div class="pt-card" id="ptLogin"><h3>Entrar</h3><label>Usuário<input id="ptEmail" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
   <label>Senha<input id="ptSenha" type="password" autocomplete="current-password"></label><button type="button" class="pb pri" id="ptEntrar">Entrar</button><div class="msg" id="ptMsgL"></div></div>
@@ -792,8 +834,9 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 <aside class="sidenav" id="side" aria-label="Menu" hidden>
  <div class="sideh"><b>Menu</b><button class="sidex" id="sideX" type="button" aria-label="Fechar menu">×</button></div>
  <nav class="sidel">
-  <button type="button" data-view="semanal">Programação semanal</button>
   <button type="button" data-view="diaria">Programação diária</button>
+  <button type="button" data-view="semanal">Programação semanal</button>
+  <button type="button" data-view="mensal">Programação mensal</button>
  </nav>
 </aside>
 <div class="wtabs" id="wtabs" role="tablist" aria-label="Semanas"></div>
@@ -2501,10 +2544,10 @@ $("dxOk").onclick=()=>{const desc=$("dxDesc").value.trim();if(!desc){$("dxMsg").
  let s=pr.secoes.find(x=>x.extra||/oportunidade|extra/i.test(x.nome));if(!s){s={nome:"Oportunidades/Extra",linhas:[],extra:true};pr.secoes.push(s)}
  const r=novaLinha();r.desc=desc;r.nota=$("dxNota2").value.trim();r.ativo=$("dxAtivo").value.trim();r.site=$("dxSite").value.trim();r.lider=$("dxLider").value.trim();r.dias[sd.d]=1;
  s.linhas.push(r);norm(sd.w);close();save();render();aviso("Atividade extra adicionada em "+s.nome+" ("+ddmm(DIA)+").")};
-/* menu lateral: Programação semanal (a de sempre) e Programação diária */
-let VIEW="semanal";try{if(localStorage.getItem("progsem-view")==="diaria")VIEW="diaria"}catch(e){}
+/* menu lateral: Programação diária, semanal (a de sempre) e mensal (em construção) */
+let VIEW="semanal";try{const v=localStorage.getItem("progsem-view");if(v==="diaria"||v==="mensal")VIEW=v}catch(e){}
 function setMenu(o){$("side").hidden=!o;$("sideBg").hidden=!o;$("bMenu").setAttribute("aria-expanded",String(o))}
-function setView(v,inicio){VIEW=v;document.body.classList.toggle("vdiaria",v==="diaria");try{localStorage.setItem("progsem-view",v)}catch(e){}
+function setView(v,inicio){VIEW=v;document.body.classList.toggle("vdiaria",v==="diaria");document.body.classList.toggle("vmensal",v==="mensal");try{localStorage.setItem("progsem-view",v)}catch(e){}
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
  if(!inicio)render()}
 $("bMenu").onclick=()=>setMenu($("side").hidden);$("sideX").onclick=()=>setMenu(false);$("sideBg").onclick=()=>setMenu(false);
@@ -2668,7 +2711,7 @@ function semQuero(){const D=new Set();if(!FB||!FBU||DENIED||VIEWJSON||!DB)return
  const aba=(w,p)=>{if(w&&p&&!SP.old[wid(w)]&&!ehNova(wid(w)))D.add(kP(wid(w),p.id))};
  if(S.semanas.length){
   if(PONTO||VIEW==="diaria"){const sd=semanaDoDia(DIA);if(sd&&!SP.old[wid(sd.w)]){D.add(wid(sd.w));if(!PONTO)aba(sd.w,progDe(sd.w))}}
-  else{const w=W(),p=w.pages[curIdx()];aba(w,p);if(p&&p.tipo==="aderencia")aba(w,progDe(w))}
+  else if(VIEW!=="mensal"){const w=W(),p=w.pages[curIdx()];aba(w,p);if(p&&p.tipo==="aderencia")aba(w,progDe(w))}
   if($("pSla").classList.contains("open"))S.semanas.forEach(w=>{aba(w,progDe(w));w.pages.forEach(p=>{if(p.tipo==="aderencia")aba(w,p)})})}
  SP.tmp.forEach(k=>D.add(k));
  return D}
