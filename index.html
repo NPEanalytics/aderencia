@@ -287,8 +287,8 @@ header{background:var(--head);color:#fff}
 .pes.fig .ffoto{display:flex;align-items:flex-end;justify-content:center;aspect-ratio:1/1;border-radius:6px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#eceff6 0%,#bbc1da 100%);color:#616a8d}
 .pes.fig .ffoto img{width:100%;height:100%;object-fit:cover;pointer-events:none}
 /* compartilhado (no dia): foto mais baixa e tarja amarela embaixo dela; a cartinha mantém o tamanho */
-.fig.comp .ffoto{aspect-ratio:1/.74}.fig .ftarja{display:none}
-.fig.comp .ftarja{display:block;margin-top:3px;background:#ffeb00;color:#1e212e;border:1px solid #c9b800;border-radius:4px;text-align:center;font:700 9px var(--disp);letter-spacing:0;text-transform:uppercase;padding:3px 1px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.fig.comp .ffoto{align-items:flex-start}.fig.comp .ffoto img{height:calc(100% - 22px)}.fig.comp .ffoto svg{width:56%;margin:4% 0 0}.fig .ftarja{display:none} /* a tarja ocupa a parte de baixo da foto: a cartinha fica do mesmo tamanho */
+.fig.comp .ftarja{display:block;position:relative;z-index:1;height:19px;margin-top:-19px;box-sizing:border-box;background:#ffeb00;color:#1e212e;border:1px solid #c9b800;border-radius:4px;text-align:center;font:700 9px var(--disp);letter-spacing:0;text-transform:uppercase;padding:3px 1px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:clip}
 .pecomp{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 2px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
 .pecomp small{display:block;font-weight:400;color:var(--muted)}
 .tgl{position:relative;flex:none;width:46px;height:26px}.tgl input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
