@@ -1186,7 +1186,7 @@ function modeloExp(p){
   x.exec=x.its.filter(i=>x.tipo==="prog"?st(i.k).feito===true:xs(i.k)===true).length;x.nao=x.its.filter(i=>x.tipo==="prog"?st(i.k).feito===false:xs(i.k)===false).length;x.tot=x.its.length;
   const e=p.exp[x.g]||{};x.st=EST[e.st]?e.st:"";x.off=!!e.off;x.lay=e.lay||""});
  const exN=L.filter(i=>st(i.k).feito===true).length,prog=L.length,xDone=XA.filter(i=>xs(i.k)===true).length,v=prog?exN/prog:0;
- let a=0;const Z=ZONES(),lv=Z.find(z=>(a+=z[1])>=v-1e-9)||Z[3];
+ let a=0;const Z=ZONES(),lv=Z.find(z=>(a+=z[1])>Math.round(v*1000)/1000+1e-9)||Z[3]; // limite pertence à faixa de cima: 40% Ruim, 70% Médio, 90% Bom
  const on=G.filter(x=>!x.off),cont={ok:0,and:0,fab:0};on.forEach(x=>{if(x.st)cont[x.st]++});
  return {p,w,G,on,prog,exN,naoN:prog-exN,extN:xDone+p.extrasItens.length,v,lv,cont,nome:p.nome.replace(/^ader[eê]ncia\s*/i,"")||p.nome}}
 function expLista(){
@@ -1438,7 +1438,7 @@ function renderAder(p,P){
  const XA=extrasAuto(p);
  const xs=i=>p.extStatus[i.k],xDone=XA.filter(i=>xs(i)===true).length,xNo=XA.filter(i=>xs(i)===false).length,xPend=XA.length-xDone-xNo;
  const prog=L.length,exN=ex.length,naoN=prog-exN,extN=xDone+p.extrasItens.length,v=prog?exN/prog:0; // mesma lógica da planilha: F4=D4-E4, H4=E4/D4
- let a=0;const Z=ZONES(),lv=Z.find(z=>(a+=z[1])>=v-1e-9)||Z[3];
+ let a=0;const Z=ZONES(),lv=Z.find(z=>(a+=z[1])>Math.round(v*1000)/1000+1e-9)||Z[3]; // limite pertence à faixa de cima: 40% Ruim, 70% Médio, 90% Bom
  const npe=nx.filter(i=>st(i.k).resp==="NPE").length,vale=nx.filter(i=>st(i.k).resp==="VALE").length;
  const pc=[["Total programadas",prog,C.navy],["Executadas",exN,C.lgreen],["Não executadas",naoN,C.red],["Extras",extN,C.amber],["Total executado",exN+extN,C.green]];
  const btnX=(k,val,txt,on,cls)=>`<button type="button" class="sg2 ${cls}${on?" on":""}" data-a="xst" data-v="${k}~${val}" aria-pressed="${on}">${txt}</button>`;
