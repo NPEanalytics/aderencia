@@ -399,7 +399,7 @@ header{background:var(--head);color:#fff}
 .pt-top{display:flex;align-items:center;gap:12px;background:#324587;color:#fff;padding:12px 16px}.pt-top img{height:34px}.pt-top b{flex:1;font:700 18px var(--disp,inherit);letter-spacing:.04em;text-transform:uppercase}
 .pt-card{max-width:420px;margin:24px auto 0;background:var(--card,#fff);border-radius:12px;padding:18px;display:grid;gap:12px;box-shadow:0 2px 10px rgba(20,30,70,.1)}.pt-card[hidden]{display:none}
 .pt-card h3{margin:0}.pt-card label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}.pt-card input{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
-.pt-card .pb{padding:11px;font-size:15px}html.ponto-on .panel{z-index:160}html.ponto-on #toast{z-index:170}html.ponto-on body>header,html.ponto-on body>.tabbar,html.ponto-on body>main,html.ponto-on body>footer,html.ponto-on #wtabs,html.ponto-on #side,html.ponto-on #sideBg{display:none!important}
+.pt-card .pb{padding:11px;font-size:15px}html.ponto-on .panel{z-index:160}html.ponto-on #toast{z-index:170}html.ponto-on body>header,html.ponto-on body>.tabbar,html.ponto-on body>main,html.ponto-on body>footer,html.ponto-on #wtabs,html.ponto-on #side,html.ponto-on #sideBg,html.ponto-on #home,html.ponto-on #diaria,html.ponto-on #mensal,html.ponto-on #login{display:none!important}
 .pejunta{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:end;margin:0 0 10px;padding:8px 0 0;border-top:1px solid var(--line)}.pejunta[hidden]{display:none}.pejunta label{display:grid;gap:4px;font-size:13px}.pejunta select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 9px;font:inherit;font-size:14px}.pejunta small{grid-column:1/-1}
 .pecampos label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--muted)}
 .pecampos input{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 9px;font:inherit;font-size:14px}
@@ -1124,7 +1124,7 @@ function watchOutrasAntigo(){const cur=S.semanas.length?wid(W()):null,ids=S.sema
  if(NUVEM()){try{outrasUnsub=DB.collection("fotos").where("semana","in",ids.slice(0,10)).onSnapshot(q=>{if(key!==outrasKey)return;const m={};
    q.docs.forEach(d=>{const v=d.data();(m[v.semana]=m[v.semana]||[]).push({id:d.id,thumb:String(v.thumb||""),em:v.em||0,nome:v.nome||"",k:v.k})});OUTRAS=m;rerender()},()=>{outrasUnsub=null;local()})}catch(e){local()}}
  else local()}
-function watchFotos(){watchOutras();const id=S.semanas.length?wid(W()):null;if(id===fotoWeek)return;FOTOS={};fotoWeek=id;
+function watchFotos(){if(PONTO)return;watchOutras();const id=S.semanas.length?wid(W()):null;if(id===fotoWeek)return;FOTOS={};fotoWeek=id;
  if(fotoUnsub){try{fotoUnsub()}catch(e){}fotoUnsub=null}
  if(id&&fotoNuvemSem(id))ouvirFotos(id);else if(id)carregarFotos()}
 function ouvirFotos(sem){
@@ -1579,7 +1579,7 @@ function render(){
  const view=(S.semanas.length?wid(W()):"")+"#"+location.hash,same=view===lastView;lastView=view;
  const pos=same?{win:scrollY,sheet:document.querySelector(".sheet")?.scrollTop||0,scr:[...document.querySelectorAll("#main .scr")].map(e=>e.scrollTop)}:null;
  if(!same)SEL=null;
- renderCore();pintaSel();if(VIEW==="diaria")renderDiaria();if(VIEW==="home")renderHome();if(PRES.on)requestAnimationFrame(presDesenha);if(FB)semSinc();
+ renderCore();pintaSel();if(VIEW==="diaria")renderDiaria();if(VIEW==="home"&&!PONTO)renderHome();if(PRES.on)requestAnimationFrame(presDesenha);if(FB)semSinc();
  if(pos){const sh=document.querySelector(".sheet");if(sh)sh.scrollTop=pos.sheet;document.querySelectorAll("#main .scr").forEach((e,i)=>{if(pos.scr[i]!=null)e.scrollTop=pos.scr[i]});if(scrollY!==pos.win)scrollTo(0,pos.win);requestAnimationFrame(()=>{if(scrollY!==pos.win)scrollTo(0,pos.win)})}}
 function renderCore(){
  watchFotos();
@@ -2126,7 +2126,8 @@ const efvAuth=()=>FB&&window.firebase&&firebase.apps.length?firebase.auth():null
 function efvIniciar(){if(!ehCelular()||PONTO)return;document.documentElement.classList.add("efv-on");$("efv").hidden=false;efvTrava();
  $("efvSair").onclick=()=>{try{localStorage.removeItem("progsem-mat")}catch(e){}if(EFV.unsub){try{EFV.unsub()}catch(e){}EFV.unsub=null}EFV={mat:"",doc:null,dia:"",unsub:null};const a=efvAuth();if(a)a.signOut();efvLogin()};
  const a=efvAuth();if(!a){let m="";try{m=localStorage.getItem("progsem-mat")||""}catch(e){}if(m)efvAbrir(m,true);else efvLogin();return}
- let primeira=true;a.onAuthStateChanged(u=>{const m=u&&(/^(\d+)@npe\.local$/i.exec(u.email||"")||[])[1];if(m){if(EFV.mat!==m||!EFV.doc)efvAbrir(m,true)}else if(primeira||!EFV.doc)efvLogin();primeira=false})}
+ let primeira=true;a.onAuthStateChanged(u=>{if(u&&/@npe\.local$/i.test(u.email||"")&&!/^\d+@/.test(u.email||"")){a.signOut();efvLogin("Conta de ponto não acessa o app do efetivo.");return} // adm/ponto: nunca vê a escala dos colaboradores
+ const m=u&&(/^(\d+)@npe\.local$/i.exec(u.email||"")||[])[1];if(m){if(EFV.mat!==m||!EFV.doc)efvAbrir(m,true)}else if(primeira||!EFV.doc)efvLogin();primeira=false})}
 // limite de tentativas do PIN neste aparelho: 5 erros seguidos bloqueiam por 15 min (o Firebase também limita do lado dele)
 const PINMAX=5,PINBLOQ=15*60e3;
 const pinErr=()=>{try{return JSON.parse(localStorage.getItem("progsem-pin-err")||"{}")}catch(e){return {}}};
@@ -2883,6 +2884,7 @@ function rerender(){if(typing()){needRender=true;return}
 // grava sem esperar a resposta do servidor: cada alteração entra na fila do Firestore (que fica guardada no aparelho quando está offline)
 /* config/site separado em partes: o que é grande fica em documentos próprios (o limite do Firestore é 1 MB por documento).
    Na tela nada muda: tudo continua em S.site. */
+const PONTO_SEM=["slaHist","postits"]; // partes que a conta de ponto não lê nem grava
 const PARTES=["efetivos","ferias","lista","slaHist","semIdx","postits"],PK=q=>"__p_"+q,PART={};
 const siteResto=o=>{const r=Object.assign({},o||{});PARTES.forEach(q=>delete r[q]);return r};
 async function flush(){if(VIEWJSON)return;
@@ -2892,9 +2894,9 @@ async function flush(){if(VIEWJSON)return;
   for(const id of Object.keys(SYNC))if(!id.startsWith("__")&&!ids.has(id)){ps.push(DB.doc("semanas/"+id).delete());delete SYNC[id]}}
   if(FB){ // config separado: config/site (resto) + um documento por parte grande (config/efetivos, config/ferias, ...)
    if(SYNC.__site!==undefined&&PARTES.every(q=>PART[q])){ // só grava quando todas as partes já foram lidas (para nunca apagar nada)
-    for(const q of PARTES){if(S.site[q]===undefined)continue;const pj=stab({v:S.site[q]});if(SYNC[PK(q)]!==pj){ps.push(DB.doc("config/"+q).set(JSON.parse(pj)));SYNC[PK(q)]=pj;mexi.push(PK(q))}}
+    for(const q of PARTES){if(S.site[q]===undefined||PART[q]==="pula")continue;const pj=stab({v:S.site[q]});if(SYNC[PK(q)]!==pj){ps.push(DB.doc("config/"+q).set(JSON.parse(pj)));SYNC[PK(q)]=pj;mexi.push(PK(q))}}
     const sj=stab(siteResto(S.site));if(SYNC.__site!==sj){ps.push(DB.doc("config/site").set(JSON.parse(sj)));SYNC.__site=sj;mexi.push("__site")}}
-   else if(stab(siteResto(S.site))!==SYNC.__site||PARTES.some(q=>S.site[q]!==undefined&&stab({v:S.site[q]})!==SYNC[PK(q)]))setTimeout(flush,1500)}
+   else if(stab(siteResto(S.site))!==SYNC.__site||PARTES.some(q=>S.site[q]!==undefined&&PART[q]!=="pula"&&stab({v:S.site[q]})!==SYNC[PK(q)]))setTimeout(flush,1500)}
   else{const sj=stab(S.site);if(SYNC.__site!==sj){ps.push(DB.doc("config/site").set(JSON.parse(sj)));SYNC.__site=sj;mexi.push("__site")}}}
  catch(e){console.warn("salvar",e);setST("Não foi possível salvar agora · tentando de novo…");mexi.forEach(id=>{SYNC[id]=FB&&!id.startsWith("__")?"!":undefined});setTimeout(flush,4000);return}
  if(!ps.length)return;
@@ -3211,10 +3213,11 @@ $("bPerfil").title=u?"Conta: "+(u.email||""):"Conta";
    if(SYNC.__site===undefined||stab(siteResto(S.site||{}))===SYNC.__site){const keep={};PARTES.forEach(q=>{if(PART[q]==="doc"&&S.site)keep[q]=S.site[q]});S.site=Object.assign(clone(resto),keep)}
    let velho=false;PARTES.forEach(q=>{if(v[q]!==undefined){velho=true;if(PART[q]!=="doc")S.site[q]=clone(v[q])}}); // formato antigo: vale até existir o documento próprio (o documento próprio sempre vence)
    SYNC.__site=velho&&!RO&&!PONTO?j+"*":j;aposSite();if(velho&&!RO&&!PONTO)save()},()=>{}));
-  PARTES.forEach(q=>unsubs.push(fs.doc("config/"+q).onSnapshot(s=>{if(VIEWJSON)return;const k=PK(q);
+  PARTES.forEach(q=>{if(PONTO&&PONTO_SEM.includes(q)){PART[q]="pula";return} // tela de ponto: não lê o que é só dos planejadores
+   unsubs.push(fs.doc("config/"+q).onSnapshot(s=>{if(VIEWJSON)return;const k=PK(q);
    if(!s.exists){if(!PART[q]){PART[q]="novo";aposSite()}return} // ainda não separado: vem do config/site e é criado na próxima gravação
    const v=s.data(),j=stab(v);if(!S.site)S.site={};
-   if(SYNC[k]===undefined||stab({v:S.site[q]})===SYNC[k])S.site[q]=clone(v.v);SYNC[k]=j;PART[q]="doc";aposSite()},()=>{})));
+   if(SYNC[k]===undefined||stab({v:S.site[q]})===SYNC[k])S.site[q]=clone(v.v);SYNC[k]=j;PART[q]="doc";aposSite()},()=>{}))});
  });
 }
 async function boot(){
