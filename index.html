@@ -441,6 +441,7 @@ body.vhome footer{position:fixed;left:var(--hw);right:0;bottom:0;padding-top:6px
 .hnotas{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-content:start;padding:6px;background:repeating-linear-gradient(0deg,transparent 0 27px,color-mix(in srgb,var(--line) 55%,transparent) 27px 28px);border-radius:8px}
 .hpt{position:relative;min-height:170px;padding:22px 12px 10px;border-radius:3px;box-shadow:0 6px 14px rgba(20,30,70,.18);display:flex;flex-direction:column;color:#2b2a1f;transform:rotate(var(--r,0deg));transition:transform .15s}
 .hpt:hover{transform:rotate(0deg) scale(1.02);z-index:2}
+.hpt[draggable="true"]{cursor:grab}.hpt.arrasta{opacity:.4}.hpt.alvo{outline:3px dashed var(--teal);outline-offset:4px}
 .hpt::before{content:"";position:absolute;top:-7px;left:50%;width:56px;height:16px;margin-left:-28px;background:rgba(255,255,255,.55);box-shadow:0 1px 2px rgba(0,0,0,.12);transform:rotate(-3deg)}
 .hpt textarea{flex:1;min-height:90px;border:0;background:transparent;resize:none;font:500 15px/1.35 Barlow,sans-serif;color:inherit;outline:none}
 .hpt .hpf{display:flex;align-items:center;gap:4px;font-size:11px;opacity:.75;margin-top:6px}.hpt .hpf span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -819,7 +820,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
  <aside class="hlogo"><div class="hmenu"><button type="button" id="hMenu" aria-label="Abrir menu" title="Menu"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg></button></div><div class="hmenu hsair"><button type="button" id="hSair" title="Sair da conta">Sair</button></div>
   <img src="imagens/npelogob.png" alt="NPE"><div class="hdia" id="hDia"></div>
   <nav class="hlinks"><button type="button" data-view="diaria">Programação diária</button><button type="button" data-view="semanal">Programação semanal</button><button type="button" data-view="mensal">Programação mensal</button></nav></aside>
- <div class="card hquadro"><div class="hqh"><h3>Quadro de avisos</h3></div><div class="hnotas" id="hNotas"></div></div>
+ <div class="card hquadro"><div class="hqh"><h3>Quadro de avisos</h3><button class="pb pri" id="hNovo" type="button" title="Criar mais um post-it (arraste os post-its para mudar a ordem)">+ Post-it</button></div><div class="hnotas" id="hNotas"></div></div>
 </div></section>
 <!-- Programação mensal: em construção -->
 <section class="wrap" id="mensal"><div class="card obra">
@@ -2815,13 +2816,30 @@ function renderHome(){const hj=hojeIso(),dt=new Date(hj+"T12:00:00"),E=EFET(),fe
  $("hDia").innerHTML=`${dt.toLocaleDateString("pt-BR",{weekday:"long"})}, ${dt.toLocaleDateString("pt-BR")}<small>${sd?"Semana "+sd.w.n:"Semana ainda não criada"}</small>`;
  $("hSair").parentNode.hidden=!FBU;
  const foco=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.pt;if(foco)return; // escrevendo: não redesenha por cima
- const A=homeAuto(),L=POSTITS().slice().sort((a,b)=>(a.f?1:0)-(b.f?1:0)||b.em-a.em);
+ const A=homeAuto(),L=POSTITS().slice(); // na ordem do quadro (arrastar muda a ordem)
+ $("hNovo").hidden=RO;
  $("hNotas").innerHTML=A.map((a,i)=>`<div class="hpt auto" style="background:${a.c};--r:${(i%2?1:-1)*1.2}deg" data-hauto="${i}" title="Gerado pelo site · clique para abrir"><b>${esc(a.t)}</b><p>${esc(a.p)}</p><div class="hpf"><span>automático</span></div></div>`).join("")+
-  L.map(n=>`<div class="hpt${n.f?" feito":""}" style="background:${esc(n.c||PT_CORES[0])};--r:${ptRot(n.id)}"><textarea data-pt="${esc(n.id)}" placeholder="Escreva aqui…"${RO?" readonly":""} maxlength="400">${esc(n.t||"")}</textarea>
+  L.map(n=>`<div class="hpt${n.f?" feito":""}"${RO?"":` draggable="true" data-ptid="${esc(n.id)}"`} style="background:${esc(n.c||PT_CORES[0])};--r:${ptRot(n.id)}"><textarea data-pt="${esc(n.id)}" placeholder="Escreva aqui…"${RO?" readonly":""} maxlength="400">${esc(n.t||"")}</textarea>
    <div class="hpf"><span title="${esc(n.por||"")}">${esc(n.por||"")} · ${new Date(n.em).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})}</span>${RO?"":`<button type="button" data-ptc="${esc(n.id)}" title="Trocar a cor">🎨</button><button type="button" data-ptf="${esc(n.id)}" title="${n.f?"Desmarcar":"Marcar como feito"}">✓</button><button type="button" data-ptx="${esc(n.id)}" title="Apagar">×</button>`}</div></div>`).join("")+
   Array.from({length:Math.max(0,PT_MAX-A.length-L.length)},(_,i)=>{const k=A.length+L.length+i;return `<div class="hpt novo" style="background:${PT_CORES[k%PT_CORES.length]};--r:${(k%2?1:-1)*.8}deg"><textarea data-pt="novo:${k}" placeholder="Escreva aqui…"${RO?" readonly":""} maxlength="400"></textarea><div class="hpf"><span>&nbsp;</span></div></div>`}).join("");
  HOMEAUTO=A}
 let HOMEAUTO=[];const PT_MAX=8; // o quadro sempre mostra 8 post-its (os que sobram ficam vazios para escrever)
+$("hNovo").onclick=()=>{if(RO)return;const vz=document.querySelector('#hNotas [data-pt^="novo:"]');if(vz){vz.focus();return} // ainda há post-it vazio: usa ele
+ snap();const L=POSTITS(),lim=addDays(hojeIso(),-3);
+ for(let i=L.length-1;i>=0;i--)if(L[i].f&&new Date(L[i].f).toISOString().slice(0,10)<lim)L.splice(i,1); // feitos há mais de 3 dias saem do quadro
+ const id="pt"+newUid().slice(1);L.push({id,t:"",c:PT_CORES[(HOMEAUTO.length+L.length)%PT_CORES.length],por:ptAutor(),em:Date.now()});save();renderHome();
+ const t=document.querySelector(`[data-pt="${id}"]`);if(t){t.scrollIntoView({block:"nearest"});t.focus()}};
+/* arrastar um post-it para outro lugar do quadro muda a ordem (para todos) */
+let PTDRAG=null;const ptLimpa=()=>document.querySelectorAll("#hNotas .alvo,#hNotas .arrasta").forEach(e=>e.classList.remove("alvo","arrasta"));
+$("hNotas").addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest("[data-ptid]");if(!c||RO||e.target.tagName==="TEXTAREA"){if(!c)return;e.preventDefault();return}
+ PTDRAG=c.dataset.ptid;c.classList.add("arrasta");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain","")}catch(x){}});
+$("hNotas").addEventListener("dragover",e=>{if(!PTDRAG)return;const c=e.target.closest(".hpt");if(!c||c.classList.contains("auto"))return;e.preventDefault();e.dataTransfer.dropEffect="move";
+ if(!c.classList.contains("alvo")){document.querySelectorAll("#hNotas .alvo").forEach(x=>x.classList.remove("alvo"));if(c.dataset.ptid!==PTDRAG)c.classList.add("alvo")}});
+$("hNotas").addEventListener("drop",e=>{if(!PTDRAG)return;e.preventDefault();const c=e.target.closest(".hpt"),de=PTDRAG;PTDRAG=null;ptLimpa();if(!c||c.dataset.ptid===de)return;
+ const L=POSTITS(),i=L.findIndex(n=>n.id===de);if(i<0)return;snap();const [n]=L.splice(i,1);
+ const j=c.dataset.ptid?L.findIndex(x=>x.id===c.dataset.ptid):-1;if(j<0)L.push(n);else L.splice(j+(i<=j?1:0),0,n); // solto num vazio: vai para o fim
+ save();renderHome()});
+$("hNotas").addEventListener("dragend",()=>{PTDRAG=null;ptLimpa()});
 $("hMenu").onclick=()=>setMenu(true);$("hSair").onclick=()=>$("bSair").click();
 $("hNotas").addEventListener("click",e=>{const t=e.target,L=POSTITS(),ach=id=>L.find(n=>n.id===id);
  const au=t.closest("[data-hauto]");if(au){const a=HOMEAUTO[+au.dataset.hauto];if(a){if(a.dia)DIA=a.dia;else DIA=hojeIso();setView(a.v)}return}
