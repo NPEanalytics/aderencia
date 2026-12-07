@@ -423,18 +423,22 @@ html.login-on body,html.login-on body *{user-select:none;-webkit-user-select:non
 @media (max-width:720px){.lg-in{grid-template-columns:1fr}.lg-logo{padding:20px}.lg-logo img{width:150px}}
 body:not(.vhome) #home{display:none}
 body.vhome #main,body.vhome .tabbar,body.vhome .wtabs,body.vhome .hist{display:none}
-#home{padding-block:16px}
-.hgrid{display:grid;grid-template-columns:minmax(260px,32%) 1fr;gap:16px;min-height:calc(100dvh - 150px)}
-.hlogo{background:var(--teal);border-radius:14px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px 20px;text-align:center}
-.hlogo img{width:min(78%,300px);height:auto}
+body.vhome>header{display:none}
+#home.wrap{max-width:none;padding:0;margin:0}
+body.vhome{--hw:clamp(260px,30vw,420px)}
+.hgrid{display:grid;grid-template-columns:var(--hw) 1fr;min-height:100dvh}
+.hlogo{position:sticky;top:0;height:100dvh;background:var(--head);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:18px;padding:28px 20px 14vh;text-align:center}
+.hmenu{position:absolute;top:14px;left:14px;display:flex;gap:8px}.hmenu button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;height:38px;min-width:42px;padding:0 10px;display:grid;place-items:center;cursor:pointer;font:600 14px Barlow,sans-serif}.hmenu button:hover{background:rgba(255,255,255,.24)}
+.hsair{left:auto;right:14px}
+body.vhome footer{position:fixed;left:var(--hw);right:0;bottom:0;padding-top:6px;background:var(--bg)}
+.hquadro{margin:16px 16px 34px}
+.hlogo img{width:min(78%,300px);height:auto;margin-top:auto}
 .hdia{font:600 18px var(--disp);letter-spacing:.03em;opacity:.95}.hdia small{display:block;font:400 13px Barlow,sans-serif;opacity:.8;letter-spacing:0}
-.hnums{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:320px}
-.hnums div{background:rgba(255,255,255,.12);border-radius:10px;padding:8px 6px}.hnums b{display:block;font:700 24px var(--disp)}.hnums span{font-size:12px;opacity:.85}
-.hlinks{display:flex;flex-direction:column;gap:6px;width:100%;max-width:320px}
+.hlinks{flex:0 0 auto;overflow:visible;display:flex;flex-direction:column;gap:6px;width:100%;max-width:320px}
 .hlinks button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:9px;font:600 14px Barlow,sans-serif;cursor:pointer}.hlinks button:hover{background:rgba(255,255,255,.24)}
 .hquadro{display:flex;flex-direction:column;min-height:0}
 .hqh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.hqh h3{margin:0}
-.hnotas{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px;align-content:start;padding:6px;background:repeating-linear-gradient(0deg,transparent 0 27px,color-mix(in srgb,var(--line) 55%,transparent) 27px 28px);border-radius:8px}
+.hnotas{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-content:start;padding:6px;background:repeating-linear-gradient(0deg,transparent 0 27px,color-mix(in srgb,var(--line) 55%,transparent) 27px 28px);border-radius:8px}
 .hpt{position:relative;min-height:170px;padding:22px 12px 10px;border-radius:3px;box-shadow:0 6px 14px rgba(20,30,70,.18);display:flex;flex-direction:column;color:#2b2a1f;transform:rotate(var(--r,0deg));transition:transform .15s}
 .hpt:hover{transform:rotate(0deg) scale(1.02);z-index:2}
 .hpt::before{content:"";position:absolute;top:-7px;left:50%;width:56px;height:16px;margin-left:-28px;background:rgba(255,255,255,.55);box-shadow:0 1px 2px rgba(0,0,0,.12);transform:rotate(-3deg)}
@@ -443,8 +447,9 @@ body.vhome #main,body.vhome .tabbar,body.vhome .wtabs,body.vhome .hist{display:n
 .hpt .hpf button{border:0;background:rgba(0,0,0,.08);border-radius:5px;width:24px;height:22px;cursor:pointer;font-size:12px;line-height:1;color:inherit}.hpt .hpf button:hover{background:rgba(0,0,0,.16)}
 .hpt.feito textarea{text-decoration:line-through;opacity:.55}
 .hpt.auto{border:2px dashed rgba(0,0,0,.25);cursor:pointer}.hpt.auto b{font:700 14px var(--disp);letter-spacing:.03em;text-transform:uppercase;margin-bottom:6px}.hpt.auto p{margin:0;font-size:14px;line-height:1.35;flex:1}
-.hvazio{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 10px}
-@media (max-width:820px){.hgrid{grid-template-columns:1fr}.hlogo{padding:18px}.hlogo img{width:180px}}
+.hpt.novo .hpf{visibility:hidden}.hpt.novo textarea::placeholder{color:rgba(0,0,0,.35)}
+@media (max-width:1100px){.hnotas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){.hgrid{grid-template-columns:1fr}.hlogo{position:relative;height:auto;padding:64px 18px 24px}.hlogo img{width:180px}body.vhome footer{position:static}}
 body:not(.vmensal) #mensal{display:none}
 body.vmensal #main,body.vmensal .tabbar,body.vmensal .wtabs,body.vmensal .hist{display:none}
 /* Programação mensal: em construção (animação simples) */
@@ -811,9 +816,10 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 <section class="wrap" id="diaria"></section>
 <!-- Início: logo NPE à esquerda e quadro de post-its dos planejadores à direita -->
 <section class="wrap" id="home"><div class="hgrid">
- <aside class="hlogo"><img src="imagens/npelogob.png" alt="NPE"><div class="hdia" id="hDia"></div><div class="hnums" id="hNums"></div>
-  <nav class="hlinks"><button type="button" data-view="diaria">Programação diária</button><button type="button" data-view="semanal">Programação semanal</button></nav></aside>
- <div class="card hquadro"><div class="hqh"><h3>Quadro de avisos</h3><button class="pb pri" id="hNovo" type="button">+ Post-it</button></div><div class="hnotas" id="hNotas"></div></div>
+ <aside class="hlogo"><div class="hmenu"><button type="button" id="hMenu" aria-label="Abrir menu" title="Menu"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg></button></div><div class="hmenu hsair"><button type="button" id="hSair" title="Sair da conta">Sair</button></div>
+  <img src="imagens/npelogob.png" alt="NPE"><div class="hdia" id="hDia"></div>
+  <nav class="hlinks"><button type="button" data-view="diaria">Programação diária</button><button type="button" data-view="semanal">Programação semanal</button><button type="button" data-view="mensal">Programação mensal</button></nav></aside>
+ <div class="card hquadro"><div class="hqh"><h3>Quadro de avisos</h3></div><div class="hnotas" id="hNotas"></div></div>
 </div></section>
 <!-- Programação mensal: em construção -->
 <section class="wrap" id="mensal"><div class="card obra">
@@ -2803,28 +2809,27 @@ function homeAuto(){const out=[],hj=hojeIso(),am=addDays(hj,1),E=EFET(),sd=seman
  return out}
 function renderHome(){const hj=hojeIso(),dt=new Date(hj+"T12:00:00"),E=EFET(),fe=feriasNoDia(hj),sd=semanaDoDia(hj);
  $("hDia").innerHTML=`${dt.toLocaleDateString("pt-BR",{weekday:"long"})}, ${dt.toLocaleDateString("pt-BR")}<small>${sd?"Semana "+sd.w.n:"Semana ainda não criada"}</small>`;
- let alo=0,aus=0;if(sd&&sd.d<=6){const al=alocDia(sd.w,sd.d,false);alo=new Set(Object.values(al).flat()).size;aus=ausDia(sd.w,sd.d,false).length}
- $("hNums").innerHTML=[[E.length-fe.size-aus-alo<0?0:E.length-fe.size-aus-alo,"disponíveis"],[alo,"alocados hoje"],[fe.size,"férias/licença/atestado"],[aus,"ausentes"]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join("");
- $("hNovo").hidden=RO;
+ $("hSair").parentNode.hidden=!FBU;
  const foco=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.pt;if(foco)return; // escrevendo: não redesenha por cima
  const A=homeAuto(),L=POSTITS().slice().sort((a,b)=>(a.f?1:0)-(b.f?1:0)||b.em-a.em);
  $("hNotas").innerHTML=A.map((a,i)=>`<div class="hpt auto" style="background:${a.c};--r:${(i%2?1:-1)*1.2}deg" data-hauto="${i}" title="Gerado pelo site · clique para abrir"><b>${esc(a.t)}</b><p>${esc(a.p)}</p><div class="hpf"><span>automático</span></div></div>`).join("")+
   L.map(n=>`<div class="hpt${n.f?" feito":""}" style="background:${esc(n.c||PT_CORES[0])};--r:${ptRot(n.id)}"><textarea data-pt="${esc(n.id)}" placeholder="Escreva aqui…"${RO?" readonly":""} maxlength="400">${esc(n.t||"")}</textarea>
    <div class="hpf"><span title="${esc(n.por||"")}">${esc(n.por||"")} · ${new Date(n.em).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})}</span>${RO?"":`<button type="button" data-ptc="${esc(n.id)}" title="Trocar a cor">🎨</button><button type="button" data-ptf="${esc(n.id)}" title="${n.f?"Desmarcar":"Marcar como feito"}">✓</button><button type="button" data-ptx="${esc(n.id)}" title="Apagar">×</button>`}</div></div>`).join("")+
-  (A.length||L.length?"":`<div class="hvazio">Nenhum post-it. Clique em “+ Post-it” para deixar um aviso para os planejadores.</div>`);
+  Array.from({length:Math.max(0,PT_MAX-A.length-L.length)},(_,i)=>{const k=A.length+L.length+i;return `<div class="hpt novo" style="background:${PT_CORES[k%PT_CORES.length]};--r:${(k%2?1:-1)*.8}deg"><textarea data-pt="novo:${k}" placeholder="Escreva aqui…"${RO?" readonly":""} maxlength="400"></textarea><div class="hpf"><span>&nbsp;</span></div></div>`}).join("");
  HOMEAUTO=A}
-let HOMEAUTO=[];
-$("hNovo").onclick=()=>{if(RO)return;snap();const L=POSTITS(),lim=addDays(hojeIso(),-3);
- for(let i=L.length-1;i>=0;i--)if(L[i].f&&new Date(L[i].f).toISOString().slice(0,10)<lim)L.splice(i,1); // feitos há mais de 3 dias saem do quadro
- const id="pt"+newUid().slice(1);L.push({id,t:"",c:PT_CORES[L.length%PT_CORES.length],por:ptAutor(),em:Date.now()});save();renderHome();
- const t=document.querySelector(`[data-pt="${id}"]`);if(t)t.focus()};
+let HOMEAUTO=[];const PT_MAX=8; // o quadro sempre mostra 8 post-its (os que sobram ficam vazios para escrever)
+$("hMenu").onclick=()=>setMenu(true);$("hSair").onclick=()=>$("bSair").click();
 $("hNotas").addEventListener("click",e=>{const t=e.target,L=POSTITS(),ach=id=>L.find(n=>n.id===id);
  const au=t.closest("[data-hauto]");if(au){const a=HOMEAUTO[+au.dataset.hauto];if(a){if(a.dia)DIA=a.dia;else DIA=hojeIso();setView(a.v)}return}
  if(RO)return;
  const c=t.closest("[data-ptc]");if(c){const n=ach(c.dataset.ptc);if(n){snap();n.c=PT_CORES[(PT_CORES.indexOf(n.c)+1)%PT_CORES.length];save();renderHome()}return}
  const fz=t.closest("[data-ptf]");if(fz){const n=ach(fz.dataset.ptf);if(n){snap();if(n.f)delete n.f;else n.f=Date.now();save();renderHome()}return}
  const x=t.closest("[data-ptx]");if(x){const i=L.findIndex(n=>n.id===x.dataset.ptx);if(i>=0){const n=L[i];if(n.t&&!confirm("Apagar este post-it?"))return;snap();L.splice(i,1);save();renderHome()}}});
-$("hNotas").addEventListener("focusout",e=>{const t=e.target;if(!t.dataset||!t.dataset.pt||RO)return;const n=POSTITS().find(x=>x.id===t.dataset.pt);if(!n)return;
+$("hNotas").addEventListener("focusout",e=>{const t=e.target;if(!t.dataset||!t.dataset.pt||RO)return;
+ if(t.dataset.pt.startsWith("novo:")){const v=t.value.replace(/\s+$/,"");if(!v.trim()){setTimeout(renderHome,0);return}snap();const L=POSTITS(),lim=addDays(hojeIso(),-3);
+  for(let i=L.length-1;i>=0;i--)if(L[i].f&&new Date(L[i].f).toISOString().slice(0,10)<lim)L.splice(i,1); // feitos há mais de 3 dias saem do quadro
+  L.push({id:"pt"+newUid().slice(1),t:v,c:PT_CORES[(+t.dataset.pt.slice(5)||0)%PT_CORES.length],por:ptAutor(),em:Date.now()});save();setTimeout(renderHome,0);return}
+ const n=POSTITS().find(x=>x.id===t.dataset.pt);if(!n)return;
  const v=t.value.replace(/\s+$/,"");if(v===(n.t||""))return;snap();n.t=v;save();setTimeout(renderHome,0)});
 let LOGIN_G=false;
 ["selectstart","dragstart"].forEach(t=>$("login").addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest("input")))e.preventDefault()})); // tela de login: nada de selecionar ou arrastar
