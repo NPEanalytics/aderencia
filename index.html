@@ -901,7 +901,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
  <h3>Atividade extra do dia</h3>
  <p class="note" id="dxNota" hidden>Entra na seção <b>Oportunidades/Extra</b> da programação semanal, marcada neste dia.</p>
  <div class="pecampos dx"><label style="grid-column:1/-1">Descrição da atividade<input id="dxDesc" type="text" maxlength="200" autocomplete="off"></label>
-  <label>Nota<input id="dxNota2" type="text" maxlength="40" autocomplete="off"></label><label>Ativo<input id="dxAtivo" type="text" maxlength="80" autocomplete="off"></label>
+  <label>Nota<input id="dxNota2" type="text" maxlength="40" autocomplete="off"></label><label>Local/Ativo<input id="dxAtivo" type="text" maxlength="80" autocomplete="off"></label>
   <label>Site<input id="dxSite" type="text" maxlength="60" autocomplete="off"></label><label>Liderança<input id="dxLider" type="text" maxlength="60" autocomplete="off"></label></div>
  <div class="msg" id="dxMsg"></div>
  <div class="row"><button class="pb" data-close type="button">Cancelar</button><button class="pb pri" id="dxOk" type="button">Adicionar</button></div>
@@ -980,7 +980,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 
 <script>
 {
-const COLS=[{k:"id",l:"ID",w:40},{k:"nota",l:"Nota",w:118},{k:"desc",l:"Descrição das atividades",w:260},{k:"ativo",l:"Ativo/Local",w:88},{k:"site",l:"Site",w:92},{k:"racs",l:"RAC's envolvidas",w:120},{k:"obs",l:"Obs. cadeia de ajuda",w:120}];
+const COLS=[{k:"id",l:"ID",w:40},{k:"nota",l:"Nota",w:118},{k:"desc",l:"Descrição das atividades",w:260},{k:"ativo",l:"Local/Ativo",w:88},{k:"site",l:"Site",w:92},{k:"racs",l:"RAC's envolvidas",w:120},{k:"obs",l:"Obs. cadeia de ajuda",w:120}];
 const COLS2=[{k:"lider",l:"Liderança enc./sup.",w:112}];
 const DN=["SEG","TER","QUA","QUI","SEX","SÁB","DOM"];
 const R=(id,nota,desc,ativo,site,racs,obs,lider,d)=>({id,nota,desc,ativo,site,racs,obs,lider,dias:d.split("").map(Number)});
@@ -1289,7 +1289,7 @@ function modeloExp(p){
 function expLista(){
  const M=EXP=modeloExp(pg());let n=0;
  const item=(x,i)=>{const e=x.tipo==="prog"?`executada em ${x.exec} de ${x.tot} dia${x.tot>1?"s":""}`:(x.exec?"executada":x.nao?"não executada":"sem resposta");
-  return `<div class="ei${x.off?" off":""}"><div class="eih"><div><b>${x.off?"":++n+" · "}${esc(x.r.desc||"(sem descrição)")}</b><span class="note">${x.r.ativo&&x.r.ativo!=="-"?"Ativo/Local "+esc(x.r.ativo)+" · ":""}${x.r.nota&&x.r.nota!=="-"?esc(x.r.nota)+" · ":""}${x.dias.map(esc).join(", ")} · ${e}</span></div><label><input type="checkbox" data-gi="${i}" data-ex="off"${x.off?"":" checked"}> incluir</label></div>
+  return `<div class="ei${x.off?" off":""}"><div class="eih"><div><b>${x.off?"":++n+" · "}${esc(x.r.desc||"(sem descrição)")}</b><span class="note">${x.r.ativo&&x.r.ativo!=="-"?"Local/Ativo "+esc(x.r.ativo)+" · ":""}${x.r.nota&&x.r.nota!=="-"?esc(x.r.nota)+" · ":""}${x.dias.map(esc).join(", ")} · ${e}</span></div><label><input type="checkbox" data-gi="${i}" data-ex="off"${x.off?"":" checked"}> incluir</label></div>
   <div class="eif">${x.fotos.map(f=>fotoMini(f,"Foto")).join("")}${x.fotos.length>=FOTOMAX?"":`<label class="fadd">+ Foto<input type="file" accept="image/*" multiple hidden data-foto="${esc(M.p.id)}|${esc(x.its[0].k)}"></label>`}</div>
   ${LAYS[Math.min(x.fotos.length,3)]?`<div class="elay">${LAYS[Math.min(x.fotos.length,3)].map(l=>`<button type="button" class="${layDe(x.fotos.length,x.lay)===l?"on":""}" data-gi="${i}" data-ex="lay" data-v="${l}" aria-label="Layout ${l}"><svg viewBox="0 0 24 16" width="24" height="16"><path d="${LAYSVG[x.fotos.length>=3?l+"3":l]||LAYSVG[l]}"/></svg></button>`).join("")}</div>`:""}
   <div class="eis">${Object.entries(EST).map(([k,v])=>`<button type="button" class="sg2 st-${k}${x.st===k?" on":""}" data-gi="${i}" data-ex="st" data-v="${k}">${v[0]}</button>`).join("")}</div></div>`};
@@ -1379,7 +1379,7 @@ function atvCard(x,y,w,h,a,n,ims){
  let yy=y+10+ph+16;cx.fillStyle=CK.teal;cx.beginPath();cx.arc(x+24,yy+6,13,0,Math.PI*2);cx.fill();tx(String(n),x+24,yy+12,FX(700,16,1),"#fff","center");
  const f=FX(700,21,1),all=quebra(a.r.desc||"(sem descrição)",w-56,f),L=all.slice(0,2);if(all.length>2)L[1]=corta(L[1]+" "+all.slice(2).join(" "),w-56,f);
  L.forEach((l,i)=>tx(l,x+46,yy+13+i*23,f,CK.ink));yy+=L.length*23+4;
- {const av=(a.r.ativo||"").trim(),fa=FX(700,16);tx("Ativo/Local:",x+46,yy+14,FX(400,16),CK.muted);tx(corta(av&&av!=="-"?av:"—",w-110,fa),x+46+twx("Ativo/Local: ",FX(400,16)),yy+14,fa,CK.teal);yy+=26}
+ {const av=(a.r.ativo||"").trim(),fa=FX(700,16);tx("Local/Ativo:",x+46,yy+14,FX(400,16),CK.muted);tx(corta(av&&av!=="-"?av:"—",w-110,fa),x+46+twx("Local/Ativo: ",FX(400,16)),yy+14,fa,CK.teal);yy+=26}
  if(a.st)seloX(EST[a.st][0].toUpperCase(),x+12,yy,EST[a.st][2],15);else seloX("SEM STATUS",x+12,yy,"#9b9eaa",15);
  if(a.tipo==="extra"){const t="EXTRA",fw=FX(700,13),tw=twx(t,fw)+16;cx.fillStyle=CK.amber;rrx(x+w-12-tw,yy+3,tw,22,6);cx.fill();tx(t,x+w-12-tw/2,yy+19,fw,CK.ink,"center")}
 }
@@ -1401,7 +1401,7 @@ async function expDesenhar(){
  // listas (mesmo conteúdo dos cartões da página)
  const st=k=>p.status[k]||{},xs=k=>p.extStatus[k],L=itens(p),XA=extrasAuto(p);
  const grpU=a=>{const m=new Map();a.forEach(i=>{const k=i.r.uid||i.r.desc;if(!m.has(k))m.set(k,{r:i.r,its:[]});m.get(k).its.push(i)});return[...m.values()]};
- const nomeN=r=>(r.desc||"(sem descrição)")+(r.ativo&&r.ativo.trim()&&r.ativo!=="-"&&r.ativo.trim().toUpperCase()!==(r.desc||"").trim().toUpperCase()?" · Ativo/Local "+r.ativo.trim():"")+(r.nota&&r.nota!=="-"?" · "+r.nota:"");
+ const nomeN=r=>(r.desc||"(sem descrição)")+(r.ativo&&r.ativo.trim()&&r.ativo!=="-"&&r.ativo.trim().toUpperCase()!==(r.desc||"").trim().toUpperCase()?" · Local/Ativo "+r.ativo.trim():"")+(r.nota&&r.nota!=="-"?" · "+r.nota:"");
  const LE=grpU(L.filter(i=>st(i.k).feito===true)).map(g=>{const o=String((p.exObs||{})[g.r.uid||g.r.desc||""]||"").replace(/\s+/g," ").trim();const gx=M.G.find(x=>x.tipo==="prog"&&x.off&&x.st&&x.its.some(i=>(i.r.uid||i.r.desc)===(g.r.uid||g.r.desc))); // fora dos cartões de foto: o status aparece aqui (não parece escondida)
   return{t:nomeN(g.r),sub:[{t:g.its.map(i=>i.dt).join(" · "),b:1,c:CK.green},...(gx?[{pl:EST[gx.st][0],pc:EST[gx.st][1]}]:[]),...(o?[{t:"Obs.: "+o}]:[])]}});
  const LN=grpU(L.filter(i=>st(i.k).feito===false)).map(g=>({t:nomeN(g.r),sub:g.its.map(i=>{const s=st(i.k),r=s.resp==="NPE"||s.resp==="VALE"?s.resp:"";return{t:`${i.dt} · ${r==="NPE"?"NPE":r==="VALE"?"Vale":"sem responsável"} · ${s.motivo||"motivo não informado"}`}})}));
@@ -1582,7 +1582,7 @@ function renderAder(p,P){
   <section class="card pie"><h3>Controle das atividades</h3>${(()=>{const mx=Math.max(1,...pc.map(x=>x[1]));
    return `<div class="colc" role="img" aria-label="${pc.map(x=>x[0]+": "+x[1]).join(", ")}">${pc.map(x=>`<div class="col"><div class="cw"><b>${x[1]}</b><div class="bar" style="height:calc((100% - 28px) * ${x[1]?Math.max(.16,x[1]/mx).toFixed(3):0});background:${x[2]}"></div></div><span class="cl" title="${x[0]}: ${x[1]}">${{"Total programadas":"Programadas","Não executadas":"Não exec.","Total executado":"Total exec."}[x[0]]||x[0]}</span></div>`).join("")}</div>`})()}</section>
   <section class="card chk" data-fit><h3><span>Atividades programadas — foram feitas?</span><span style="text-transform:none;letter-spacing:0">${p.secoes.map(esc).join(", ")||"nenhuma seção ligada"}</span></h3>
-   <div class="scr">${L.length?`<table class="ct"><thead><tr><th>Dia</th><th>Nota</th><th>Atividade</th><th>Ativo/Local</th><th>Feita?</th><th>Responsável</th><th>Motivo de não realizado</th><th title="${NUVEM()?"As fotos ficam no banco e aparecem para todos":"As fotos ficam salvas só neste aparelho"}">Fotos <small style="font-weight:400;opacity:.8">(opcional${NUVEM()?"":" · neste aparelho"})</small></th></tr></thead><tbody>${rows}</tbody></table>`:`<p class="empty">Nenhuma atividade marcada na programação para ${p.secoes.length?esc(p.secoes.join(", ")):"esta aderência"}.${edit?"":" Ligue as seções em “Editar estrutura”."}</p>`}</div></section>
+   <div class="scr">${L.length?`<table class="ct"><thead><tr><th>Dia</th><th>Nota</th><th>Atividade</th><th>Local/Ativo</th><th>Feita?</th><th>Responsável</th><th>Motivo de não realizado</th><th title="${NUVEM()?"As fotos ficam no banco e aparecem para todos":"As fotos ficam salvas só neste aparelho"}">Fotos <small style="font-weight:400;opacity:.8">(opcional${NUVEM()?"":" · neste aparelho"})</small></th></tr></thead><tbody>${rows}</tbody></table>`:`<p class="empty">Nenhuma atividade marcada na programação para ${p.secoes.length?esc(p.secoes.join(", ")):"esta aderência"}.${edit?"":" Ligue as seções em “Editar estrutura”."}</p>`}</div></section>
   <div class="lists3">
    <section class="card lst" data-fit><h3><span>Atividades executadas</span><span>${exN}</span></h3><div class="scr">${ex.length?`<ol>${grp(ex).map(g=>{const u=g.r.uid||g.r.desc||"",o=(p.exObs||{})[u]||""; // observação opcional da atividade executada
     return `<li>${gname(g)}<div class="dts">${g.its.map(i=>`<span class="dt">${esc(i.dt)}</span>`).join("")}${RO?"":`<button type="button" class="exob" data-exob="${esc(u)}" title="${o?"Editar observação":"Adicionar observação (opcional)"}">${o?"✎":"+"}</button>`}</div>${EXO===u&&!RO?`<textarea class="mot exot" data-exo="${esc(u)}" rows="2" placeholder="Observação (opcional)">${esc(o)}</textarea>`:o?`<div class="exot">${esc(o)}</div>`:""}</li>`}).join("")}</ol>`:`<p class="empty">Nenhuma ainda.</p>`}</div></section>
@@ -1833,7 +1833,7 @@ $("pdfJpg").onclick=async()=>{if(!(await prepararPasta()))return;pdfOcupado(true
  catch(err){pdfMsg("Não foi possível gerar a imagem: "+(err.message||err))}finally{pdfOcupado(false)}};
 function semTexto(){const w=W(),p=pg(),o=pdfOpc(),DI=DN.map((_,i)=>i).filter(i=>!FDS[i]||FDS[i].on()),T=[`*${o.tit||"Programação NPE"}*`];
  p.secoes.forEach(s=>{const rows=s.linhas.filter(r=>o.vaz?(r.desc||r.nota||r.dias.some(Boolean)):r.dias.some(Boolean));if(!rows.length)return;T.push("",`*${s.nome.toUpperCase()}*`);
-  rows.forEach(r=>{const ds=DI.filter(i=>r.dias[i]).map(i=>DN[i]);T.push(`▪ ${[r.nota&&r.nota!=="-"?r.nota:"",r.desc||"(sem descrição)"].filter(Boolean).join(" - ")}`+(r.ativo&&r.ativo!=="-"?` (Ativo/Local ${r.ativo})`:"")+(ds.length?` - ${ds.join(", ")}`:""))})});
+  rows.forEach(r=>{const ds=DI.filter(i=>r.dias[i]).map(i=>DN[i]);T.push(`▪ ${[r.nota&&r.nota!=="-"?r.nota:"",r.desc||"(sem descrição)"].filter(Boolean).join(" - ")}`+(r.ativo&&r.ativo!=="-"?` (Local/Ativo ${r.ativo})`:"")+(ds.length?` - ${ds.join(", ")}`:""))})});
  if(o.obs.trim())T.push("","*Observações*",o.obs.trim());return T.join("\n")}
 $("pdfTxt").onclick=()=>{abreWa(semTexto());pdfMsg("WhatsApp aberto com o resumo em texto. Escolha o contato ou grupo.")};
 $("pdfWa").onclick=async()=>{
@@ -1849,7 +1849,7 @@ async function gerarPDF(o,dy){
  const logos=await Promise.all(["imagens/npelogob.png"].map(src=>carregaImg(src).then(toData)));
  const ADS=w.pages.filter(q=>q.tipo==="aderencia"),short=q=>q.nome.replace(/^ader[eê]ncia\s*/i,"")||q.nome;
  const dates=DN.map((_,i)=>ddmm(addDays(w.ini,i))),DI=DN.map((_,i)=>i).filter(i=>!FDS[i]||FDS[i].on()); // sábado/domingo ocultos na edição não saem no PDF
- const cols=[["ID",8,"c"],["Nota",21,"l"],["Descrição das atividades",58,"l"],["Ativo/Local",16,"l"],["Site",17,"l"],["RAC's envolvidas",21,"l"],["Obs. cadeia de ajuda",23,"l"],...DI.map(i=>[DN[i]+"\n"+dates[i],8.5,"d"]),["Total dias",10,"c"],["Liderança enc./sup.",22,"l"],["Disciplina",14,"c"]];
+ const cols=[["ID",8,"c"],["Nota",21,"l"],["Descrição das atividades",58,"l"],["Local/Ativo",16,"l"],["Site",17,"l"],["RAC's envolvidas",21,"l"],["Obs. cadeia de ajuda",23,"l"],...DI.map(i=>[DN[i]+"\n"+dates[i],8.5,"d"]),["Total dias",10,"c"],["Liderança enc./sup.",22,"l"],["Disciplina",14,"c"]];
  const tot=cols.reduce((a,c)=>a+c[1],0),k=(PW-2*M)/tot;cols.forEach(c=>c[1]*=k);
  const head=()=>{doc.setFillColor(...TEAL);doc.rect(0,0,PW,17,"F");let x=M;
   for(const l of logos){if(!l)continue;const h=9,wd=h*l.r;doc.addImage(l.d,"PNG",x,4,wd,h);x+=wd+5}
@@ -2223,7 +2223,7 @@ function efvRender(){const o=EFV.doc;if(!o)return;efvRostos(o);$("efvSair").hidd
  const T=null,meus=new Set(((v&&v.atv)||[]).map(a=>a.u).filter(Boolean));
  if(T&&T.atv&&T.atv.length){const outras=T.atv.filter(a=>!meus.has(a.u)),tot=T.atv.reduce((n,a)=>n+a.eq.length,0);
   corpo+=`<div class="efv-esc"><div class="efv-h efv-esch">Escalação do dia<small>${T.atv.length} ${T.atv.length>1?"atividades":"atividade"} · ${tot} ${tot>1?"pessoas":"pessoa"}</small></div>
-   ${outras.map(a=>`<div class="efv-blk">${a.sec?`<div class="sec">${esc(a.sec)}</div>`:""}<h4>${esc(a.desc||"(sem descrição)")}</h4>${[a.ativo&&"Ativo "+a.ativo,a.local].filter(Boolean).length?`<div class="efv-bm">${esc([a.ativo&&"Ativo "+a.ativo,a.local].filter(Boolean).join(" · "))}</div>`:""}
+   ${outras.map(a=>`<div class="efv-blk">${a.sec?`<div class="sec">${esc(a.sec)}</div>`:""}<h4>${esc(a.desc||"(sem descrição)")}</h4>${[a.ativo&&"Local/Ativo "+a.ativo,a.local].filter(Boolean).length?`<div class="efv-bm">${esc([a.ativo&&"Local/Ativo "+a.ativo,a.local].filter(Boolean).join(" · "))}</div>`:""}
     <div class="efv-eq pq">${a.eq.map(q=>efvCarta(q,o.mat)).join("")}</div></div>`).join("")}
    ${T.aus&&T.aus.length?`<div class="efv-blk aus"><h4>Ausentes · ${T.aus.length}</h4><div class="efv-eq pq">${T.aus.map(q=>efvCarta(q,o.mat)).join("")}</div></div>`:""}
    ${T.fer&&T.fer.length?`<div class="efv-blk fer"><h4>🌴 Férias · ${T.fer.length}</h4><div class="efv-eq pq">${T.fer.map(q=>efvCarta(q,o.mat)).join("")}</div></div>`:""}</div>`}
@@ -2286,7 +2286,7 @@ function listaExist(){const sd=semanaDoDia(DIA),el=$("deLista");if(!sd){el.inner
  (pr?pr.secoes:[]).filter(secDiaria).forEach(s=>s.linhas.forEach(r=>{const prog=!!(r.dias&&r.dias[d]);
   if(prog&&off.has(r.uid))ret.push({s,r});else if(!prog&&!on.has(r.uid)&&(r.desc||"").trim())outras.push({s,r})}));
  const DSN=["seg","ter","qua","qui","sex","sáb"],dias=r=>(r.dias||[]).map((v,i)=>v?i:-1).filter(i=>i>=0&&i<=5);
- const item=({s,r})=>`<div class="deit"><span><small>${esc(s.nome)}${dias(r).length?` · <i class="dedias">${dias(r).map(i=>DSN[i]+" "+ddmm(addDays(w.ini,i))).join(", ")}</i>`:""}</small><b>${esc(r.desc||"(sem descrição)")}</b>${[r.ativo&&r.ativo!=="-"?"Ativo "+r.ativo:"",r.site].filter(Boolean).length?`<em>${esc([r.ativo&&r.ativo!=="-"?"Ativo "+r.ativo:"",r.site].filter(Boolean).join(" · "))}</em>`:""}</span><button class="pb pri" type="button" data-poe="${esc(r.uid)}">+ Adicionar</button></div>`;
+ const item=({s,r})=>`<div class="deit"><span><small>${esc(s.nome)}${dias(r).length?` · <i class="dedias">${dias(r).map(i=>DSN[i]+" "+ddmm(addDays(w.ini,i))).join(", ")}</i>`:""}</small><b>${esc(r.desc||"(sem descrição)")}</b>${[r.ativo&&r.ativo!=="-"?"Local/Ativo "+r.ativo:"",r.site].filter(Boolean).length?`<em>${esc([r.ativo&&r.ativo!=="-"?"Local/Ativo "+r.ativo:"",r.site].filter(Boolean).join(" · "))}</em>`:""}</span><button class="pb pri" type="button" data-poe="${esc(r.uid)}">+ Adicionar</button></div>`;
  $("deNota").textContent="Entra só na programação diária de "+ddmm(DIA)+". A programação semanal não muda.";
  el.innerHTML=`<h4 class="ferh">Retiradas deste dia (${ret.length})</h4>${ret.length?`<div class="del">${ret.map(item).join("")}</div>`:`<div class="empty" style="padding:4px 0 8px">Nenhuma atividade retirada neste dia.</div>`}
   ${(()=>{if(!outras.length)return `<h4 class="ferh">Outras atividades da semana</h4><div class="empty" style="padding:4px 0">Todas as atividades da semana já estão neste dia.</div>`;
@@ -2314,7 +2314,7 @@ function renderDiaria(){garanteDia(DIA);
   if(!secs.some(x=>x.rs.length))corpo+=`<div class="card" style="margin-bottom:12px"><div class="empty">Nenhuma atividade programada para este dia.</div></div>`;
   secs.forEach(({s,rs})=>{if(!rs.length&&!s.extra)return;
    corpo+=`<div class="dsec"><h4>${esc(s.nome)} · ${rs.length}</h4><div class="dacts">${rs.map(r=>{const ids=(al[r.uid]||[]).map(id=>E.find(p=>p.id===id)).filter(Boolean).sort(ordPes(ordTipo(s.nome))).map(p=>p.id); // cartinhas na ordem das funções da equipe
-    const meta=[r.nota&&r.nota!=="-"?"Nota "+r.nota:"",r.ativo&&r.ativo!=="-"?"Ativo "+r.ativo:"",r.site].filter(Boolean).map(esc).join(" · "); // sem o líder
+    const meta=[r.nota&&r.nota!=="-"?"Nota "+r.nota:"",r.ativo&&r.ativo!=="-"?"Local/Ativo "+r.ativo:"",r.site].filter(Boolean).map(esc).join(" · "); // sem o líder
     const bg=fotoAtv(r.uid,d),ant=RO?null:equipeAnterior(r);return `<div class="dact">${RO?"":`<button type="button" class="dtira" data-tiraatv="${esc(r.uid)}" title="Retirar esta atividade da diária de ${ddmm(DIA)} (a semanal não muda)" aria-label="Retirar da diária">×</button>`}<b>${esc(r.desc||"(sem descrição)")}</b>${meta?`<span class="dmeta">${meta}</span>`:""}
      ${ant?`<button type="button" class="pb dant" data-ant="${esc(r.uid)}">↺ Usar a equipe do dia anterior</button>`:""}
      <div class="dzone${ids.length?"":" vazia"}${SELP&&!RO?" pode":""}${bg?" temfoto":""}"${bg?` style="--bgimg:url('${bg}')"`:""} data-zona="${esc(r.uid)}" data-dica="${RO?"Ninguém alocado":""}">${ids.map(id=>{const p=E.find(x=>x.id===id);
@@ -2537,7 +2537,7 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
   const gp=e.semTr&&/pipe[\s-]*shop|canteiro\s*externo/i.test(e.nome),bx=e.semTr&&!gp?BW-46:gp?BW-118:e.np>=13?BW-128:BW-118,by=y+SH/2;g.fillStyle="#fff";g.beginPath();g.arc(bx,by,23,0,Math.PI*2);g.fill();T(String(e.np),bx,by+10,F(700,28,1),XC.teal,"center")}; // bolinha com o total do efetivo do site, ao lado da van // canteiro/Pipe shop: sem transporte; van até 12 pessoas no site, ônibus a partir de 13
  const item=(it,y,h)=>{const r=it.r,ex=PAD,{lab,lx,d,t}=dir(it),C=cartas(it);
   let ry=y+PAD+32;d.forEach((l,i)=>{if(i)ry+=38;T(l,lx,ry,fNA)});ry+=30; // "nota - descrição da atividade" ao lado de Efetivo disponível
-  T(corta(it.sec.toUpperCase()+(r.ativo&&r.ativo!=="-"?"  ·  ATIVO "+String(r.ativo).toUpperCase():""),BW-PAD-lx,fSEC),lx,ry,fSEC,XC.mut);
+  T(corta(it.sec.toUpperCase()+(r.ativo&&r.ativo!=="-"?"  ·  LOCAL/ATIVO "+String(r.ativo).toUpperCase():""),BW-PAD-lx,fSEC),lx,ry,fSEC,XC.mut);
   let gy=y+altTopo(it);
   if(!C.length)T("Nenhuma pessoa escalada.",ex,gy+24,"italic "+F(400,19),XC.mut);
   C.forEach((c,i)=>{const cx2=ex+(i%COLS)*(CW+GAP),cy=gy+Math.floor(i/COLS)*(CH+NM+GAP);
@@ -2585,7 +2585,7 @@ async function xdPdfBlob(L){const {jsPDF}=await loadJsPDF();let doc=null; // uma
  doc.setProperties({title:xdPdfNome(L).replace(/\.pdf$/,""),author:"Programação NPE"});return doc.output("blob")}
 function xdTexto(){const D=xdDados();if(!D||!D.sites.length)return "";const L=[`*Programação NPE* - ${xdDataTxt()}`+(XD.eq?` - Equipe ${eqNome(XD.eq)}`:"")];
  D.sites.forEach(([nome,its])=>{const np=new Set(its.flatMap(it=>it.ps.map(p=>p.id))).size;L.push("",`*${nome.toUpperCase()}* - Total efetivo: ${np}`);its.forEach(it=>{const r=it.r;
-  L.push(`▪ ${[r.nota&&r.nota!=="-"?r.nota:"",r.desc||"(sem descrição)"].filter(Boolean).join(" - ")}`+(r.ativo&&r.ativo!=="-"?` (Ativo ${r.ativo})`:""));if(it.txt)String(it.txt).split("\n").map(l=>l.replace(/^\s*[•\-*]\s*/,"").trim()).filter(Boolean).forEach(l=>L.push(`   • ${l}`));
+  L.push(`▪ ${[r.nota&&r.nota!=="-"?r.nota:"",r.desc||"(sem descrição)"].filter(Boolean).join(" - ")}`+(r.ativo&&r.ativo!=="-"?` (Local/Ativo ${r.ativo})`:""));if(it.txt)String(it.txt).split("\n").map(l=>l.replace(/^\s*[•\-*]\s*/,"").trim()).filter(Boolean).forEach(l=>L.push(`   • ${l}`));
   L.push(`   Encarregado: ${it.enc?it.enc.nome:(r.lider||"não escalado")}`);
   if(it.eq.length)L.push(`   Efetivo disponível: ${it.eq.map(p=>p.nome).join(", ")}`)})});
  L.push("","*Resumo*");
