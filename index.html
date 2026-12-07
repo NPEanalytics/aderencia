@@ -1281,7 +1281,13 @@ function atvCard(x,y,w,h,a,n,ims){
 }
 function listaX(x,y,w,itens,f,lh){ // itens: [{t,sub[],cor}] -> desenha e devolve altura
  let yy=y;itens.forEach((it,i)=>{const L=quebra(it.t,w-24,FX(700,f));L.forEach(l=>{tx(l,x+24,yy+f,FX(700,f),CK.ink);yy+=lh});if(i===0||true)tx((i+1)+".",x,yy-lh*L.length+f,FX(400,f),CK.muted);
-  (it.sub||[]).forEach(sb=>{quebra(sb.t,w-24,FX(400,f-2)).forEach(l=>{tx(l,x+24,yy+f-2,FX(sb.b?600:400,f-2),sb.c||CK.muted);yy+=lh-2})});yy+=8;
+  (it.sub||[]).forEach(sb=>{
+   if(sb.r){ // responsável (NPE/Vale) num selo com a mesma cor do botão da aderência
+    const lab=sb.r==="NPE"?"NPE":"Vale",col=sb.r==="NPE"?"#324587":"#007e7a",fp=FX(700,f-4),pw=twx(lab,fp)+14,fn=FX(400,f-2);
+    cx.fillStyle=col;rrx(x+24,yy+1,pw,lh-5,5);cx.fill();tx(lab,x+24+pw/2,yy+f-3,fp,"#fff","center");
+    const L1=quebra(sb.t2,w-24-pw-8,fn)[0]||"",resto=sb.t2.slice(L1.length).trim();
+    tx(L1,x+24+pw+8,yy+f-2,fn,CK.muted);yy+=lh-2;(resto?quebra(resto,w-24,fn):[]).forEach(l=>{tx(l,x+24,yy+f-2,fn,CK.muted);yy+=lh-2});return}
+   quebra(sb.t,w-24,FX(400,f-2)).forEach(l=>{tx(l,x+24,yy+f-2,FX(sb.b?600:400,f-2),sb.c||CK.muted);yy+=lh-2})});yy+=8;
   if(i<itens.length-1){cx.fillStyle=CK.sep;cx.fillRect(x,yy-4,w,1)}yy+=4});return yy-y}
 async function expDesenhar(){
  const M=EXP||modeloExp(pg()),p=M.p,cv=$("expCv");BRK=[];RECT_NOVO=[];
@@ -1293,7 +1299,7 @@ async function expDesenhar(){
  const grpU=a=>{const m=new Map();a.forEach(i=>{const k=i.r.uid||i.r.desc;if(!m.has(k))m.set(k,{r:i.r,its:[]});m.get(k).its.push(i)});return[...m.values()]};
  const nomeN=r=>(r.desc||"(sem descrição)")+(r.ativo&&r.ativo.trim()&&r.ativo!=="-"&&r.ativo.trim().toUpperCase()!==(r.desc||"").trim().toUpperCase()?" · Ativo "+r.ativo.trim():"")+(r.nota&&r.nota!=="-"?" · "+r.nota:"");
  const LE=grpU(L.filter(i=>st(i.k).feito===true)).map(g=>({t:nomeN(g.r),sub:[{t:g.its.map(i=>i.dt).join(" · "),b:1,c:CK.green}]}));
- const LN=grpU(L.filter(i=>st(i.k).feito===false)).map(g=>({t:nomeN(g.r),sub:g.its.map(i=>{const s=st(i.k);return{t:`${i.dt} · ${s.resp==="NPE"?"NPE":s.resp==="VALE"?"Vale":"sem responsável"} · ${s.motivo||"motivo não informado"}`}})}));
+ const LN=grpU(L.filter(i=>st(i.k).feito===false)).map(g=>({t:nomeN(g.r),sub:g.its.map(i=>{const s=st(i.k),r=s.resp==="NPE"||s.resp==="VALE"?s.resp:"";return{t:`${i.dt} · ${r==="NPE"?"NPE":r==="VALE"?"Vale":"sem responsável"} · ${s.motivo||"motivo não informado"}`,r,t2:`${i.dt} · ${String(s.motivo||"motivo não informado").replace(/\s+/g," ")}`}})}));
  const LX=[...grpU(XA).map(g=>({t:nomeN(g.r),sub:[{t:g.its.map(i=>`${i.dt} ${xs(i.k)===true?"✓":xs(i.k)===false?"✗":"?"}`).join(" · "),b:1,c:CK.teal}]})),...p.extrasItens.map(t=>({t}))];
  const npe=L.filter(i=>st(i.k).feito===false&&st(i.k).resp==="NPE").length,vale=L.filter(i=>st(i.k).feito===false&&st(i.k).resp==="VALE").length;
  // medidas
