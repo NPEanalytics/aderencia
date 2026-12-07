@@ -2217,7 +2217,7 @@ function efvRender(){const o=EFV.doc;if(!o)return;efvRostos(o);$("efvSair").hidd
  else if(v.st==="ausente")corpo=`<div class="efv-st a"><b>Ausente</b>Você está marcado como ausente neste dia.</div>`;
  else if(!v.atv||!v.atv.length)corpo=`<div class="efv-st"><b>A definir</b>Sua atividade deste dia ainda não foi definida.</div>`;
  else corpo=v.atv.map(a=>`<div class="efv-card">${a.sec?`<div class="sec">${esc(a.sec)}</div>`:""}<h3>${esc(a.desc||"(sem descrição)")}</h3>
-  <dl>${a.ativo?`<dt>Ativo</dt><dd>${esc(a.ativo)}</dd>`:""}${a.local?`<dt>Local</dt><dd>${esc(a.local)}</dd>`:""}${a.lider?`<dt>Líder</dt><dd>${esc(a.lider)}</dd>`:""}${a.nota?`<dt>Nota</dt><dd>${esc(a.nota)}</dd>`:""}</dl>
+  <dl>${a.ativo?`<dt>Local/Ativo</dt><dd>${esc(a.ativo)}</dd>`:""}${a.local?`<dt>Site</dt><dd>${esc(a.local)}</dd>`:""}${a.lider?`<dt>Líder</dt><dd>${esc(a.lider)}</dd>`:""}${a.nota?`<dt>Nota</dt><dd>${esc(a.nota)}</dd>`:""}</dl>
   ${a.txt?`<div class="tx">${esc(a.txt)}</div>`:""}${a.equipe&&a.equipe.length?`<div class="efv-eq" style="margin-top:8px">${efvOrd(a).map(q=>efvCarta(q,o.mat)).join("")}</div>`:""}</div>`).join("");
  // escalação completa do dia: todas as atividades com as cartinhas
  const T=null,meus=new Set(((v&&v.atv)||[]).map(a=>a.u).filter(Boolean));
