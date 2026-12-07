@@ -907,7 +907,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 
 <script>
 {
-const COLS=[{k:"id",l:"ID",w:40},{k:"nota",l:"Nota",w:118},{k:"desc",l:"Descrição das atividades",w:260},{k:"ativo",l:"Ativo",w:88},{k:"site",l:"Site",w:92},{k:"racs",l:"RAC's envolvidas",w:120},{k:"obs",l:"Obs. cadeia de ajuda",w:120}];
+const COLS=[{k:"id",l:"ID",w:40},{k:"nota",l:"Nota",w:118},{k:"desc",l:"Descrição das atividades",w:260},{k:"ativo",l:"Ativo/Local",w:88},{k:"site",l:"Site",w:92},{k:"racs",l:"RAC's envolvidas",w:120},{k:"obs",l:"Obs. cadeia de ajuda",w:120}];
 const COLS2=[{k:"lider",l:"Liderança enc./sup.",w:112}];
 const DN=["SEG","TER","QUA","QUI","SEX","SÁB","DOM"];
 const R=(id,nota,desc,ativo,site,racs,obs,lider,d)=>({id,nota,desc,ativo,site,racs,obs,lider,dias:d.split("").map(Number)});
@@ -1367,7 +1367,7 @@ async function expDesenhar(){
 
  // rodapé
  const ag=new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
- tx(`Aderência = executadas ÷ programadas · Oportunidades/Extra não entram na aderência · Gerado em ${ag}`,MG,H-26,FX(400,16),CK.faint);
+ tx(`Gerado em ${ag}`,MG,H-26,FX(400,16),CK.faint);
  tx("Developer by Pedro Santos and Douglas Bigão",W2-MG,H-26,FX(400,16),CK.faint,"right");
  BRK.push(TOP+Math.max(rightH,leftH)+8);BRK=BRK.filter(b=>b>=TOP+leftH+8).sort((a,b)=>a-b);RECTS=RECT_NOVO;RECT_NOVO=null;
  
@@ -1687,7 +1687,7 @@ async function gerarPDF(o,dy){
  const logos=await Promise.all(["imagens/npelogob.png"].map(src=>carregaImg(src).then(toData)));
  const ADS=w.pages.filter(q=>q.tipo==="aderencia"),short=q=>q.nome.replace(/^ader[eê]ncia\s*/i,"")||q.nome;
  const dates=DN.map((_,i)=>ddmm(addDays(w.ini,i))),DI=DN.map((_,i)=>i).filter(i=>!FDS[i]||FDS[i].on()); // sábado/domingo ocultos na edição não saem no PDF
- const cols=[["ID",8,"c"],["Nota",21,"l"],["Descrição das atividades",58,"l"],["Ativo",16,"l"],["Site",17,"l"],["RAC's envolvidas",21,"l"],["Obs. cadeia de ajuda",23,"l"],...DI.map(i=>[DN[i]+"\n"+dates[i],8.5,"d"]),["Total dias",10,"c"],["Liderança enc./sup.",22,"l"],["Disciplina",14,"c"]];
+ const cols=[["ID",8,"c"],["Nota",21,"l"],["Descrição das atividades",58,"l"],["Ativo/Local",16,"l"],["Site",17,"l"],["RAC's envolvidas",21,"l"],["Obs. cadeia de ajuda",23,"l"],...DI.map(i=>[DN[i]+"\n"+dates[i],8.5,"d"]),["Total dias",10,"c"],["Liderança enc./sup.",22,"l"],["Disciplina",14,"c"]];
  const tot=cols.reduce((a,c)=>a+c[1],0),k=(PW-2*M)/tot;cols.forEach(c=>c[1]*=k);
  const head=()=>{doc.setFillColor(...TEAL);doc.rect(0,0,PW,17,"F");let x=M;
   for(const l of logos){if(!l)continue;const h=9,wd=h*l.r;doc.addImage(l.d,"PNG",x,4,wd,h);x+=wd+5}
