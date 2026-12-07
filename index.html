@@ -286,6 +286,15 @@ header{background:var(--head);color:#fff}
 .pes.fig:hover .ed,.pes.fig:focus-within .ed{display:block}
 .pes.fig .ffoto{display:flex;align-items:flex-end;justify-content:center;aspect-ratio:1/1;border-radius:6px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#eceff6 0%,#bbc1da 100%);color:#616a8d}
 .pes.fig .ffoto img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+/* compartilhado (no dia): foto mais baixa e tarja amarela embaixo dela; a cartinha mantém o tamanho */
+.fig.comp .ffoto{aspect-ratio:1/.74}.fig .ftarja{display:none}
+.fig.comp .ftarja{display:block;margin-top:3px;background:#ffeb00;color:#1e212e;border:1px solid #c9b800;border-radius:4px;text-align:center;font:700 9px var(--disp);letter-spacing:0;text-transform:uppercase;padding:3px 1px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.pecomp{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 2px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+.pecomp small{display:block;font-weight:400;color:var(--muted)}
+.tgl{position:relative;flex:none;width:46px;height:26px}.tgl input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.tgl i{position:absolute;inset:0;border-radius:13px;background:#c3c7d3;transition:background .2s;pointer-events:none}
+.tgl i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.tgl input:checked+i{background:var(--teal)}.tgl input:checked+i::after{transform:translateX(20px)}.tgl input:focus-visible+i{outline:2px solid var(--teal);outline-offset:2px}
 .pes.fig .ffoto svg{width:72%;height:auto;margin-bottom:-6%}
 .pes.fig .fnome{display:block;margin:5px -5px 0;background:var(--amber);color:#1e212e;text-align:center;font:700 13px var(--disp);letter-spacing:.04em;text-transform:uppercase;padding:3px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pes.fig .fcargo{display:block;text-align:center;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#d6daed;padding:4px 0 1px}
@@ -787,10 +796,16 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
  <datalist id="peIgnD"></datalist>
  <div class="pef"><label class="peft" title="Trocar a foto"><img id="peImg" alt=""><span id="peSem">+ Foto</span><input type="file" id="peFile" accept="image/*" hidden></label>
   <div class="pecampos"><label>Nome<input id="peNome" type="text" maxlength="60" autocomplete="off"></label><label>Cargo<input id="peCargo" type="text" maxlength="60" autocomplete="off"></label><label>Matrícula<input id="peMat" type="text" inputmode="numeric" maxlength="12" autocomplete="off"></label><label>CPF <small id="peCpfSt" style="font-weight:400"></small><input id="peCpf" type="text" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="só para ligar a planilha de ponto"></label><label>Equipe<select id="peEq"></select></label></div></div>
+ <label class="pecomp" id="peCompL" hidden><span>Deseja compartilhar colaborador neste dia? <small id="peCompD"></small></span><span class="tgl"><input type="checkbox" id="peComp" role="switch"><i></i></span></label>
  <div class="pejunta" id="peJunta"><label>Juntar com cadastro duplicado da mesma pessoa<select id="peJSel"></select></label><button class="pb" id="peJOk" type="button">Juntar</button>
   </div>
  <div class="msg" id="peMsg"></div>
  <div class="row" style="justify-content:space-between"><button class="pb" id="peDel" type="button">Excluir pessoa</button><span style="display:flex;gap:6px"><button class="pb" data-close type="button">Cancelar</button><button class="pb pri" id="peOk" type="button">Salvar</button></span></div>
+</div></div>
+<div class="panel" id="pCompX"><div class="card" style="width:min(460px,100%)">
+ <h3>Colaborador compartilhado</h3>
+ <p id="cxTxt" style="margin:4px 0 10px"></p>
+ <div class="row" style="justify-content:flex-end;gap:6px"><button class="pb" id="cxNao" type="button">Não</button><button class="pb pri" id="cxSim" type="button">Sim</button></div>
 </div></div>
 <div class="panel" id="pFerias"><div class="card">
  <h3>🌴 Férias</h3>
@@ -914,7 +929,7 @@ function norm(w){
    delete p.listas;delete p.prog;delete p.exec;delete p.extras}}
  return w}
 function nextWeek(src,copy){
- const w=norm(clone(src));w.ini=addDays(src.ini,7);w.n=isoWeek(w.ini);w.rev="REV00";delete w.diaria;delete w.diariaTxt;delete w.ign;delete w.ausente;delete w.diariaOff;delete w.diariaOn;
+ const w=norm(clone(src));w.ini=addDays(src.ini,7);w.n=isoWeek(w.ini);w.rev="REV00";delete w.diaria;delete w.diariaTxt;delete w.ign;delete w.ausente;delete w.diariaOff;delete w.diariaOn;delete w.diariaComp;
  for(const p of w.pages){
   if(p.tipo==="programacao"){p.obs="";const lig=new Set(w.pages.filter(q=>q.tipo==="aderencia").flatMap(q=>q.secoes||[]));
    for(const s of p.secoes){
@@ -1863,7 +1878,8 @@ function usarAnterior(uid){const sd=semanaDoDia(DIA);if(!sd||RO||sd.d>6)return;c
  ant.ids.forEach(id=>{const p=E.find(x=>x.id===id);if(!p)return;if(fe.has(id)||au.has(id))fora.push(p.nome+(fe.has(id)?" (férias)":" (ausente)"));else vai.push(id)});
  if(!vai.length){aviso("Ninguém da equipe de "+ddmm(ant.iso)+" está disponível hoje: "+fora.join(", "));return}
  snap();const al=alocDia(sd.w,sd.d,true);
- Object.keys(al).forEach(k=>{if(k===uid)return;al[k]=al[k].filter(x=>!vai.includes(x));if(!al[k].length)delete al[k]}); // sai de outra atividade do dia
+ const cp=new Set(diaLista(sd.w,"diariaComp",sd.d,false)),fica=new Set(vai.filter(id=>cp.has(id)&&Object.keys(al).filter(k=>k!==uid&&al[k].includes(id)).length<=1)); // compartilhado: pode ficar em mais uma frente
+ Object.keys(al).forEach(k=>{if(k===uid)return;al[k]=al[k].filter(x=>!vai.includes(x)||fica.has(x));if(!al[k].length)delete al[k]}); // sai de outra atividade do dia
  al[uid]=[...new Set([...(al[uid]||[]),...vai])];save();render();
  aviso("Equipe de "+ddmm(ant.iso)+" aplicada ("+vai.length+(vai.length>1?" pessoas":" pessoa")+")."+(fora.length?" Ficaram de fora: "+fora.join(", ")+".":""))}
 /* ---------- Visualização do efetivo (celular) ----------
@@ -2068,12 +2084,12 @@ function renderDiaria(){garanteDia(DIA);
  const sd=semanaDoDia(DIA),dt=new Date(DIA+"T12:00:00"),dow=dt.getDay(),E=EFET();
  let top=`<div class="dtop"><button class="pb" type="button" data-d="-1" title="Dia anterior">◀</button><input type="date" id="dData" value="${DIA}"><button class="pb" type="button" data-d="1" title="Próximo dia">▶</button>${DIA!==hojeIso()?`<button class="pb" type="button" data-d="0">Hoje</button>`:""}
   <div class="dinfo">${DSEMANA[dow].replace(/^./,c=>c.toUpperCase())}, ${ddmm(DIA)}/${DIA.slice(0,4)}<small>${sd?`Semana ${sd.w.n} · ${sd.w.rev||""}`:"Fora das semanas cadastradas"}${DIA===hojeIso()?" · hoje":""}</small></div>${sd&&sd.d<=6&&!RO?`<button class="pb" type="button" id="dCarga" title="Carregar efetivo">📋 Carregar efetivo</button>`:""}${sd&&sd.d<=6?`<button class="pb pri dexp" type="button" id="dExp" title="Baixar a programação do dia em JPG ou PDF, ou enviar via WhatsApp">⬇ Exportar</button>`:""}</div>`;
- let corpo="",cont={};
+ let corpo="",cont={};const COMPD=new Set(); // compartilhados neste dia (podem ir para 2 frentes)
  if(!sd)corpo=`<div class="card"><div class="empty">Não há programação semanal para este dia. Crie a semana na Programação semanal.</div></div>`;
  else if(sd.d>6)corpo=`<div class="card"><div class="empty">Domingo: sem programação.</div></div>`;
  else{const {w,d}=sd,pr=w.pages.find(q=>q.tipo==="programacao"),al=alocDia(w,d,false);
   if(wid(W())!==wid(w)){setCur(w.n);watchFotos()} // carrega as fotos da semana deste dia
-  Object.values(al).forEach(ids=>(ids||[]).forEach(id=>cont[id]=(cont[id]||0)+1));
+  Object.values(al).forEach(ids=>(ids||[]).forEach(id=>cont[id]=(cont[id]||0)+1));diaLista(w,"diariaComp",d,false).forEach(id=>COMPD.add(id));
   const off=new Set(diaLista(w,"diariaOff",d,false)),on=new Set(diaLista(w,"diariaOn",d,false));
   const secs=(pr?pr.secoes:[]).filter(secDiaria).map(s=>({s,rs:s.linhas.filter(r=>((r.dias&&r.dias[d])||on.has(r.uid))&&!off.has(r.uid))})).filter(x=>x.rs.length||x.s.extra);
   if(!secs.some(x=>x.rs.length))corpo+=`<div class="card" style="margin-bottom:12px"><div class="empty">Nenhuma atividade programada para este dia.</div></div>`;
@@ -2083,16 +2099,16 @@ function renderDiaria(){garanteDia(DIA);
     const bg=fotoAtv(r.uid,d),ant=RO?null:equipeAnterior(r);return `<div class="dact">${RO?"":`<button type="button" class="dtira" data-tiraatv="${esc(r.uid)}" title="Retirar esta atividade da diária de ${ddmm(DIA)} (a semanal não muda)" aria-label="Retirar da diária">×</button>`}<b>${esc(r.desc||"(sem descrição)")}</b>${meta?`<span class="dmeta">${meta}</span>`:""}
      ${ant?`<button type="button" class="pb dant" data-ant="${esc(r.uid)}">↺ Usar a equipe do dia anterior</button>`:""}
      <div class="dzone${ids.length?"":" vazia"}${SELP&&!RO?" pode":""}${bg?" temfoto":""}"${bg?` style="--bgimg:url('${bg}')"`:""} data-zona="${esc(r.uid)}" data-dica="${RO?"Ninguém alocado":""}">${ids.map(id=>{const p=E.find(x=>x.id===id);
-      return `<span class="chip fig mini" data-fx="${funcFx(p.cargo).k}"${RO?"":` draggable="true" data-arr="${esc(id)}" data-de="${esc(r.uid)}"`} title="${esc(p.nome)}${p.cargo?" · "+esc(p.cargo):""}">
+      return `<span class="chip fig mini${COMPD.has(id)?" comp":""}" data-fx="${funcFx(p.cargo).k}"${RO?"":` draggable="true" data-arr="${esc(id)}" data-de="${esc(r.uid)}"`} title="${esc(p.nome)}${p.cargo?" · "+esc(p.cargo):""}">
       <span class="ftop">${eqTxt(p)}<span class="fmat">${esc(p.mat||"")}</span></span>${RO?"":`<button type="button" class="x" data-tira="${esc(id)}" data-de="${esc(r.uid)}" title="Tirar desta atividade">×</button>`}
-      <span class="ffoto">${fotoPes(p)?`<img src="${fotoPes(p)}" alt="" draggable="false">`:PESSOA_SVG}<span class="ffx" aria-hidden="true">${funcFx(p.cargo).e}</span><span class="ffull" aria-hidden="true">${esc(p.nome)}</span></span>
+      <span class="ffoto">${fotoPes(p)?`<img src="${fotoPes(p)}" alt="" draggable="false">`:PESSOA_SVG}<span class="ffx" aria-hidden="true">${funcFx(p.cargo).e}</span><span class="ffull" aria-hidden="true">${esc(p.nome)}</span></span>${COMPD.has(id)?`<span class="ftarja">Compartilhado</span>`:""}
       <b class="fnome">${esc(p.nome)}</b><span class="fcargo">${fxSelo(p.cargo)}${esc(p.cargo?cargoBase(p.cargo):"—")}</span></span>`}).join("")}</div>
      ${(()=>{const tx=txDia(w,d)[r.uid]||"";return RO?(tx?`<div class="dtxv">${esc(tx)}</div>`:""):`<textarea class="mot dtx" rows="2" data-dtx="${esc(r.uid)}" placeholder="Descreva a atividade do dia (o que vai ser feito, onde, observações)…">${esc(tx)}</textarea>`})()}</div>`}).join("")}</div>
     ${s.extra&&!RO?`<div class="row" style="margin-top:6px;justify-content:flex-start"><button class="pb" type="button" id="dAddX">+ Atividade extra</button><button class="pb" type="button" id="dAddE">+ Atividade existente</button></div>`:""}</div>`});
   if(!secs.some(x=>x.s.extra)&&!RO)corpo+=`<div class="row" style="justify-content:flex-start"><button class="pb" type="button" id="dAddX">+ Atividade extra</button><button class="pb" type="button" id="dAddE">+ Atividade existente</button></div>`}
  const AU=sd&&sd.d<=6?ausDia(sd.w,sd.d,false).filter(id=>E.some(p=>p.id===id)):[],ausSet=new Set(AU);
  const FE=feriasNoDia(DIA),FEL=E.filter(p=>FE.has(p.id));
- const livres=E.filter(p=>!cont[p.id]&&!ausSet.has(p.id)&&!FE.has(p.id)); // quem já foi para alguma atividade do dia sai da lista (volta ao tirar com ×)
+ const livres=E.filter(p=>(!cont[p.id]||(COMPD.has(p.id)&&cont[p.id]<2))&&!ausSet.has(p.id)&&!FE.has(p.id)); // quem já foi para alguma atividade do dia sai da lista (volta ao tirar com ×); compartilhado fica até estar em 2 frentes
  const lado=`<aside class="card dside"><h3><span title="Disponíveis / total">Efetivo · ${livres.length}${livres.length!==E.length?"/"+E.length:""}</span>${RO?"":`<span class="dhbtn"><span class="ferwrap"><button class="pb ferb" type="button" id="dFer" aria-describedby="ferPop">🌴 Férias${FEL.length?`<b class="ferq">${FEL.length}</b>`:""}</button>${(()=>{
    const prox=FERIAS().filter(f=>f.ini>DIA&&E.some(p=>p.id===f.pid)).sort((a,b)=>a.ini<b.ini?-1:1);
    const li=(p,t)=>`<li>${fotoPes(p)?`<img src="${fotoPes(p)}" alt="">`:`<span class="fpi">${PESSOA_SVG}</span>`}<span><b>${esc(p.nome)}</b><small>${esc(p.cargo?cargoBase(p.cargo):"")}${t?" · "+t:""}</small></span></li>`;
@@ -2100,9 +2116,9 @@ function renderDiaria(){garanteDia(DIA);
     ${FEL.length?`<ul>${FEL.map(p=>li(p,"até "+ddmm(FE.get(p.id).fim))).join("")}</ul>`:`<div class="fpv">Ninguém de férias neste dia.</div>`}
     ${prox.length?`<div class="fpsub">Próximas (${prox.length})</div><ul>${prox.slice(0,5).map(f=>li(E.find(p=>p.id===f.pid),ddmm(f.ini)+" a "+ddmm(f.fim))).join("")}</ul>${prox.length>5?`<div class="fpv">+${prox.length-5}…</div>`:""}`:""}
     ${RO?"":`<div class="fpft">Clique para lançar ou tirar férias</div>`}</div>`})()}</span><button class="pb" type="button" id="dLista" title="Colar a lista oficial do efetivo (nome, matrícula, cargo) para corrigir nomes completos e matrículas">⟳ Lista</button><button class="pb" type="button" id="dAddP">+ Pessoa</button></span>`}</h3>
-  ${E.length?(()=>{const G=grupos(livres),todos=grupos(E),nomes=todos.map(x=>x[0]);if(CARGO===AUS||(CARGO!==FER&&!nomes.includes(CARGO)))CARGO=nomes[0]||"";const ps=CARGO===FER?FEL:CARGO===AUS?AU.map(id=>E.find(p=>p.id===id)):(G.find(x=>x[0]===CARGO)||[,[]])[1];return `<nav class="cnav" role="tablist">${todos.map(([g])=>{const n=((G.find(x=>x[0]===g)||[,[]])[1]).length;return `<button type="button" role="tab" class="${g===CARGO?"on":""}" data-cargo="${esc(g)}" aria-selected="${g===CARGO}">${esc(g)} <small>${n}</small></button>`}).join("")}<button type="button" role="tab" class="ferb2${CARGO===FER?" on":""}" data-cargo="${FER}" aria-selected="${CARGO===FER}" title="De férias neste dia">Férias <small>${FEL.length}</small></button></nav><div class="dsplit${sd&&sd.d<=6?"":" semaus"}">${ps.length?`<div class="pess">${ps.map(p=>`<div class="pes fig${SELP===p.id?" sel":""}${CARGO===AUS?" aus":""}${CARGO===FER?" fer":""}" data-fx="${funcFx(p.cargo).k}"${RO||CARGO===FER?"":` draggable="true" data-arr="${esc(p.id)}" data-pes="${esc(p.id)}"${CARGO===AUS?` data-de="${AUS}"`:""}`} title="${esc(p.nome)}${p.cargo?" · "+esc(p.cargo):""}${RO?"":" — arraste para uma atividade (ou toque aqui e depois na atividade)"}">
+  ${E.length?(()=>{const G=grupos(livres),todos=grupos(E),nomes=todos.map(x=>x[0]);if(CARGO===AUS||(CARGO!==FER&&!nomes.includes(CARGO)))CARGO=nomes[0]||"";const ps=CARGO===FER?FEL:CARGO===AUS?AU.map(id=>E.find(p=>p.id===id)):(G.find(x=>x[0]===CARGO)||[,[]])[1];return `<nav class="cnav" role="tablist">${todos.map(([g])=>{const n=((G.find(x=>x[0]===g)||[,[]])[1]).length;return `<button type="button" role="tab" class="${g===CARGO?"on":""}" data-cargo="${esc(g)}" aria-selected="${g===CARGO}">${esc(g)} <small>${n}</small></button>`}).join("")}<button type="button" role="tab" class="ferb2${CARGO===FER?" on":""}" data-cargo="${FER}" aria-selected="${CARGO===FER}" title="De férias neste dia">Férias <small>${FEL.length}</small></button></nav><div class="dsplit${sd&&sd.d<=6?"":" semaus"}">${ps.length?`<div class="pess">${ps.map(p=>`<div class="pes fig${SELP===p.id?" sel":""}${CARGO===AUS?" aus":""}${CARGO===FER?" fer":""}${CARGO!==FER&&CARGO!==AUS&&COMPD.has(p.id)?" comp":""}" data-fx="${funcFx(p.cargo).k}"${RO||CARGO===FER?"":` draggable="true" data-arr="${esc(p.id)}" data-pes="${esc(p.id)}"${CARGO===AUS?` data-de="${AUS}"`:""}`} title="${esc(p.nome)}${p.cargo?" · "+esc(p.cargo):""}${RO?"":" — arraste para uma atividade (ou toque aqui e depois na atividade)"}">
  ${CARGO===FER?`<span class="fertag">até ${ddmm(FE.get(p.id).fim)}</span>${RO?"":`<button type="button" class="x volta" data-ferx="${esc(p.id)}" title="Tirar das férias (volta a ficar disponível)">×</button>`}`:""}${CARGO===AUS&&!RO?`<button type="button" class="x volta" data-volta="${esc(p.id)}" title="Não está mais ausente (volta para a lista)">×</button>`:""}<span class="ftop">${eqTxt(p)}<span class="fmat">${esc(p.mat||"")}</span>${RO?"":`<button type="button" class="ed" data-edp="${esc(p.id)}" title="Editar">✎</button>`}</span>
- <span class="ffoto">${fotoPes(p)?`<img src="${fotoPes(p)}" alt="" draggable="false">`:PESSOA_SVG}<span class="ffx" aria-hidden="true">${funcFx(p.cargo).e}</span><span class="ffull" aria-hidden="true">${esc(p.nome)}</span></span>
+ <span class="ffoto">${fotoPes(p)?`<img src="${fotoPes(p)}" alt="" draggable="false">`:PESSOA_SVG}<span class="ffx" aria-hidden="true">${funcFx(p.cargo).e}</span><span class="ffull" aria-hidden="true">${esc(p.nome)}</span></span>${CARGO!==FER&&CARGO!==AUS&&COMPD.has(p.id)?`<span class="ftarja">Compartilhado</span>`:""}
  <b class="fnome">${esc(p.nome)}</b><span class="fcargo">${fxSelo(p.cargo)}${esc(p.cargo?cargoBase(p.cargo):"—")}</span></div>`).join("")}</div>`:`<div class="empty" style="padding:14px 0">${CARGO===FER?"Ninguém de férias neste dia.":CARGO===AUS?(RO?"Ninguém ausente neste dia.":"Ninguém ausente neste dia. Arraste uma pessoa para a aba “Ausente”."):livres.length?"Todos deste cargo já estão alocados neste dia.":"Todo o efetivo já está alocado neste dia."}</div>`}${sd&&sd.d<=6?`<div class="dausc">
    <div class="daush">Ausente <small>${AU.length}</small></div>
    <div class="dauz${SELP&&!RO?" pode":""}" data-zona="${AUS}" title="${RO?"Ausentes neste dia":"Arraste a pessoa para cá: fica ausente só neste dia"}">${AU.map(id=>{const p=E.find(x=>x.id===id);return `<div class="pes fig aus" data-fx="${funcFx(p.cargo).k}"${RO?"":` draggable="true" data-arr="${esc(p.id)}" data-de="${AUS}"`} title="${esc(p.nome)}${p.cargo?" · "+esc(p.cargo):""}">
@@ -2133,6 +2149,9 @@ function alocar(id,uid,de){const sd=semanaDoDia(DIA);if(!sd||RO||sd.d>6)return;i
  if(uid===AUS){Object.keys(al).forEach(k=>{al[k]=al[k].filter(x=>x!==id);if(!al[k].length)delete al[k]}); // ausente sai de todas as atividades do dia
   const a=ausDia(sd.w,sd.d,true);if(!a.includes(id))a.push(id);SELP=null;save();render();return}
  if(de===AUS){const a=ausDia(sd.w,sd.d,true),i=a.indexOf(id);if(i>=0)a.splice(i,1);if(!a.length)delete sd.w.ausente[sd.d]}
+ if((al[uid]||[]).includes(id)){SELP=null;render();aviso("Este colaborador já está nesta frente de serviço.");return} // compartilhado: não entra 2 vezes na mesma frente
+ if(!de&&Object.values(al).some(l=>(l||[]).includes(id))){const c=Object.values(al).filter(l=>(l||[]).includes(id)).length;
+  if(!diaLista(sd.w,"diariaComp",sd.d,false).includes(id)||c>=2){SELP=null;render();aviso("Este colaborador já está escalado neste dia.");return}}
  if(de&&de!==uid&&al[de]){al[de]=al[de].filter(x=>x!==id);if(!al[de].length)delete al[de]}
  const a=al[uid]=al[uid]||[];if(!a.includes(id))a.push(id);SELP=null;save();render()}
 function voltaAus(id){const sd=semanaDoDia(DIA);if(!sd||RO)return;const a=ausDia(sd.w,sd.d,false),i=a.indexOf(id);if(i<0)return;snap();a.splice(i,1);if(!a.length)delete sd.w.ausente[sd.d];save();render()}
@@ -2145,7 +2164,7 @@ function tirar(id,uid){const sd=semanaDoDia(DIA);if(!sd||RO)return;const al=aloc
  el.addEventListener("drop",e=>{const z=e.target.closest("[data-zona]");if(!z||RO)return;e.preventDefault();z.classList.remove("alvo");
   try{const v=JSON.parse(e.dataTransfer.getData("text/plain"));if(v&&v.id)alocar(v.id,z.dataset.zona,v.de)}catch(err){}});
  el.addEventListener("click",e=>{const t=e.target;
-  if(t.closest("#dExp")){abreExpDia();return}
+  if(t.closest("#dExp")){expComCompart();return}
   const tr=t.closest("[data-tira]");if(tr){tirar(tr.dataset.tira,tr.dataset.de);return}
   const vo=t.closest("[data-volta]");if(vo){voltaAus(vo.dataset.volta);return}
   const fx=t.closest("[data-ferx]");if(fx){tiraFerias(null,fx.dataset.ferx);return}
@@ -2203,7 +2222,7 @@ function xdDados(){const sd=semanaDoDia(DIA);if(!sd||sd.d>6)return null;const {w
  const esc2=[...todos.values()],G=new Map();
  esc2.forEach(p=>{const g=eqNome(eqPes(p)||eqAt.get(p.id))||"Sem equipe",c=cargoBase(p.cargo);if(!G.has(g))G.set(g,new Map());const m=G.get(g);m.set(c,(m.get(c)||0)+1)});
  const grupos=[...G.entries()].sort((a,b)=>a[0].localeCompare(b[0],"pt-BR")).map(([g,m])=>({g,n:[...m.values()].reduce((a,b)=>a+b,0),cargos:[...m.entries()].sort((a,b)=>xdOrdem(a[0])-xdOrdem(b[0])||b[1]-a[1]||a[0].localeCompare(b[0],"pt-BR"))}));
- return {sites:[...sites.entries()],pessoas:esc2,total:E.length,disp:disp.length,aus:[...au].filter(id=>E.some(p=>p.id===id)).length,fer:E.filter(p=>fe.has(p.id)).length,grupos,
+ return {comp:new Set(diaLista(w,"diariaComp",d,false)),sites:[...sites.entries()],pessoas:esc2,total:E.length,disp:disp.length,aus:[...au].filter(id=>E.some(p=>p.id===id)).length,fer:E.filter(p=>fe.has(p.id)).length,grupos,
   atv:[...sites.values()].reduce((a,l)=>a+l.length,0)}}
 /* Imagem da programação do dia (canvas): sempre UMA imagem com TODAS as atividades, pensada para ver no celular (WhatsApp).
    Altura até a tela do celular (1240×2687, proporção 9:19,5); com pouco conteúdo a imagem fica mais curta; se não couber, reduz e divide os sites em 2, 3 ou 4 colunas
@@ -2299,7 +2318,11 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
   T(corta(it.sec.toUpperCase()+(r.ativo&&r.ativo!=="-"?"  ·  ATIVO "+String(r.ativo).toUpperCase():""),BW-PAD-lx,fSEC),lx,ry,fSEC,XC.mut);
   let gy=y+altTopo(it);
   if(!C.length)T("Nenhuma pessoa escalada.",ex,gy+24,"italic "+F(400,19),XC.mut);
-  C.forEach((c,i)=>{const cx2=ex+(i%COLS)*(CW+GAP),cy=gy+Math.floor(i/COLS)*(CH+NM+GAP);foto(c.p,cx2,cy,CW,CH,c.enc?"#111":""); // encarregado: só o contorno preto
+  C.forEach((c,i)=>{const cx2=ex+(i%COLS)*(CW+GAP),cy=gy+Math.floor(i/COLS)*(CH+NM+GAP);
+   if(D.comp.has(c.p.id)){const th=Math.round(CH*.2),fh=CH-th-6;foto(c.p,cx2,cy,CW,fh,c.enc?"#111":""); // compartilhado: foto menor e tarja amarela (mesmo tamanho de cartinha)
+    g.fillStyle="#ffeb00";rr(cx2,cy+fh+6,CW,th,8);g.fill();g.strokeStyle="#c9b800";g.lineWidth=1.5;rr(cx2,cy+fh+6,CW,th,8);g.stroke();
+    let fs=Math.min(th*.62,22);while(fs>8&&tw("COMPARTILHADO",F(700,fs,1))>CW-10)fs--;T("COMPARTILHADO",cx2+CW/2,cy+fh+6+th/2+fs*.36,F(700,fs,1),XC.ink,"center")}
+   else foto(c.p,cx2,cy,CW,CH,c.enc?"#111":""); // encarregado: só o contorno preto
    T(corta((c.nome||"").toUpperCase(),CW,F(700,15)),cx2+CW/2,cy+CH+19,F(700,15),XC.ink,"center");T(corta(String(c.cargo||"").toUpperCase(),CW,F(400,13)),cx2+CW/2,cy+CH+37,F(400,13),XC.mut,"center")});
   const rows=Math.ceil(C.length/COLS);gy+=(rows?rows*(CH+NM)+(rows-1)*GAP:34);
   if(t.length){gy+=14;const {cw,cg,ind}=dir(it);t.forEach((L,i)=>{const c=Math.floor(i/3),x0=ex+c*(cw+cg);let yy=gy+t.slice(c*3,i).reduce((a,M)=>a+6+M.length*28,0);
@@ -2352,6 +2375,14 @@ function xdResumo(){const p=[];XD_EQS.forEach(e=>{XD.eq=e;const D=xdDados();if(D
 function xdPastaUI(){const b=$("xdPasta");b.hidden=!FS_OK;b.textContent=PASTA?"📁 "+PASTA.name:"📁 Escolher pasta";
  const sub=FS_OK?(PASTA?"Salva na pasta "+PASTA.name:"Você escolhe a pasta"):"Neste navegador vai para Downloads";$("xdJpgSub").textContent=sub;$("xdPdfSub").textContent=sub}
 function xdGerarPrevia(){$("xdPrevs").innerHTML="";$("xdPrevInfo").textContent="Montando as imagens…";xdGerarTudo().catch(e=>{$("xdPrevInfo").textContent="Não foi possível montar as imagens: "+(e.message||e)})}
+/* Exportar com compartilhado em só uma frente: pergunta; "Sim" tira o compartilhamento do dia (fica o card original, na frente em que já está) */
+function expComCompart(){const sd=semanaDoDia(DIA);if(!sd||sd.d>6||RO){abreExpDia();return}const al=alocDia(sd.w,sd.d,false),E=EFET();
+ const um=diaLista(sd.w,"diariaComp",sd.d,false).filter(id=>Object.values(al).filter(l=>(l||[]).includes(id)).length===1&&E.some(p=>p.id===id));
+ if(!um.length){abreExpDia();return}
+ const nomes=um.map(id=>E.find(p=>p.id===id).nome);
+ $("cxTxt").innerHTML=`${nomes.length>1?"Os colaboradores":"O colaborador"} <b>${nomes.map(esc).join(", ")}</b> ${nomes.length>1?"estão":"está"} como compartilhado, mas em só uma frente de serviço.<br><br>Deseja exportar distribuição sem adicionar colaborador compartilhado?`;
+ $("cxSim").onclick=()=>{close();snap();const L=diaLista(sd.w,"diariaComp",sd.d,false);um.forEach(id=>{const i=L.indexOf(id);if(i>=0)L.splice(i,1)});if(!L.length&&sd.w.diariaComp)delete sd.w.diariaComp[sd.d];save();render();abreExpDia()};
+ $("cxNao").onclick=()=>close();open("pCompX")}
 function abreExpDia(){XD.v++;XD.lista=null;XD.sel=new Set(XD_EQS);XD.chave="";XD.eq="";$("xdNota").textContent="Programação diária de "+xdDataTxt()+". A exportação sai separada: uma imagem para LTREC e outra para LTPAC.";
  xdOcupado(false,"");xdPastaUI();xdResumo();open("pDExp");xdGerarPrevia()}
 // escolha das imagens (LTREC, LTPAC ou as duas) para baixar e enviar
@@ -2389,7 +2420,9 @@ $("xdTxt").onclick=xdWaTexto;
 // cadastro de pessoa
 function abrePessoa(id){PEID=id;const p=id?EFET().find(x=>x.id===id):null;peFoto=p&&p.foto||"";const peRosto=p&&!peFoto?fotoPes(p):"";
  $("peTit").textContent=p?"Editar pessoa":"Nova pessoa do efetivo";$("peNome").value=p?p.nome||"":"";$("peCargo").value=p?p.cargo||"":"";$("peMat").value=p?p.mat||"":"";$("peCpf").value="";const ign=p?[]:cgIgn();$("peIgnD").innerHTML=ign.map(l=>`<option value="${esc(cgNomeTc(l.nome))}">`).join("");if(ign.length)$("peNome").setAttribute("list","peIgnD");else $("peNome").removeAttribute("list");$("peCpfSt").textContent=p&&p.cpfh?"· cadastrado (oculto); digite para trocar":"";{const eq=p?eqPes(p):"REC";$("peEq").innerHTML=`<option value="REC">LTREC</option><option value="PAC">LTPAC</option>`+(p&&!eq?`<option value="-">Nenhuma</option>`:"");$("peEq").value=p&&!eq?"-":eq} // sem "Automático": mostra a equipe atual da pessoa (não muda quem já tem equipe)
- $("peImg").src=peFoto||peRosto;$("peSem").hidden=!!(peFoto||peRosto);$("peDel").hidden=!p;$("peDel").dataset.c="";$("peDel").textContent="Excluir pessoa";peJuntaUI(p);$("peMsg").textContent="";open("pPessoa");$("peNome").focus()}
+ $("peImg").src=peFoto||peRosto;$("peSem").hidden=!!(peFoto||peRosto);{const sd=semanaDoDia(DIA),ok=!!(p&&VIEW==="diaria"&&sd&&sd.d<=6&&!RO);let on=false,n=0;if(ok){on=diaLista(sd.w,"diariaComp",sd.d,false).includes(p.id);n=Object.values(alocDia(sd.w,sd.d,false)).filter(l=>(l||[]).includes(p.id)).length}
+  $("peCompL").hidden=!(ok&&(n===0||on));$("peComp").checked=on;$("peComp").disabled=on&&n>=2;$("peCompD").textContent=ok?"Vale só para "+ddmm(DIA)+"; pode ir para 2 frentes de serviço":""}
+ $("peDel").hidden=!p;$("peDel").dataset.c="";$("peDel").textContent="Excluir pessoa";peJuntaUI(p);$("peMsg").textContent="";open("pPessoa");$("peNome").focus()}
 $("peFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const im=await lerImagem(f);peFoto=reduzir(im,160,.8);URL.revokeObjectURL(im.src);$("peImg").src=peFoto;$("peSem").hidden=true}catch(err){$("peMsg").textContent="Não foi possível ler a foto."}e.target.value=""};
 $("peOk").onclick=async()=>{const nome=$("peNome").value.trim(),cargo=$("peCargo").value.trim(),mat=$("peMat").value.replace(/\D/g,""),cpf=$("peCpf").value.replace(/\D/g,"");if(!nome){$("peMsg").textContent="Informe o nome.";$("peNome").focus();return}
  let cpfh="";if(cpf){if(cpf.length!==11){$("peMsg").textContent="O CPF precisa ter 11 números.";$("peCpf").focus();return}
@@ -2397,6 +2430,9 @@ $("peOk").onclick=async()=>{const nome=$("peNome").value.trim(),cargo=$("peCargo
   if(EFET().some(x=>x.id!==PEID&&x.cpfh===cpfh)){$("peMsg").textContent="Esse CPF já é de outra pessoa.";$("peCpf").focus();return}}
  if(mat&&EFET().some(x=>x.id!==PEID&&String(x.mat||"").replace(/^0+/,"")===mat.replace(/^0+/,""))){$("peMsg").textContent="Essa matrícula já é de outra pessoa. Corrija a outra primeiro.";$("peMat").focus();return}
  snap();const E=EFET();if(PEID){const p=E.find(x=>x.id===PEID);if(p){p.nome=nome;p.cargo=cargo;p.foto=peFoto;if(mat)p.mat=mat;else delete p.mat;if(cpfh)p.cpfh=cpfh;if($("peEq").value)p.eq=$("peEq").value;else delete p.eq}}else{const n={id:"p"+newUid().slice(1),nome,cargo,foto:peFoto};if(mat)n.mat=mat;if(cpfh)n.cpfh=cpfh;if($("peEq").value)n.eq=$("peEq").value;E.push(n)}
+ if(PEID&&!$("peCompL").hidden){const sd=semanaDoDia(DIA);if(sd&&sd.d<=6){const L=diaLista(sd.w,"diariaComp",sd.d,true),i=L.indexOf(PEID);
+  if($("peComp").checked){if(i<0)L.push(PEID)}else if(i>=0){const n=Object.values(alocDia(sd.w,sd.d,false)).filter(l=>(l||[]).includes(PEID)).length;if(n<2)L.splice(i,1)}
+  if(!L.length)delete sd.w.diariaComp[sd.d]}}
  close();save();render()};
 $("peDel").onclick=()=>{const b=$("peDel");if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Confirmar exclusão";return}
  snap();S.site.efetivos=EFET().filter(x=>x.id!==PEID);if(Array.isArray(S.site.ferias))S.site.ferias=S.site.ferias.filter(f=>f.pid!==PEID);
