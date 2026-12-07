@@ -2740,8 +2740,10 @@ function chega(k,sn){if(VIEWJSON)return;const id=kWid(k),cache=!!(sn.metadata&&s
   SP.gone[k]=1;SP.have[k]=1;delete SP.raw[k];
   if(ehMain)delete SP.old[id];
   if(SP.gone[kT(id)]&&SP.gone[id]&&!ehNova(id)){ // semana apagada (ou não existe)
-   if(S.semanas.some(w=>wid(w)===id)){tiraSemana(id);if(WIN.pend===id.slice(1)){WIN.pend=null;setST("Essa semana não existe mais")}}
-   if(!RO&&!PONTO&&S.site&&S.site.semIdx&&S.site.semIdx[id.slice(1)]){delete S.site.semIdx[id.slice(1)];save()}}
+   if(S.semanas.some(w=>wid(w)===id))tiraSemana(id);
+   if(WIN.pend===id.slice(1)){WIN.pend=null;setST("Essa semana foi excluída")}WIN.extra.delete(id);
+   if(!RO&&!PONTO&&S.site&&S.site.semIdx&&S.site.semIdx[id.slice(1)]){delete S.site.semIdx[id.slice(1)];salvaPronto()}}
+  else if(k===kT(id)&&SP.have[id]&&!SP.gone[id]&&SP.raw[id]&&!Array.isArray(SP.raw[id].pages)&&!S.semanas.some(w=>wid(w)===id)){semOrfa(id);return} // sobrou só a diária, sem cabeçalho: semana excluída
   semSinc();semVer();rerender();return}
  const d=sn.data();SP.raw[k]=d;delete SP.gone[k];SP.have[k]=1;
  let w=S.semanas.find(x=>wid(x)===id),push=false;
@@ -2754,7 +2756,7 @@ function chega(k,sn){if(VIEWJSON)return;const id=kWid(k),cache=!!(sn.metadata&&s
   SYNC[id]=j}
  else{
   if(ehMain&&SP.old[id]){delete SP.old[id];delete SYNC[id]} // alguém converteu a semana: passa a ler por aba
-  if(!w){if(k!==kT(id))return; // espera o cabeçalho da semana
+  if(!w){if(k!==kT(id)){if(ehMain&&SP.gone[kT(id)])semOrfa(id);return} // espera o cabeçalho da semana (sem cabeçalho no servidor: semana excluída)
    w={ini:d.ini,n:d.n,rev:d.rev||"",pages:[]};S.semanas.push(w);S.semanas.sort((a,b)=>a.ini<b.ini?-1:1)}
   const j=stab(d),l=parteDe(w,k),dirty=l!==undefined&&SYNC[k]!==undefined&&stab(l)!==SYNC[k];
   let v=d;if(dirty){v=m3(JSON.parse(SYNC[k]),l,d);if(stab(v)!==j)push=true}
@@ -2813,7 +2815,14 @@ async function carregaTudo(w){if(!FB||!DB||VIEWJSON||!w)return;const id=wid(w);i
  const ks=[id,...w.pages.map(p=>kP(id,p.id))];
  await Promise.all(ks.map(k=>SP.un[k]&&SP.have[k]?null:DB.doc(kPath(k)).get({source:"server"}).then(sn=>chega(k,sn))))}
 function carregaSemana(ini,abrir){if(VIEWJSON)return;const id="w"+ini;if(S.semanas.some(w=>w.ini===ini)){if(abrir){setCur(S.semanas.find(w=>w.ini===ini).n);render()}return}
- if(abrir)WIN.pend=ini;WIN.extra.add(id);if(!DB||!FB)return;setST("Carregando a semana…");semSinc()}
+ if(abrir)WIN.pend=ini;WIN.extra.add(id);if(!DB||!FB)return;setST("Carregando a semana…");semSinc();
+ if(abrir)setTimeout(async()=>{if(WIN.pend!==ini||S.semanas.some(w=>w.ini===ini))return; // demorou: confere no servidor se a semana ainda existe
+  try{const [a,b]=await Promise.all([DB.doc(kPath(kT(id))).get({source:"server"}),DB.doc("semanas/"+id).get({source:"server"})]);
+   if(!a.exists&&(!b.exists||!Array.isArray((b.data()||{}).pages)))semOrfa(id)}catch(e){}},8000)}
+const salvaPronto=()=>{if(ready)save();else setTimeout(salvaPronto,1000)}; // durante a abertura o save() é ignorado: grava assim que o site estiver pronto
+// semana que está na lista mas foi excluída (o cabeçalho não existe mais): sai da lista e para de "carregar"
+function semOrfa(id){const ini=id.slice(1);WIN.extra.delete(id);if(WIN.pend===ini){WIN.pend=null;aviso("Essa semana foi excluída e saiu da lista.")}
+ if(!RO&&!PONTO&&S.site&&S.site.semIdx&&S.site.semIdx[ini]){delete S.site.semIdx[ini];salvaPronto()}semSinc();semVer();if(ready)stNormal();rerender()}
 function garanteDia(iso){if(!iso||semanaDoDia(iso))return;const e=Object.values(semIdx()).find(x=>x&&x.ini<=iso&&iso<addDays(x.ini,7));if(e)carregaSemana(e.ini,false)}
 function idxAtualiza(){if(PONTO||RO||!S.site||!S.site.semIdx)return;const ix=S.site.semIdx;let mud=false;
  S.semanas.forEach(w=>{if(!ix[w.ini]||ix[w.ini].n!==w.n){ix[w.ini]={n:w.n,ini:w.ini};mud=true}});
