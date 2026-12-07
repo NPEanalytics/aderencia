@@ -2830,6 +2830,7 @@ $("hNovo").onclick=()=>{if(RO)return;const vz=document.querySelector('#hNotas [d
  const id="pt"+newUid().slice(1);L.push({id,t:"",c:PT_CORES[(HOMEAUTO.length+L.length)%PT_CORES.length],por:ptAutor(),em:Date.now()});save();renderHome();
  const t=document.querySelector(`[data-pt="${id}"]`);if(t){t.scrollIntoView({block:"nearest"});t.focus()}};
 /* arrastar um post-it para outro lugar do quadro muda a ordem (para todos) */
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&VIEW==="home"&&PTLER)PTLER()}); // voltou para a aba do navegador no Início: lê os post-its
 let PTDRAG=null;const ptLimpa=()=>document.querySelectorAll("#hNotas .alvo,#hNotas .arrasta").forEach(e=>e.classList.remove("alvo","arrasta"));
 $("hNotas").addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest("[data-ptid]");if(!c||RO||e.target.tagName==="TEXTAREA"){if(!c)return;e.preventDefault();return}
  PTDRAG=c.dataset.ptid;c.classList.add("arrasta");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain","")}catch(x){}});
@@ -2857,7 +2858,7 @@ let LOGIN_G=false;
 ["selectstart","dragstart"].forEach(t=>$("login").addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest("input")))e.preventDefault()})); // tela de login: nada de selecionar ou arrastar
 function loginTela(on){on=!!on&&!PONTO&&!ehCelular();document.documentElement.classList.toggle("login-on",on);$("login").hidden=!on;if(on)setTimeout(()=>{if(!$("login").hidden&&document.activeElement===document.body)$("lgGoogle").focus()},50)}
 function setMenu(o){$("side").hidden=!o;$("sideBg").hidden=!o;$("bMenu").setAttribute("aria-expanded",String(o))}
-function setView(v,inicio){VIEW=v;document.body.classList.toggle("vdiaria",v==="diaria");document.body.classList.toggle("vmensal",v==="mensal");document.body.classList.toggle("vhome",v==="home");try{localStorage.setItem("progsem-view",v);sessionStorage.setItem("progsem-view",v)}catch(e){}
+function setView(v,inicio){if(v==="home"&&VIEW!=="home"&&!inicio&&PTLER)PTLER();VIEW=v;document.body.classList.toggle("vdiaria",v==="diaria");document.body.classList.toggle("vmensal",v==="mensal");document.body.classList.toggle("vhome",v==="home");try{localStorage.setItem("progsem-view",v);sessionStorage.setItem("progsem-view",v)}catch(e){}
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
  if(!inicio)render()}
 $("bMenu").onclick=()=>setMenu($("side").hidden);$("sideX").onclick=()=>setMenu(false);$("sideBg").onclick=()=>setMenu(false);
@@ -2919,6 +2920,24 @@ function rerender(){if(typing()){needRender=true;return}
 /* config/site separado em partes: o que é grande fica em documentos próprios (o limite do Firestore é 1 MB por documento).
    Na tela nada muda: tudo continua em S.site. */
 const PONTO_SEM=["slaHist","postits"]; // partes que a conta de ponto não lê nem grava
+/* Post-its (config/postits): sem escuta ao vivo (economia). Lidos ao abrir/recarregar o site e ao entrar no Início;
+   ao gravar, lê a versão atual do servidor e junta (o que outro planejador mudou nesse meio-tempo não se perde). */
+let PTLER=null,PTW=false;
+function ptMerge(base,loc,rem){const by=a=>new Map(a.map(n=>[n.id,n])),B=by(base),Lm=by(loc),out=new Map();
+ for(const n of rem){if(B.has(n.id)&&!Lm.has(n.id))continue; // apagado aqui
+  const l=Lm.get(n.id),b=B.get(n.id);out.set(n.id,l&&(!b||stab(l)!==stab(b))?l:n)} // mudou aqui: vale o daqui
+ for(const n of loc)if(!out.has(n.id)&&!B.has(n.id))out.set(n.id,n); // criado aqui
+ const comum=ids=>ids.filter(id=>B.has(id)&&Lm.has(id)).join(),moveu=comum(loc.map(n=>n.id))!==comum(base.map(n=>n.id));
+ const ids=moveu?[...loc.map(n=>n.id).filter(id=>out.has(id)),...[...out.keys()].filter(id=>!Lm.has(id))]:[...out.keys()];
+ return ids.map(id=>out.get(id))}
+async function ptGrava(){PTW=true;const k=PK("postits"),loc0=clone(S.site.postits||[]);let base=[];
+ try{try{if(SYNC[k]&&SYNC[k]!=="!")base=JSON.parse(SYNC[k]).v||[]}catch(e){}
+  let fin=loc0;try{const sn=await DB.doc("config/postits").get({source:"server"});fin=ptMerge(base,loc0,sn.exists?(sn.data().v||[]):[])}catch(e){}
+  const pj=stab({v:fin});SYNC[k]=pj;
+  const cur=S.site.postits||[];S.site.postits=stab(cur)===stab(loc0)?clone(fin):ptMerge(loc0,cur,fin); // mexeu enquanto lia: junta de novo
+  if(stab(S.site.postits)!==stab(cur))rerender();
+  await DB.doc("config/postits").set(JSON.parse(pj))}
+ finally{PTW=false}}
 const PARTES=["efetivos","ferias","lista","slaHist","semIdx","postits"],PK=q=>"__p_"+q,PART={};
 const siteResto=o=>{const r=Object.assign({},o||{});PARTES.forEach(q=>delete r[q]);return r};
 async function flush(){if(VIEWJSON)return;
@@ -2928,7 +2947,8 @@ async function flush(){if(VIEWJSON)return;
   for(const id of Object.keys(SYNC))if(!id.startsWith("__")&&!ids.has(id)){ps.push(DB.doc("semanas/"+id).delete());delete SYNC[id]}}
   if(FB){ // config separado: config/site (resto) + um documento por parte grande (config/efetivos, config/ferias, ...)
    if(SYNC.__site!==undefined&&PARTES.every(q=>PART[q])){ // só grava quando todas as partes já foram lidas (para nunca apagar nada)
-    for(const q of PARTES){if(S.site[q]===undefined||PART[q]==="pula")continue;const pj=stab({v:S.site[q]});if(SYNC[PK(q)]!==pj){ps.push(DB.doc("config/"+q).set(JSON.parse(pj)));SYNC[PK(q)]=pj;mexi.push(PK(q))}}
+    for(const q of PARTES){if(S.site[q]===undefined||PART[q]==="pula")continue;const pj=stab({v:S.site[q]});
+     if(q==="postits"){if(SYNC[PK(q)]!==pj){if(PTW)setTimeout(flush,1500);else{ps.push(ptGrava());mexi.push(PK(q))}}continue}if(SYNC[PK(q)]!==pj){ps.push(DB.doc("config/"+q).set(JSON.parse(pj)));SYNC[PK(q)]=pj;mexi.push(PK(q))}}
     const sj=stab(siteResto(S.site));if(SYNC.__site!==sj){ps.push(DB.doc("config/site").set(JSON.parse(sj)));SYNC.__site=sj;mexi.push("__site")}}
    else if(stab(siteResto(S.site))!==SYNC.__site||PARTES.some(q=>S.site[q]!==undefined&&PART[q]!=="pula"&&stab({v:S.site[q]})!==SYNC[PK(q)]))setTimeout(flush,1500)}
   else{const sj=stab(S.site);if(SYNC.__site!==sj){ps.push(DB.doc("config/site").set(JSON.parse(sj)));SYNC.__site=sj;mexi.push("__site")}}}
@@ -3248,10 +3268,13 @@ $("bPerfil").title=u?"Conta: "+(u.email||""):"Conta";
    let velho=false;PARTES.forEach(q=>{if(v[q]!==undefined){velho=true;if(PART[q]!=="doc")S.site[q]=clone(v[q])}}); // formato antigo: vale até existir o documento próprio (o documento próprio sempre vence)
    SYNC.__site=velho&&!RO&&!PONTO?j+"*":j;aposSite();if(velho&&!RO&&!PONTO)save()},()=>{}));
   PARTES.forEach(q=>{if(PONTO&&PONTO_SEM.includes(q)){PART[q]="pula";return} // tela de ponto: não lê o que é só dos planejadores
-   unsubs.push(fs.doc("config/"+q).onSnapshot(s=>{if(VIEWJSON)return;const k=PK(q);
+   const chegou=s=>{if(VIEWJSON)return;const k=PK(q);
    if(!s.exists){if(!PART[q]){PART[q]="novo";aposSite()}return} // ainda não separado: vem do config/site e é criado na próxima gravação
    const v=s.data(),j=stab(v);if(!S.site)S.site={};
-   if(SYNC[k]===undefined||stab({v:S.site[q]})===SYNC[k])S.site[q]=clone(v.v);SYNC[k]=j;PART[q]="doc";aposSite()},()=>{}))});
+   if(q==="postits"&&SYNC[k]!==undefined&&stab({v:S.site[q]})!==SYNC[k])return; // há post-it ainda não gravado aqui: a junção acontece ao gravar
+   if(SYNC[k]===undefined||stab({v:S.site[q]})===SYNC[k])S.site[q]=clone(v.v);SYNC[k]=j;PART[q]="doc";aposSite()};
+   if(q==="postits"){PTLER=()=>{if(!FBU||DENIED||PTW)return;fs.doc("config/postits").get().then(chegou).catch(()=>{if(!PART.postits){PART.postits="novo";aposSite()}})};PTLER();return} // post-its: lidos ao abrir o site e ao entrar no Início (sem escuta ao vivo)
+   unsubs.push(fs.doc("config/"+q).onSnapshot(chegou,()=>{}))});
  });
 }
 async function boot(){
