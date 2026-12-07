@@ -1971,7 +1971,7 @@ const rostoOk=v=>typeof v==="string"&&/^data:image\/(png|jpe?g|webp);base64,[A-Z
 /* Dados-base ficam no Firestore (não no HTML): base/efetivo (efetivo inicial), base/seed (programação-modelo) e rostos/{matrícula}. */
 const BASE={ok:false};
 async function baseCarrega(){
- if(!DB)return;
+ if(!DB||PONTO)return; // tela de ponto não lê a base (programação-modelo e fotos)
  try{
   // do cache do aparelho; do servidor só se o cache estiver vazio ou com mais de 7 dias (as fotos só mudam ao importar a base)
   let t0=0;try{t0=+localStorage.getItem("progsem-base-t")||0}catch(e){}
