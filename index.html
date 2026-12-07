@@ -406,6 +406,30 @@ header{background:var(--head);color:#fff}
 #diaria{padding-block:14px}
 body:not(.vdiaria) #diaria{display:none}
 body.vdiaria #main,body.vdiaria .tabbar,body.vdiaria .wtabs,body.vdiaria .hist{display:none}
+body:not(.vhome) #home{display:none}
+body.vhome #main,body.vhome .tabbar,body.vhome .wtabs,body.vhome .hist{display:none}
+#home{padding-block:16px}
+.hgrid{display:grid;grid-template-columns:minmax(260px,32%) 1fr;gap:16px;min-height:calc(100dvh - 150px)}
+.hlogo{background:var(--teal);border-radius:14px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px 20px;text-align:center}
+.hlogo img{width:min(78%,300px);height:auto}
+.hdia{font:600 18px var(--disp);letter-spacing:.03em;opacity:.95}.hdia small{display:block;font:400 13px Barlow,sans-serif;opacity:.8;letter-spacing:0}
+.hnums{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:320px}
+.hnums div{background:rgba(255,255,255,.12);border-radius:10px;padding:8px 6px}.hnums b{display:block;font:700 24px var(--disp)}.hnums span{font-size:12px;opacity:.85}
+.hlinks{display:flex;flex-direction:column;gap:6px;width:100%;max-width:320px}
+.hlinks button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:9px;font:600 14px Barlow,sans-serif;cursor:pointer}.hlinks button:hover{background:rgba(255,255,255,.24)}
+.hquadro{display:flex;flex-direction:column;min-height:0}
+.hqh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.hqh h3{margin:0}
+.hnotas{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px;align-content:start;padding:6px;background:repeating-linear-gradient(0deg,transparent 0 27px,color-mix(in srgb,var(--line) 55%,transparent) 27px 28px);border-radius:8px}
+.hpt{position:relative;min-height:170px;padding:22px 12px 10px;border-radius:3px;box-shadow:0 6px 14px rgba(20,30,70,.18);display:flex;flex-direction:column;color:#2b2a1f;transform:rotate(var(--r,0deg));transition:transform .15s}
+.hpt:hover{transform:rotate(0deg) scale(1.02);z-index:2}
+.hpt::before{content:"";position:absolute;top:-7px;left:50%;width:56px;height:16px;margin-left:-28px;background:rgba(255,255,255,.55);box-shadow:0 1px 2px rgba(0,0,0,.12);transform:rotate(-3deg)}
+.hpt textarea{flex:1;min-height:90px;border:0;background:transparent;resize:none;font:500 15px/1.35 Barlow,sans-serif;color:inherit;outline:none}
+.hpt .hpf{display:flex;align-items:center;gap:4px;font-size:11px;opacity:.75;margin-top:6px}.hpt .hpf span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hpt .hpf button{border:0;background:rgba(0,0,0,.08);border-radius:5px;width:24px;height:22px;cursor:pointer;font-size:12px;line-height:1;color:inherit}.hpt .hpf button:hover{background:rgba(0,0,0,.16)}
+.hpt.feito textarea{text-decoration:line-through;opacity:.55}
+.hpt.auto{border:2px dashed rgba(0,0,0,.25);cursor:pointer}.hpt.auto b{font:700 14px var(--disp);letter-spacing:.03em;text-transform:uppercase;margin-bottom:6px}.hpt.auto p{margin:0;font-size:14px;line-height:1.35;flex:1}
+.hvazio{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 10px}
+@media (max-width:820px){.hgrid{grid-template-columns:1fr}.hlogo{padding:18px}.hlogo img{width:180px}}
 body:not(.vmensal) #mensal{display:none}
 body.vmensal #main,body.vmensal .tabbar,body.vmensal .wtabs,body.vmensal .hist{display:none}
 /* Programação mensal: em construção (animação simples) */
@@ -769,6 +793,12 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 <div id="efv" hidden><div class="efv-top"><div class="brand"><img src="imagens/npelogob.png" alt="NPE"></div><span class="efv-t">Programação</span><button type="button" id="efvSair" hidden>Sair</button></div><div id="efvC"></div></div>
 <!-- Programação diária: ainda sem dados (só a estrutura da página) -->
 <section class="wrap" id="diaria"></section>
+<!-- Início: logo NPE à esquerda e quadro de post-its dos planejadores à direita -->
+<section class="wrap" id="home"><div class="hgrid">
+ <aside class="hlogo"><img src="imagens/npelogob.png" alt="NPE"><div class="hdia" id="hDia"></div><div class="hnums" id="hNums"></div>
+  <nav class="hlinks"><button type="button" data-view="diaria">Programação diária</button><button type="button" data-view="semanal">Programação semanal</button></nav></aside>
+ <div class="card hquadro"><div class="hqh"><h3>Quadro de avisos</h3><button class="pb pri" id="hNovo" type="button">+ Post-it</button></div><div class="hnotas" id="hNotas"></div></div>
+</div></section>
 <!-- Programação mensal: em construção -->
 <section class="wrap" id="mensal"><div class="card obra">
  <svg class="obra-svg" viewBox="0 0 320 200" role="img" aria-label="Guindaste montando blocos">
@@ -860,6 +890,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 <aside class="sidenav" id="side" aria-label="Menu" hidden>
  <div class="sideh"><b>Menu</b><button class="sidex" id="sideX" type="button" aria-label="Fechar menu">×</button></div>
  <nav class="sidel">
+  <button type="button" data-view="home">Início</button>
   <button type="button" data-view="diaria">Programação diária</button>
   <button type="button" data-view="semanal">Programação semanal</button>
   <button type="button" data-view="mensal">Programação mensal</button>
@@ -1523,7 +1554,7 @@ function render(){
  const view=(S.semanas.length?wid(W()):"")+"#"+location.hash,same=view===lastView;lastView=view;
  const pos=same?{win:scrollY,sheet:document.querySelector(".sheet")?.scrollTop||0,scr:[...document.querySelectorAll("#main .scr")].map(e=>e.scrollTop)}:null;
  if(!same)SEL=null;
- renderCore();pintaSel();if(VIEW==="diaria")renderDiaria();if(PRES.on)requestAnimationFrame(presDesenha);if(FB)semSinc();
+ renderCore();pintaSel();if(VIEW==="diaria")renderDiaria();if(VIEW==="home")renderHome();if(PRES.on)requestAnimationFrame(presDesenha);if(FB)semSinc();
  if(pos){const sh=document.querySelector(".sheet");if(sh)sh.scrollTop=pos.sheet;document.querySelectorAll("#main .scr").forEach((e,i)=>{if(pos.scr[i]!=null)e.scrollTop=pos.scr[i]});if(scrollY!==pos.win)scrollTo(0,pos.win);requestAnimationFrame(()=>{if(scrollY!==pos.win)scrollTo(0,pos.win)})}}
 function renderCore(){
  watchFotos();
@@ -2724,13 +2755,51 @@ $("dxOk").onclick=()=>{const desc=$("dxDesc").value.trim();if(!desc){$("dxMsg").
  const r=novaLinha();r.desc=desc;r.nota=$("dxNota2").value.trim();r.ativo=$("dxAtivo").value.trim();r.site=$("dxSite").value.trim();r.lider=$("dxLider").value.trim();r.dias[sd.d]=1;
  s.linhas.push(r);norm(sd.w);close();save();render();aviso("Atividade extra adicionada em "+s.nome+" ("+ddmm(DIA)+").")};
 /* menu lateral: Programação diária, semanal (a de sempre) e mensal (em construção) */
-let VIEW="semanal";try{const v=localStorage.getItem("progsem-view");if(v==="diaria"||v==="mensal")VIEW=v}catch(e){}
+let VIEW="home";try{const v=sessionStorage.getItem("progsem-view");if(v==="diaria"||v==="mensal"||v==="semanal")VIEW=v}catch(e){} // ao abrir o site: Início; ao recarregar a aba: fica onde estava
+/* ---------- Início: quadro de post-its (só planejadores; config/postits) e números do dia ---------- */
+const PT_CORES=["#fff59d","#ffcc80","#f8bbd0","#c5e1a5","#b3e5fc"];
+const POSTITS=()=>{if(!S.site)S.site={};if(!Array.isArray(S.site.postits))S.site.postits=[];return S.site.postits};
+const ptAutor=()=>{const e=(FBU&&FBU.email)||"";return e.split("@")[0]};
+const ptRot=id=>((hsh(id).charCodeAt(0)%7)-3)*.7+"deg";
+function homeAuto(){const out=[],hj=hojeIso(),am=addDays(hj,1),E=EFET(),sd=semanaDoDia(hj);
+ if(sd&&sd.d<=6){const pr=progDe(sd.w);if(pr&&!pr.__off){const al=alocDia(sd.w,sd.d,false),off=new Set(diaLista(sd.w,"diariaOff",sd.d,false)),on=new Set(diaLista(sd.w,"diariaOn",sd.d,false));let n=0,t=0;
+   pr.secoes.filter(secDiaria).forEach(s=>s.linhas.forEach(r=>{if(!(((r.dias&&r.dias[sd.d])||on.has(r.uid))&&!off.has(r.uid)))return;t++;if(!(al[r.uid]||[]).length)n++}));
+   if(n)out.push({c:PT_CORES[2],t:"Diária de hoje",p:`${n} de ${t} ${t>1?"atividades":"atividade"} de hoje sem efetivo.`,v:"diaria"})}}
+ const sai=FERIAS().filter(f=>f.ini===am),volta=FERIAS().filter(f=>addDays(f.fim,1)===am),nm=f=>{const p=E.find(x=>x.id===f.pid);return p?p.nome.split(" ")[0]:""};
+ if(sai.length)out.push({c:PT_CORES[4],t:"Amanhã saem",p:sai.map(f=>`${nm(f)} (${afN(f).toLowerCase()})`).join(", "),v:"diaria",dia:am});
+ if(volta.length)out.push({c:PT_CORES[3],t:"Amanhã voltam",p:volta.map(f=>`${nm(f)} (${afN(f).toLowerCase()})`).join(", "),v:"diaria",dia:am});
+ return out}
+function renderHome(){const hj=hojeIso(),dt=new Date(hj+"T12:00:00"),E=EFET(),fe=feriasNoDia(hj),sd=semanaDoDia(hj);
+ $("hDia").innerHTML=`${dt.toLocaleDateString("pt-BR",{weekday:"long"})}, ${dt.toLocaleDateString("pt-BR")}<small>${sd?"Semana "+sd.w.n:"Semana ainda não criada"}</small>`;
+ let alo=0,aus=0;if(sd&&sd.d<=6){const al=alocDia(sd.w,sd.d,false);alo=new Set(Object.values(al).flat()).size;aus=ausDia(sd.w,sd.d,false).length}
+ $("hNums").innerHTML=[[E.length-fe.size-aus-alo<0?0:E.length-fe.size-aus-alo,"disponíveis"],[alo,"alocados hoje"],[fe.size,"férias/licença/atestado"],[aus,"ausentes"]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join("");
+ $("hNovo").hidden=RO;
+ const foco=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.pt;if(foco)return; // escrevendo: não redesenha por cima
+ const A=homeAuto(),L=POSTITS().slice().sort((a,b)=>(a.f?1:0)-(b.f?1:0)||b.em-a.em);
+ $("hNotas").innerHTML=A.map((a,i)=>`<div class="hpt auto" style="background:${a.c};--r:${(i%2?1:-1)*1.2}deg" data-hauto="${i}" title="Gerado pelo site · clique para abrir"><b>${esc(a.t)}</b><p>${esc(a.p)}</p><div class="hpf"><span>automático</span></div></div>`).join("")+
+  L.map(n=>`<div class="hpt${n.f?" feito":""}" style="background:${esc(n.c||PT_CORES[0])};--r:${ptRot(n.id)}"><textarea data-pt="${esc(n.id)}" placeholder="Escreva aqui…"${RO?" readonly":""} maxlength="400">${esc(n.t||"")}</textarea>
+   <div class="hpf"><span title="${esc(n.por||"")}">${esc(n.por||"")} · ${new Date(n.em).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})}</span>${RO?"":`<button type="button" data-ptc="${esc(n.id)}" title="Trocar a cor">🎨</button><button type="button" data-ptf="${esc(n.id)}" title="${n.f?"Desmarcar":"Marcar como feito"}">✓</button><button type="button" data-ptx="${esc(n.id)}" title="Apagar">×</button>`}</div></div>`).join("")+
+  (A.length||L.length?"":`<div class="hvazio">Nenhum post-it. Clique em “+ Post-it” para deixar um aviso para os planejadores.</div>`);
+ HOMEAUTO=A}
+let HOMEAUTO=[];
+$("hNovo").onclick=()=>{if(RO)return;snap();const L=POSTITS(),lim=addDays(hojeIso(),-3);
+ for(let i=L.length-1;i>=0;i--)if(L[i].f&&new Date(L[i].f).toISOString().slice(0,10)<lim)L.splice(i,1); // feitos há mais de 3 dias saem do quadro
+ const id="pt"+newUid().slice(1);L.push({id,t:"",c:PT_CORES[L.length%PT_CORES.length],por:ptAutor(),em:Date.now()});save();renderHome();
+ const t=document.querySelector(`[data-pt="${id}"]`);if(t)t.focus()};
+$("hNotas").addEventListener("click",e=>{const t=e.target,L=POSTITS(),ach=id=>L.find(n=>n.id===id);
+ const au=t.closest("[data-hauto]");if(au){const a=HOMEAUTO[+au.dataset.hauto];if(a){if(a.dia)DIA=a.dia;else DIA=hojeIso();setView(a.v)}return}
+ if(RO)return;
+ const c=t.closest("[data-ptc]");if(c){const n=ach(c.dataset.ptc);if(n){snap();n.c=PT_CORES[(PT_CORES.indexOf(n.c)+1)%PT_CORES.length];save();renderHome()}return}
+ const fz=t.closest("[data-ptf]");if(fz){const n=ach(fz.dataset.ptf);if(n){snap();if(n.f)delete n.f;else n.f=Date.now();save();renderHome()}return}
+ const x=t.closest("[data-ptx]");if(x){const i=L.findIndex(n=>n.id===x.dataset.ptx);if(i>=0){const n=L[i];if(n.t&&!confirm("Apagar este post-it?"))return;snap();L.splice(i,1);save();renderHome()}}});
+$("hNotas").addEventListener("focusout",e=>{const t=e.target;if(!t.dataset||!t.dataset.pt||RO)return;const n=POSTITS().find(x=>x.id===t.dataset.pt);if(!n)return;
+ const v=t.value.replace(/\s+$/,"");if(v===(n.t||""))return;snap();n.t=v;save();setTimeout(renderHome,0)});
 function setMenu(o){$("side").hidden=!o;$("sideBg").hidden=!o;$("bMenu").setAttribute("aria-expanded",String(o))}
-function setView(v,inicio){VIEW=v;document.body.classList.toggle("vdiaria",v==="diaria");document.body.classList.toggle("vmensal",v==="mensal");try{localStorage.setItem("progsem-view",v)}catch(e){}
+function setView(v,inicio){VIEW=v;document.body.classList.toggle("vdiaria",v==="diaria");document.body.classList.toggle("vmensal",v==="mensal");document.body.classList.toggle("vhome",v==="home");try{localStorage.setItem("progsem-view",v);sessionStorage.setItem("progsem-view",v)}catch(e){}
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
  if(!inicio)render()}
 $("bMenu").onclick=()=>setMenu($("side").hidden);$("sideX").onclick=()=>setMenu(false);$("sideBg").onclick=()=>setMenu(false);
-document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{setMenu(false);setView(b.dataset.view)});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-view]");if(!b)return;setMenu(false);if(b.dataset.view==="diaria"&&b.closest("#home"))DIA=hojeIso();setView(b.dataset.view)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("side").hidden)setMenu(false)});
 setView(VIEW,true);
 $("bPerfil").onclick=e=>{e.stopPropagation();const m=$("pMenu");m.hidden=!m.hidden;$("bPerfil").setAttribute("aria-expanded",String(!m.hidden))};
@@ -2787,7 +2856,7 @@ function rerender(){if(typing()){needRender=true;return}
 // grava sem esperar a resposta do servidor: cada alteração entra na fila do Firestore (que fica guardada no aparelho quando está offline)
 /* config/site separado em partes: o que é grande fica em documentos próprios (o limite do Firestore é 1 MB por documento).
    Na tela nada muda: tudo continua em S.site. */
-const PARTES=["efetivos","ferias","lista","slaHist","semIdx"],PK=q=>"__p_"+q,PART={};
+const PARTES=["efetivos","ferias","lista","slaHist","semIdx","postits"],PK=q=>"__p_"+q,PART={};
 const siteResto=o=>{const r=Object.assign({},o||{});PARTES.forEach(q=>delete r[q]);return r};
 async function flush(){if(VIEWJSON)return;
  const ps=[],mexi=[];
@@ -2892,6 +2961,7 @@ function semQuero(){const D=new Set();if(!FB||!FBU||DENIED||VIEWJSON||!DB)return
  const aba=(w,p)=>{if(w&&p&&!SP.old[wid(w)]&&!ehNova(wid(w)))D.add(kP(wid(w),p.id))};
  if(S.semanas.length){
   if(PONTO||VIEW==="diaria"){const sd=semanaDoDia(DIA);if(sd&&!SP.old[wid(sd.w)]){D.add(wid(sd.w));if(!PONTO)aba(sd.w,progDe(sd.w))}}
+  else if(VIEW==="home"){const sd=semanaDoDia(hojeIso());if(sd&&!SP.old[wid(sd.w)]){D.add(wid(sd.w));aba(sd.w,progDe(sd.w))}} // Início: só o dia de hoje
   else if(VIEW!=="mensal"){const w=W(),p=w.pages[curIdx()];aba(w,p);if(p&&p.tipo==="aderencia")aba(w,progDe(w))}
   if($("pSla").classList.contains("open"))S.semanas.forEach(w=>{aba(w,progDe(w));w.pages.forEach(p=>{if(p.tipo==="aderencia")aba(w,p)})})}
  SP.tmp.forEach(k=>D.add(k));
