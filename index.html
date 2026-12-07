@@ -916,9 +916,12 @@ const newUid=()=>"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,
 const novaLinha=()=>({uid:newUid(),id:"",nota:"",desc:"",ativo:"",site:"",racs:"",obs:"",lider:"",dias:[0,0,0,0,0,0,0]});
 /* Garante o formato atual: cada atividade com uid fixo; cada aderência ligada às seções da programação,
    com o status Sim/Não de cada atividade-dia e a lista de extras */
+const ltRec=t=>typeof t==="string"?t.replace(/(^|[^A-Za-z])REC(?![A-Za-z])/g,"$1LTREC"):t; // nomes antigos "REC" passam a "LTREC"
 function norm(w){
  const pr=w.pages.find(q=>q.tipo==="programacao");
  for(const p of w.pages){
+  p.nome=ltRec(p.nome);if(Array.isArray(p.secoes))p.secoes=p.secoes.map(ltRec);
+  if(p.tipo==="programacao"&&Array.isArray(p.secoes))p.secoes.forEach(s=>{s.nome=ltRec(s.nome)});
   if(p.tipo==="programacao")p.secoes.forEach(s=>{
    s.linhas.forEach(r=>{if(!Array.isArray(r.dias))r.dias=[];while(r.dias.length<DN.length)r.dias.push(0)}); // semanas antigas (6 dias): domingo vazio
    if(/notas?\s+de\s+oportunidade/i.test(s.nome))s.nome="Oportunidades/Extra";
@@ -1330,7 +1333,7 @@ async function expDesenhar(){
  // faixa do topo (como o cabeçalho do site)
  cx.fillStyle=CK.teal;cx.fillRect(0,0,W2,96);let lx=MG;logos.forEach((l,i)=>{if(!l)return;const h=i?36:44,w=l.width*h/l.height;cx.drawImage(l,lx,i?30:26,w,h);lx+=w+18});
  cx.fillStyle="rgba(255,255,255,.4)";cx.fillRect(lx+4,24,1.5,48);lx+=26;
- tx(`${p.nome} · Semana ${M.w.n}`,lx,52,FX(700,34,1),"#fff");tx(`Programação NPE · ${ddmm(M.w.ini)} a ${ddmm(addDays(M.w.ini,5))}/${M.w.ini.slice(0,4)}${p.periodo?" · medição "+p.periodo:""}`,lx,80,FX(400,19),"#d6daed");
+ tx(`${p.nome} · Semana ${M.w.n}`,lx,52,FX(700,34,1),"#fff");tx(`Programação NPE · ${ddmm(M.w.ini)} a ${ddmm(addDays(M.w.ini,5))}/${M.w.ini.slice(0,4)}`,lx,80,FX(400,19),"#d6daed");
  const sl=`SEMANA ${M.w.n}`,fs=FX(700,22,1),sw=twx(sl,fs)+36;cx.fillStyle=CK.amber;rrx(W2-MG-sw,26,sw,44,8);cx.fill();tx(sl,W2-MG-sw/2,56,fs,CK.ink,"center");
  // coluna esquerda: velocímetro + colunas
  cartao(MG,TOP,LW,GH,"ADERÊNCIA SEMANAL",p.periodo||"");gaugeX(MG+20,TOP+52,LW-40,260,M);
@@ -1670,7 +1673,7 @@ async function gerarPDF(o,dy){
  const logos=await Promise.all(["imagens/npelogob.png"].map(src=>carregaImg(src).then(toData)));
  const ADS=w.pages.filter(q=>q.tipo==="aderencia"),short=q=>q.nome.replace(/^ader[eê]ncia\s*/i,"")||q.nome;
  const dates=DN.map((_,i)=>ddmm(addDays(w.ini,i))),DI=DN.map((_,i)=>i).filter(i=>!FDS[i]||FDS[i].on()); // sábado/domingo ocultos na edição não saem no PDF
- const cols=[["ID",8,"c"],["Nota",21,"l"],["Descrição das atividades",58,"l"],["Ativo",16,"l"],["Site",17,"l"],["RAC's envolvidas",21,"l"],["Obs. cadeia de ajuda",23,"l"],...DI.map(i=>[DN[i]+"\n"+dates[i],8.5,"d"]),["Total dias",10,"c"],["Liderança enc./sup.",22,"l"],["Aderência",14,"c"]];
+ const cols=[["ID",8,"c"],["Nota",21,"l"],["Descrição das atividades",58,"l"],["Ativo",16,"l"],["Site",17,"l"],["RAC's envolvidas",21,"l"],["Obs. cadeia de ajuda",23,"l"],...DI.map(i=>[DN[i]+"\n"+dates[i],8.5,"d"]),["Total dias",10,"c"],["Liderança enc./sup.",22,"l"],["Disciplina",14,"c"]];
  const tot=cols.reduce((a,c)=>a+c[1],0),k=(PW-2*M)/tot;cols.forEach(c=>c[1]*=k);
  const head=()=>{doc.setFillColor(...TEAL);doc.rect(0,0,PW,17,"F");let x=M;
   for(const l of logos){if(!l)continue;const h=9,wd=h*l.r;doc.addImage(l.d,"PNG",x,4,wd,h);x+=wd+5}
@@ -1744,7 +1747,7 @@ function renderSLA(){
  $("slaPer").textContent=`${ddmm(ini)} a ${ddmm(SLAFIM)}/${SLAFIM.slice(2,4)}`;
  $("slaAnt").onclick=()=>{SLAFIM=perMove(SLAFIM,-1);renderSLA();if(FB)semSinc()};$("slaProx").onclick=()=>{SLAFIM=perMove(SLAFIM,1);renderSLA();if(FB)semSinc()};
  if(FB&&!VIEWJSON)Object.values(semIdx()).forEach(x=>{if(x&&x.ini&&semPer(x.ini)===SLAFIM&&!S.semanas.some(w=>w.ini===x.ini))carregaSemana(x.ini,false)}); // semanas antigas do período: lê sob demanda
- const lista=[...Object.values((S.site&&S.site.slaHist)||{}).filter(x=>x&&x.ini&&x.pags).map(x=>({n:x.n,ini:x.ini,pags:x.pags,hist:1}))];
+ const lista=[...Object.values((S.site&&S.site.slaHist)||{}).filter(x=>x&&x.ini&&x.pags).map(x=>({n:x.n,ini:x.ini,pags:Object.fromEntries(Object.entries(x.pags).map(([k,v])=>[ltRec(k),v])),hist:1}))];
  S.semanas.forEach(w=>{const i=lista.findIndex(x=>x.ini===w.ini);const v={n:w.n,ini:w.ini,pags:slaSemana(w),carr:FB&&w.pages.some(p=>p.__off&&(p.tipo==="aderencia"||p.tipo==="programacao"))};if(i>=0)lista[i]=v;else lista.push(v)});
  const L=lista.filter(x=>semPer(x.ini)===SLAFIM).sort((a,b)=>a.ini<b.ini?-1:1); // da semana mais antiga para a mais nova
  const falta=FB&&Object.values(semIdx()).some(x=>x&&x.ini&&semPer(x.ini)===SLAFIM&&!L.some(y=>y.ini===x.ini));
