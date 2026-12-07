@@ -1833,10 +1833,17 @@ function efvRostos(o){
  if(!(FB&&DB)||!o)return;
  const ms=new Map([[String(o.mat||""),o.fv||""]]); // matrícula → versão da foto (foto trocada no PC: busca de novo)
  (function w(x){if(!x||typeof x!=="object")return;if(typeof x.m==="string"&&typeof x.n==="string")ms.set(x.m,x.fv||"");Object.values(x).forEach(w)})(o.dias);
- const falta=[...ms].map(([m,v])=>[m.replace(/^0+/,""),v]).filter(([m,v])=>m&&/^\d+$/.test(m)&&!(ROSTO_TENT.get(m)===v)).map(([m,v])=>(ROSTO_TENT.set(m,v),m));
+ // fotos guardadas no próprio celular (localStorage): só lê do banco a foto que ainda não tem ou que foi trocada no PC
+ const C=rostoCache();let usou=false;
+ const falta=[...ms].map(([m,v])=>[m.replace(/^0+/,""),v]).filter(([m,v])=>{if(!m||!/^\d+$/.test(m)||ROSTO_TENT.get(m)===v)return false;
+   const c=C[m];if(c&&c.v===v){ROSTO_TENT.set(m,v);if(c.img&&ROSTOS[m]!==c.img){ROSTOS[m]=c.img;usou=true}return false}return true}).map(([m,v])=>(ROSTO_TENT.set(m,v),[m,v]));
+ if(usou&&!falta.length){efvRender();return}
  if(!falta.length)return;
- let novo=false;
- Promise.all(falta.map(m=>DB.doc("rostos/"+m).get().then(d=>{if(d.exists&&rostoOk(d.data().img)){ROSTOS[m]=d.data().img;novo=true}}).catch(()=>{}))).then(()=>{if(novo)efvRender()})}
+ let novo=usou;
+ Promise.all(falta.map(([m,v])=>DB.doc("rostos/"+m).get().then(d=>{const img=d.exists&&rostoOk(d.data().img)?d.data().img:"";C[m]={v,img,t:Date.now()};if(img){ROSTOS[m]=img;novo=true}}).catch(()=>{}))).then(()=>{rostoGuarda(C);if(novo)efvRender()})}
+const rostoCache=()=>{try{return JSON.parse(localStorage.getItem("progsem-rostos")||"{}")||{}}catch(e){return {}}};
+function rostoGuarda(C){const ks=Object.keys(C).sort((a,b)=>(C[b].t||0)-(C[a].t||0));ks.slice(80).forEach(k=>delete C[k]); // guarda até 80 fotos (as mais recentes)
+ for(let n=ks.length;n>0;n=Math.floor(n*.7)){try{localStorage.setItem("progsem-rostos",JSON.stringify(C));return}catch(e){Object.keys(C).sort((a,b)=>(C[a].t||0)-(C[b].t||0)).slice(0,Math.ceil(Object.keys(C).length*.3)).forEach(k=>delete C[k])}}}
 const semAc=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
 let _matNome=null;const matPorNome=n=>{if(!_matNome){_matNome={};EFETIVO_INICIAL.forEach(q=>_matNome[semAc(q.nome)]=q.mat)}return _matNome[semAc(n)]||""};
 // pela matrícula; se a pessoa foi cadastrada sem matrícula (ou com outra grafia), tenta pelo nome
