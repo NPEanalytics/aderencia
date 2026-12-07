@@ -47,6 +47,7 @@ O responsável pelo projeto autorizou (em 04/12/2026) o merge na `main` ao final
 - Abra um Pull Request para a `main` e faça o merge (merge comum, preservando o histórico; nunca rebase ou push forçado).
 - Só faça o merge depois de concluir e validar a alteração e se o PR não tiver conflitos.
 - Após o merge, atualize a branch de desenvolvimento com a `main`.
+- Após o merge, aguarde o deploy do GitHub Pages (workflow "pages build and deployment" do commit do merge concluído com sucesso, consultado via `gh api repos/NPEanalytics/aderencia/actions/runs`) e confirme no site publicado (`https://npeanalytics.github.io/aderencia/sw.js` com a versão nova); só então avise no relatório que o site está no ar.
 - Faça alterações somente quando solicitado; não altere o site por iniciativa própria.
 - Pergunte antes de agir quando o pedido for ambíguo, envolver exclusão de arquivos/funcionalidades ou puder afetar dados no Firebase.
 
