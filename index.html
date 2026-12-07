@@ -916,7 +916,7 @@ const newUid=()=>"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,
 const novaLinha=()=>({uid:newUid(),id:"",nota:"",desc:"",ativo:"",site:"",racs:"",obs:"",lider:"",dias:[0,0,0,0,0,0,0]});
 /* Garante o formato atual: cada atividade com uid fixo; cada aderência ligada às seções da programação,
    com o status Sim/Não de cada atividade-dia e a lista de extras */
-const ltRec=t=>typeof t==="string"?t.replace(/(^|[^A-Za-z])REC(?![A-Za-z])/g,"$1LTREC"):t; // nomes antigos "REC" passam a "LTREC"
+const ltRec=t=>typeof t==="string"?t.replace(/(^|[^A-Za-z])(REC|PAC)(?![A-Za-z])/g,"$1LT$2"):t; // nomes antigos "REC"/"PAC" passam a "LTREC"/"LTPAC"
 function norm(w){
  const pr=w.pages.find(q=>q.tipo==="programacao");
  for(const p of w.pages){
