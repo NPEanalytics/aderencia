@@ -410,6 +410,7 @@ body.vdiaria #main,body.vdiaria .tabbar,body.vdiaria .wtabs,body.vdiaria .hist{d
 html.login-on body>header,html.login-on body>.tabbar,html.login-on body>main,html.login-on body>footer,html.login-on #wtabs,html.login-on #home,html.login-on #diaria,html.login-on #mensal{display:none!important}
 .lg-in{display:grid;grid-template-columns:minmax(280px,1fr) minmax(300px,420px);width:min(940px,100%);min-height:min(540px,90dvh);background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 10px 40px rgba(20,30,70,.18)}
 .lg-logo{background:var(--teal);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px;text-align:center}
+html.login-on body,html.login-on body *{user-select:none;-webkit-user-select:none}html.login-on #login input{user-select:text;-webkit-user-select:text}.lg-logo img,.lg-g svg{-webkit-user-drag:none;user-drag:none;pointer-events:none}
 .lg-logo img{width:min(75%,280px)}.lg-logo b{font:700 24px var(--disp);letter-spacing:.04em;text-transform:uppercase;margin-top:10px}.lg-logo span{opacity:.8;font-size:14px}
 .lg-card{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:34px 30px}
 .lg-card h2{margin:0 0 6px;font:700 26px var(--disp);letter-spacing:.03em;text-transform:uppercase;color:var(--ink)}
@@ -770,6 +771,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 @keyframes npeDraw{to{stroke-dashoffset:0}}
 @keyframes npePulse{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
 @keyframes npeSplashOut{to{opacity:0;visibility:hidden}}
+#npeSplash,#npeSplash *{user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
 @media (prefers-reduced-motion:reduce){#npeSplash .sp-board{animation:npeFade .4s ease both}#npeSplash .sp-clip{animation:npeFade .3s ease .4s both}#npeSplash .sp-all{animation:none}}
 </style>
 </head>
@@ -829,7 +831,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 </div></section>
 <!-- Tela de login (computador): Google com um clique ou usuário e senha locais -->
 <div id="login" hidden><div class="lg-in">
- <aside class="lg-logo"><img src="imagens/npelogob.png" alt="NPE"><b>Programação NPE</b><span>Programação semanal, diária e aderência</span></aside>
+ <aside class="lg-logo"><img src="imagens/npelogob.png" alt="NPE" draggable="false"><b>Programação NPE</b><span>Programação semanal, diária e aderência</span></aside>
  <div class="lg-card"><h2>Entrar</h2>
   <button type="button" class="lg-g" id="lgGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Entrar com Google</span></button>
   <div class="lg-ou"><span>ou</span></div>
@@ -2825,6 +2827,7 @@ $("hNotas").addEventListener("click",e=>{const t=e.target,L=POSTITS(),ach=id=>L.
 $("hNotas").addEventListener("focusout",e=>{const t=e.target;if(!t.dataset||!t.dataset.pt||RO)return;const n=POSTITS().find(x=>x.id===t.dataset.pt);if(!n)return;
  const v=t.value.replace(/\s+$/,"");if(v===(n.t||""))return;snap();n.t=v;save();setTimeout(renderHome,0)});
 let LOGIN_G=false;
+["selectstart","dragstart"].forEach(t=>$("login").addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest("input")))e.preventDefault()})); // tela de login: nada de selecionar ou arrastar
 function loginTela(on){on=!!on&&!PONTO&&!ehCelular();document.documentElement.classList.toggle("login-on",on);$("login").hidden=!on;if(on)setTimeout(()=>{if(!$("login").hidden&&document.activeElement===document.body)$("lgGoogle").focus()},50)}
 function setMenu(o){$("side").hidden=!o;$("sideBg").hidden=!o;$("bMenu").setAttribute("aria-expanded",String(o))}
 function setView(v,inicio){VIEW=v;document.body.classList.toggle("vdiaria",v==="diaria");document.body.classList.toggle("vmensal",v==="mensal");document.body.classList.toggle("vhome",v==="home");try{localStorage.setItem("progsem-view",v);sessionStorage.setItem("progsem-view",v)}catch(e){}
