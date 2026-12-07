@@ -1202,7 +1202,7 @@ function modeloExp(p){
 function expLista(){
  const M=EXP=modeloExp(pg());let n=0;
  const item=(x,i)=>{const e=x.tipo==="prog"?`executada em ${x.exec} de ${x.tot} dia${x.tot>1?"s":""}`:(x.exec?"executada":x.nao?"não executada":"sem resposta");
-  return `<div class="ei${x.off?" off":""}"><div class="eih"><div><b>${x.off?"":++n+" · "}${esc(x.r.desc||"(sem descrição)")}</b><span class="note">${x.r.ativo&&x.r.ativo!=="-"?"Ativo "+esc(x.r.ativo)+" · ":""}${x.r.nota&&x.r.nota!=="-"?esc(x.r.nota)+" · ":""}${x.dias.map(esc).join(", ")} · ${e}</span></div><label><input type="checkbox" data-gi="${i}" data-ex="off"${x.off?"":" checked"}> incluir</label></div>
+  return `<div class="ei${x.off?" off":""}"><div class="eih"><div><b>${x.off?"":++n+" · "}${esc(x.r.desc||"(sem descrição)")}</b><span class="note">${x.r.ativo&&x.r.ativo!=="-"?"Ativo/Local "+esc(x.r.ativo)+" · ":""}${x.r.nota&&x.r.nota!=="-"?esc(x.r.nota)+" · ":""}${x.dias.map(esc).join(", ")} · ${e}</span></div><label><input type="checkbox" data-gi="${i}" data-ex="off"${x.off?"":" checked"}> incluir</label></div>
   <div class="eif">${x.fotos.map(f=>fotoMini(f,"Foto")).join("")}${x.fotos.length>=FOTOMAX?"":`<label class="fadd">+ Foto<input type="file" accept="image/*" multiple hidden data-foto="${esc(M.p.id)}|${esc(x.its[0].k)}"></label>`}</div>
   ${LAYS[Math.min(x.fotos.length,3)]?`<div class="elay">${LAYS[Math.min(x.fotos.length,3)].map(l=>`<button type="button" class="${layDe(x.fotos.length,x.lay)===l?"on":""}" data-gi="${i}" data-ex="lay" data-v="${l}" aria-label="Layout ${l}"><svg viewBox="0 0 24 16" width="24" height="16"><path d="${LAYSVG[x.fotos.length>=3?l+"3":l]||LAYSVG[l]}"/></svg></button>`).join("")}</div>`:""}
   <div class="eis">${Object.entries(EST).map(([k,v])=>`<button type="button" class="sg2 st-${k}${x.st===k?" on":""}" data-gi="${i}" data-ex="st" data-v="${k}">${v[0]}</button>`).join("")}</div></div>`};
@@ -1292,7 +1292,7 @@ function atvCard(x,y,w,h,a,n,ims){
  let yy=y+10+ph+16;cx.fillStyle=CK.teal;cx.beginPath();cx.arc(x+24,yy+6,13,0,Math.PI*2);cx.fill();tx(String(n),x+24,yy+12,FX(700,16,1),"#fff","center");
  const f=FX(700,21,1),all=quebra(a.r.desc||"(sem descrição)",w-56,f),L=all.slice(0,2);if(all.length>2)L[1]=corta(L[1]+" "+all.slice(2).join(" "),w-56,f);
  L.forEach((l,i)=>tx(l,x+46,yy+13+i*23,f,CK.ink));yy+=L.length*23+4;
- {const av=(a.r.ativo||"").trim(),fa=FX(700,16);tx("Ativo:",x+46,yy+14,FX(400,16),CK.muted);tx(corta(av&&av!=="-"?av:"—",w-110,fa),x+46+twx("Ativo: ",FX(400,16)),yy+14,fa,CK.teal);yy+=26}
+ {const av=(a.r.ativo||"").trim(),fa=FX(700,16);tx("Ativo/Local:",x+46,yy+14,FX(400,16),CK.muted);tx(corta(av&&av!=="-"?av:"—",w-110,fa),x+46+twx("Ativo/Local: ",FX(400,16)),yy+14,fa,CK.teal);yy+=26}
  if(a.st)seloX(EST[a.st][0].toUpperCase(),x+12,yy,EST[a.st][2],15);else seloX("SEM STATUS",x+12,yy,"#9b9eaa",15);
  if(a.tipo==="extra"){const t="EXTRA",fw=FX(700,13),tw=twx(t,fw)+16;cx.fillStyle=CK.amber;rrx(x+w-12-tw,yy+3,tw,22,6);cx.fill();tx(t,x+w-12-tw/2,yy+19,fw,CK.ink,"center")}
 }
@@ -1314,7 +1314,7 @@ async function expDesenhar(){
  // listas (mesmo conteúdo dos cartões da página)
  const st=k=>p.status[k]||{},xs=k=>p.extStatus[k],L=itens(p),XA=extrasAuto(p);
  const grpU=a=>{const m=new Map();a.forEach(i=>{const k=i.r.uid||i.r.desc;if(!m.has(k))m.set(k,{r:i.r,its:[]});m.get(k).its.push(i)});return[...m.values()]};
- const nomeN=r=>(r.desc||"(sem descrição)")+(r.ativo&&r.ativo.trim()&&r.ativo!=="-"&&r.ativo.trim().toUpperCase()!==(r.desc||"").trim().toUpperCase()?" · Ativo "+r.ativo.trim():"")+(r.nota&&r.nota!=="-"?" · "+r.nota:"");
+ const nomeN=r=>(r.desc||"(sem descrição)")+(r.ativo&&r.ativo.trim()&&r.ativo!=="-"&&r.ativo.trim().toUpperCase()!==(r.desc||"").trim().toUpperCase()?" · Ativo/Local "+r.ativo.trim():"")+(r.nota&&r.nota!=="-"?" · "+r.nota:"");
  const LE=grpU(L.filter(i=>st(i.k).feito===true)).map(g=>{const o=String((p.exObs||{})[g.r.uid||g.r.desc||""]||"").replace(/\s+/g," ").trim();return{t:nomeN(g.r),sub:[{t:g.its.map(i=>i.dt).join(" · "),b:1,c:CK.green},...(o?[{t:"Obs.: "+o}]:[])]}});
  const LN=grpU(L.filter(i=>st(i.k).feito===false)).map(g=>({t:nomeN(g.r),sub:g.its.map(i=>{const s=st(i.k),r=s.resp==="NPE"||s.resp==="VALE"?s.resp:"";return{t:`${i.dt} · ${r==="NPE"?"NPE":r==="VALE"?"Vale":"sem responsável"} · ${s.motivo||"motivo não informado"}`}})}));
  const LX=[...grpU(XA).map(g=>({t:nomeN(g.r),sub:[{t:g.its.map(i=>`${i.dt} ${xs(i.k)===true?"✓":xs(i.k)===false?"✗":"?"}`).join(" · "),b:1,c:CK.teal}]})),...p.extrasItens.map(t=>({t}))];
@@ -1494,7 +1494,7 @@ function renderAder(p,P){
   <section class="card pie"><h3>Controle das atividades</h3>${(()=>{const mx=Math.max(1,...pc.map(x=>x[1]));
    return `<div class="colc" role="img" aria-label="${pc.map(x=>x[0]+": "+x[1]).join(", ")}">${pc.map(x=>`<div class="col"><div class="cw"><b>${x[1]}</b><div class="bar" style="height:calc((100% - 28px) * ${x[1]?Math.max(.16,x[1]/mx).toFixed(3):0});background:${x[2]}"></div></div><span class="cl" title="${x[0]}: ${x[1]}">${{"Total programadas":"Programadas","Não executadas":"Não exec.","Total executado":"Total exec."}[x[0]]||x[0]}</span></div>`).join("")}</div>`})()}</section>
   <section class="card chk" data-fit><h3><span>Atividades programadas — foram feitas?</span><span style="text-transform:none;letter-spacing:0">${p.secoes.map(esc).join(", ")||"nenhuma seção ligada"}</span></h3>
-   <div class="scr">${L.length?`<table class="ct"><thead><tr><th>Dia</th><th>Nota</th><th>Atividade</th><th>Ativo</th><th>Feita?</th><th>Responsável</th><th>Motivo de não realizado</th><th title="${NUVEM()?"As fotos ficam no banco e aparecem para todos":"As fotos ficam salvas só neste aparelho"}">Fotos <small style="font-weight:400;opacity:.8">(opcional${NUVEM()?"":" · neste aparelho"})</small></th></tr></thead><tbody>${rows}</tbody></table>`:`<p class="empty">Nenhuma atividade marcada na programação para ${p.secoes.length?esc(p.secoes.join(", ")):"esta aderência"}.${edit?"":" Ligue as seções em “Editar estrutura”."}</p>`}</div></section>
+   <div class="scr">${L.length?`<table class="ct"><thead><tr><th>Dia</th><th>Nota</th><th>Atividade</th><th>Ativo/Local</th><th>Feita?</th><th>Responsável</th><th>Motivo de não realizado</th><th title="${NUVEM()?"As fotos ficam no banco e aparecem para todos":"As fotos ficam salvas só neste aparelho"}">Fotos <small style="font-weight:400;opacity:.8">(opcional${NUVEM()?"":" · neste aparelho"})</small></th></tr></thead><tbody>${rows}</tbody></table>`:`<p class="empty">Nenhuma atividade marcada na programação para ${p.secoes.length?esc(p.secoes.join(", ")):"esta aderência"}.${edit?"":" Ligue as seções em “Editar estrutura”."}</p>`}</div></section>
   <div class="lists3">
    <section class="card lst" data-fit><h3><span>Atividades executadas</span><span>${exN}</span></h3><div class="scr">${ex.length?`<ol>${grp(ex).map(g=>{const u=g.r.uid||g.r.desc||"",o=(p.exObs||{})[u]||""; // observação opcional da atividade executada
     return `<li>${gname(g)}<div class="dts">${g.its.map(i=>`<span class="dt">${esc(i.dt)}</span>`).join("")}${RO?"":`<button type="button" class="exob" data-exob="${esc(u)}" title="${o?"Editar observação":"Adicionar observação (opcional)"}">${o?"✎":"+"}</button>`}</div>${EXO===u&&!RO?`<textarea class="mot exot" data-exo="${esc(u)}" rows="2" placeholder="Observação (opcional)">${esc(o)}</textarea>`:o?`<div class="exot">${esc(o)}</div>`:""}</li>`}).join("")}</ol>`:`<p class="empty">Nenhuma ainda.</p>`}</div></section>
@@ -2213,7 +2213,7 @@ function renderDiaria(){garanteDia(DIA);
   const secs=(pr?pr.secoes:[]).filter(secDiaria).map(s=>({s,rs:s.linhas.filter(r=>((r.dias&&r.dias[d])||on.has(r.uid))&&!off.has(r.uid))})).filter(x=>x.rs.length||x.s.extra);
   if(!secs.some(x=>x.rs.length))corpo+=`<div class="card" style="margin-bottom:12px"><div class="empty">Nenhuma atividade programada para este dia.</div></div>`;
   secs.forEach(({s,rs})=>{if(!rs.length&&!s.extra)return;
-   corpo+=`<div class="dsec"><h4>${esc(s.nome)} · ${rs.length}</h4><div class="dacts">${rs.map(r=>{const ids=(al[r.uid]||[]).filter(id=>E.some(p=>p.id===id));
+   corpo+=`<div class="dsec"><h4>${esc(s.nome)} · ${rs.length}</h4><div class="dacts">${rs.map(r=>{const ids=(al[r.uid]||[]).map(id=>E.find(p=>p.id===id)).filter(Boolean).sort(ordPes(ordTipo(s.nome))).map(p=>p.id); // cartinhas na ordem das funções da equipe
     const meta=[r.nota&&r.nota!=="-"?"Nota "+r.nota:"",r.ativo&&r.ativo!=="-"?"Ativo "+r.ativo:"",r.site].filter(Boolean).map(esc).join(" · "); // sem o líder
     const bg=fotoAtv(r.uid,d),ant=RO?null:equipeAnterior(r);return `<div class="dact">${RO?"":`<button type="button" class="dtira" data-tiraatv="${esc(r.uid)}" title="Retirar esta atividade da diária de ${ddmm(DIA)} (a semanal não muda)" aria-label="Retirar da diária">×</button>`}<b>${esc(r.desc||"(sem descrição)")}</b>${meta?`<span class="dmeta">${meta}</span>`:""}
      ${ant?`<button type="button" class="pb dant" data-ant="${esc(r.uid)}">↺ Usar a equipe do dia anterior</button>`:""}
@@ -2262,7 +2262,11 @@ const cargoBase=c=>{const t=String(c||"").trim();if(/^t[ée]cnico\b/i.test(t)&&/
 function grupos(ps){const m=new Map();[...ps].sort((a,b)=>(a.nome||"").localeCompare(b.nome||"","pt-BR")).forEach(p=>{const g=cargoBase(p.cargo);if(!m.has(g))m.set(g,[]);m.get(g).push(p)});
  return [...m.entries()].sort((a,b)=>a[0]==="Sem cargo"?1:b[0]==="Sem cargo"?-1:ordFun(a[0])-ordFun(b[0])||a[0].localeCompare(b[0],"pt-BR"))}
 // ordem das funções no painel do efetivo; função nova (fora da lista) vai depois das conhecidas, antes de "Férias"
-const ORDFUN=[/^encarregad/,/^soldad/,/^caldeireir/,/^mecanic/,/^ajudant/,/munck|munk/,/^eletricist/,/^supervisor/,/^pintor/,/seguranca/,/^analista/];
+const ORDFUN=[/^encarregad/,/^soldad/,/^caldeireir/,/^mecanic/,/^jatist/,/^pintor/,/^ajudant/,/munck|munk|motorist/,/^eletricist/,/^supervisor/,/seguranca/,/^analista/]; // mantém a sequência LTREC (encarregado, soldador, caldeireiro, mecânico, ajudante) e LTPAC (encarregado, jatista, pintor, ajudante)
+// ordem de uma função dentro da equipe (tipo REC, PAC ou CAM, como na exportação); sem equipe: ORDFUN
+const ordTipo=t=>/caminh/i.test(t||"")?"CAM":/PAC/i.test(t||"")?"PAC":/REC/i.test(t||"")?"REC":"";
+const ordCargo=(c,tipo)=>{const t=semAc(cargoBase(c||"")),o=ORDEQ[tipo];if(!o)return ordFun(c||"");const i=o.findIndex(r=>r.test(t));return i<0?o.length:i};
+const ordPes=tipo=>(a,b)=>ordCargo(a.cargo,tipo)-ordCargo(b.cargo,tipo)||(a.nome||"").localeCompare(b.nome||"","pt-BR");
 const ordFun=c=>{const t=semAc(c),i=ORDFUN.findIndex(r=>r.test(t));return i<0?ORDFUN.length:i};
 function alocar(id,uid,de){const sd=semanaDoDia(DIA);if(!sd||RO||sd.d>6)return;if(de===uid)return;snap();const al=alocDia(sd.w,sd.d,true);
  if(uid===AUS){Object.keys(al).forEach(k=>{al[k]=al[k].filter(x=>x!==id);if(!al[k].length)delete al[k]}); // ausente sai de todas as atividades do dia
@@ -2322,13 +2326,11 @@ const xdChave=()=>DIA+"|"+XD.eq+"|"+XD.v;
 const xdDataTxt=()=>{const dt=new Date(DIA+"T12:00:00");return `${DSEMANA[dt.getDay()].replace(/^./,c=>c.toUpperCase())}, ${ddmm(DIA)}/${DIA.slice(0,4)}`};
 const xdNome=ext=>limpaNome(`Programação NPE ${DIA.split("-").reverse().join("-")}${XD.eq?" "+eqNome(XD.eq):""}.${ext||"jpg"}`);
 const xdEnc=p=>/^encarregad/i.test(semAc(cargoBase(p&&p.cargo)));
-// ordem dos cargos no resumo: Encarregado, Supervisor, Pintor, Caldeireiro e depois os demais (maior quantidade primeiro)
-const XD_ORDEM=["encarregado","supervisor","pintor","caldeireiro"];
-const xdOrdem=c=>{const k=semAc(c),i=XD_ORDEM.findIndex(x=>k.startsWith(x));return i<0?XD_ORDEM.length:i};
+// ordem dos cargos no resumo: a mesma das cartinhas de cada equipe (ordCargo)
 function xdDados(){const sd=semanaDoDia(DIA);if(!sd||sd.d>6)return null;const {w,d}=sd,E=EFET(),pr=w.pages.find(q=>q.tipo==="programacao"),al=alocDia(w,d,false),tx=txDia(w,d,false);
  const off=new Set(diaLista(w,"diariaOff",d,false)),on=new Set(diaLista(w,"diariaOn",d,false)),sites=new Map(),todos=new Map(),eqAt=new Map(); // eqAt: equipe da atividade, para quem não tem equipe no cadastro
  (pr?pr.secoes:[]).filter(secDiaria).forEach(s=>s.linhas.forEach(r=>{if(!(((r.dias&&r.dias[d])||on.has(r.uid))&&!off.has(r.uid)))return; // as mesmas atividades que a diária mostra
-  const ps=(al[r.uid]||[]).map(id=>E.find(p=>p.id===id)).filter(Boolean);
+  const ps=(al[r.uid]||[]).map(id=>E.find(p=>p.id===id)).filter(Boolean).sort(ordPes(ordTipo(s.nome)));
   if(XD.eq){const n=s.nome||"";if(s.extra||secCam(s)){if(!ps.some(p=>eqPes(p)===XD.eq))return} // extra: entra se alguém da equipe escolhida está nela
    else if(!(XD.eq==="REC"?/REC/i:/PAC/i).test(n))return}
   if(!ps.length)return; // atividade sem nenhum efetivo escalado não aparece na exportação
@@ -2340,7 +2342,7 @@ function xdDados(){const sd=semanaDoDia(DIA);if(!sd||sd.d>6)return null;const {w
  const fe=feriasNoDia(DIA),au=new Set(ausDia(w,d,false)),disp=E.filter(p=>!fe.has(p.id)&&!au.has(p.id));
  const esc2=[...todos.values()],G=new Map();
  esc2.forEach(p=>{const g=eqNome(eqPes(p)||eqAt.get(p.id))||"Sem equipe",c=cargoBase(p.cargo);if(!G.has(g))G.set(g,new Map());const m=G.get(g);m.set(c,(m.get(c)||0)+1)});
- const grupos=[...G.entries()].sort((a,b)=>a[0].localeCompare(b[0],"pt-BR")).map(([g,m])=>({g,n:[...m.values()].reduce((a,b)=>a+b,0),cargos:[...m.entries()].sort((a,b)=>xdOrdem(a[0])-xdOrdem(b[0])||b[1]-a[1]||a[0].localeCompare(b[0],"pt-BR"))}));
+ const grupos=[...G.entries()].sort((a,b)=>a[0].localeCompare(b[0],"pt-BR")).map(([g,m])=>({g,n:[...m.values()].reduce((a,b)=>a+b,0),cargos:[...m.entries()].sort((a,b)=>ordCargo(a[0],ordTipo(g))-ordCargo(b[0],ordTipo(g))||b[1]-a[1]||a[0].localeCompare(b[0],"pt-BR"))}));
  return {comp:new Set(diaLista(w,"diariaComp",d,false)),sites:[...sites.entries()],pessoas:esc2,total:E.length,disp:disp.length,aus:[...au].filter(id=>E.some(p=>p.id===id)).length,fer:E.filter(p=>fe.has(p.id)).length,grupos,
   atv:[...sites.values()].reduce((a,l)=>a+l.length,0)}}
 /* Imagem da programação do dia (canvas): sempre UMA imagem com TODAS as atividades, pensada para ver no celular (WhatsApp).
