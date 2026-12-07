@@ -863,7 +863,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
  </nav>
 </aside>
 <div class="wtabs" id="wtabs" role="tablist" aria-label="Semanas"></div>
-<footer><span id="foot"></span><span>Developer by Pedro Santos e Douglas Bigão</span></footer>
+<footer><span id="foot"></span><span>Developer by Pedro Santos and Douglas Bigão</span></footer>
 <div id="toast" hidden></div>
 
 <div class="panel pdfp" id="pPdf"><div class="card">
@@ -1368,7 +1368,7 @@ async function expDesenhar(){
  // rodapé
  const ag=new Date().toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
  tx(`Aderência = executadas ÷ programadas · Oportunidades/Extra não entram na aderência · Gerado em ${ag}`,MG,H-26,FX(400,16),CK.faint);
- tx("Developer by Pedro Santos e Douglas Bigão",W2-MG,H-26,FX(400,16),CK.faint,"right");
+ tx("Developer by Pedro Santos and Douglas Bigão",W2-MG,H-26,FX(400,16),CK.faint,"right");
  BRK.push(TOP+Math.max(rightH,leftH)+8);BRK=BRK.filter(b=>b>=TOP+leftH+8).sort((a,b)=>a-b);RECTS=RECT_NOVO;RECT_NOVO=null;
  
  $("expMeta").textContent=`1 página A4 deitada · ${cols} cartõ${cols>1?"es":"o"} por linha · Imagem de ${W2} × ${H} px · ${nA} atividade${nA===1?"":"s"} · ${M.on.filter(x=>!x.fotos.length).length} sem foto · ${M.on.filter(x=>!x.st).length} sem status`}
@@ -2004,7 +2004,7 @@ function efvLogin(msg){$("efvSair").hidden=true;let m0="";try{m0=localStorage.ge
  <input id="efvM" inputmode="numeric" autocomplete="username" placeholder="Matrícula" aria-label="Matrícula" value="${esc(m0)}">
  ${comPin?`<input id="efvP" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="PIN" aria-label="PIN de 4 números" style="margin-top:10px">
  <input id="efvP2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="Confirme o PIN" aria-label="Confirme o PIN" style="margin-top:10px" hidden>`:""}
- <button class="efv-btn" id="efvB">Entrar</button><div class="efv-msg" id="efvMsg">${msg?esc(msg):""}</div></form><div class="efv-dev">Developer by Pedro Santos e Douglas Bigão</div>`;
+ <button class="efv-btn" id="efvB">Entrar</button><div class="efv-msg" id="efvMsg">${msg?esc(msg):""}</div></form><div class="efv-dev">Developer by Pedro Santos and Douglas Bigão</div>`;
  const fim=t=>{$("efvMsg").textContent=t||"";const b=$("efvB");b.disabled=false;b.textContent=$("efvP2")&&!$("efvP2").hidden?"Criar PIN e entrar":"Entrar"};
  $("efvF").onsubmit=async e=>{e.preventDefault();const m=matN($("efvM").value);if(!m){fim("Digite a matrícula.");return}const a=efvAuth();if(!a){efvAbrir(m);return}
   const pin=$("efvP").value.trim(),p2=$("efvP2");if(!/^\d{4}$/.test(pin)){fim("O PIN tem 4 números.");return}
@@ -2060,7 +2060,7 @@ function efvRender(){const o=EFV.doc;if(!o)return;efvRostos(o);$("efvSair").hidd
  const g=o.gerado?new Date(o.gerado):null;
  $("efvC").innerHTML=`<div class="efv-ola">${foto?`<img src="${foto}" alt="">`:`<span class="efv-sf"></span>`}<div><b>Olá, ${esc(o.nome)}</b><small>${esc([o.cargo,eqLT(o.eq)].filter(Boolean).join(" · "))} · Matrícula ${esc(o.mat)}</small></div></div>
   ${ks.length?`<div class="efv-dias">${ks.map(chip).join("")}</div>`:""}<div class="efv-hl"><div class="efv-h">${titulo}</div>${g?`<span class="efv-upd" title="Última atualização da programação">⟳ ${(()=>{const d=g.getFullYear()+"-"+String(g.getMonth()+1).padStart(2,"0")+"-"+String(g.getDate()).padStart(2,"0");return d===hj?"hoje":ddmm(d)})()} ${String(g.getHours()).padStart(2,"0")}:${String(g.getMinutes()).padStart(2,"0")}</span>`:""}</div>${corpo}
-  <div class="efv-dev">Developer by Pedro Santos e Douglas Bigão</div>`;
+  <div class="efv-dev">Developer by Pedro Santos and Douglas Bigão</div>`;
  const on=$("efvC").querySelector(".efv-dia.on");if(on)on.scrollIntoView({inline:"center",block:"nearest"})}
 $("efvC").addEventListener("click",e=>{const b=e.target.closest("[data-efd]");if(b){EFV.dia=b.dataset.efd;efvRender();return}
  const c=e.target.closest("[data-efz]");if(c)efvZoom(c)});
