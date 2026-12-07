@@ -406,6 +406,20 @@ header{background:var(--head);color:#fff}
 #diaria{padding-block:14px}
 body:not(.vdiaria) #diaria{display:none}
 body.vdiaria #main,body.vdiaria .tabbar,body.vdiaria .wtabs,body.vdiaria .hist{display:none}
+#login{position:fixed;inset:0;z-index:150;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}#login[hidden]{display:none}
+html.login-on body>header,html.login-on body>.tabbar,html.login-on body>main,html.login-on body>footer,html.login-on #wtabs,html.login-on #home,html.login-on #diaria,html.login-on #mensal{display:none!important}
+.lg-in{display:grid;grid-template-columns:minmax(280px,1fr) minmax(300px,420px);width:min(940px,100%);min-height:min(540px,90dvh);background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 10px 40px rgba(20,30,70,.18)}
+.lg-logo{background:var(--teal);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px;text-align:center}
+.lg-logo img{width:min(75%,280px)}.lg-logo b{font:700 24px var(--disp);letter-spacing:.04em;text-transform:uppercase;margin-top:10px}.lg-logo span{opacity:.8;font-size:14px}
+.lg-card{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:34px 30px}
+.lg-card h2{margin:0 0 6px;font:700 26px var(--disp);letter-spacing:.03em;text-transform:uppercase;color:var(--ink)}
+.lg-g{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:600 16px Barlow,sans-serif;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.lg-g:hover{background:var(--bg)}.lg-g svg{width:22px;height:22px}.lg-g:disabled{opacity:.6;cursor:wait}
+.lg-ou{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}.lg-ou::before,.lg-ou::after{content:"";flex:1;height:1px;background:var(--line)}
+.lg-card label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.lg-card input{font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.lg-card .pb.lg-ok{padding:12px;font-size:16px;font-weight:600}
+@media (max-width:720px){.lg-in{grid-template-columns:1fr}.lg-logo{padding:20px}.lg-logo img{width:150px}}
 body:not(.vhome) #home{display:none}
 body.vhome #main,body.vhome .tabbar,body.vhome .wtabs,body.vhome .hist{display:none}
 #home{padding-block:16px}
@@ -813,6 +827,17 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
  <p class="note">Nossa equipe está montando esta tela. Em breve, novidades por aqui! 🚧</p>
  <div class="obra-bar"><span></span></div>
 </div></section>
+<!-- Tela de login (computador): Google com um clique ou usuário local (ex.: adm → tela de ponto) -->
+<div id="login" hidden><div class="lg-in">
+ <aside class="lg-logo"><img src="imagens/npelogob.png" alt="NPE"><b>Programação NPE</b><span>Programação semanal, diária e aderência</span></aside>
+ <div class="lg-card"><h2>Entrar</h2>
+  <button type="button" class="lg-g" id="lgGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Entrar com Google</span></button>
+  <div class="lg-ou"><span>ou</span></div>
+  <label>Usuário<input id="lgUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex.: adm"></label>
+  <label>Senha<input id="lgSenha" type="password" autocomplete="current-password"></label>
+  <button type="button" class="pb pri lg-ok" id="lgEntrar">Entrar</button>
+  <div class="msg" id="lgMsg" role="status"></div>
+ </div></div></div>
 <div id="ponto" hidden><div class="pt-top"><img src="imagens/npelogob.png" alt="NPE"><b>Carregar efetivo</b><button type="button" class="pb" id="ptSair" hidden>Sair</button></div>
  <div class="pt-card" id="ptLogin"><h3>Entrar</h3><label>Usuário<input id="ptEmail" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
   <label>Senha<input id="ptSenha" type="password" autocomplete="current-password"></label><button type="button" class="pb pri" id="ptEntrar">Entrar</button><div class="msg" id="ptMsgL"></div></div>
@@ -2794,6 +2819,8 @@ $("hNotas").addEventListener("click",e=>{const t=e.target,L=POSTITS(),ach=id=>L.
  const x=t.closest("[data-ptx]");if(x){const i=L.findIndex(n=>n.id===x.dataset.ptx);if(i>=0){const n=L[i];if(n.t&&!confirm("Apagar este post-it?"))return;snap();L.splice(i,1);save();renderHome()}}});
 $("hNotas").addEventListener("focusout",e=>{const t=e.target;if(!t.dataset||!t.dataset.pt||RO)return;const n=POSTITS().find(x=>x.id===t.dataset.pt);if(!n)return;
  const v=t.value.replace(/\s+$/,"");if(v===(n.t||""))return;snap();n.t=v;save();setTimeout(renderHome,0)});
+let LOGIN_G=false;
+function loginTela(on){on=!!on&&!PONTO&&!ehCelular();document.documentElement.classList.toggle("login-on",on);$("login").hidden=!on;if(on)setTimeout(()=>{if(!$("login").hidden&&document.activeElement===document.body)$("lgGoogle").focus()},50)}
 function setMenu(o){$("side").hidden=!o;$("sideBg").hidden=!o;$("bMenu").setAttribute("aria-expanded",String(o))}
 function setView(v,inicio){VIEW=v;document.body.classList.toggle("vdiaria",v==="diaria");document.body.classList.toggle("vmensal",v==="mensal");document.body.classList.toggle("vhome",v==="home");try{localStorage.setItem("progsem-view",v);sessionStorage.setItem("progsem-view",v)}catch(e){}
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
@@ -3135,6 +3162,14 @@ async function bootFirebase(){
  const bL=$("bLogin"),who=$("who"),prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:"select_account"});
  doLogin=async()=>{try{await auth.signInWithPopup(prov)}catch(e){if(/popup|operation-not-supported|web-storage/.test(e.code||""))auth.signInWithRedirect(prov);else setST("Não foi possível entrar: "+(e.message||e.code))}};
  bL.onclick=()=>FBU?auth.signOut():doLogin();
+ $("lgGoogle").onclick=async()=>{const b=$("lgGoogle");b.disabled=true;$("lgMsg").textContent="";LOGIN_G=true;try{await doLogin()}finally{b.disabled=false}};
+ const lgEntrar=async()=>{let e=$("lgUser").value.trim(),sn=$("lgSenha").value,msg=$("lgMsg");
+  if(!e||!sn){msg.textContent="Informe usuário e senha.";return}
+  if(/^\d+$/.test(e)){msg.textContent="Colaborador: use o app no celular (matrícula e PIN).";return}
+  if(!e.includes("@"))e=e.toLowerCase()+"@npe.local";
+  msg.textContent="Entrando…";try{try{sessionStorage.setItem("ponto-ok","1")}catch(_){}await auth.signInWithEmailAndPassword(e,sn);$("lgSenha").value=""} // conta @npe.local: o site abre a tela de ponto
+  catch(x){try{sessionStorage.removeItem("ponto-ok")}catch(_){}msg.textContent=/wrong-password|invalid-credential|user-not-found|invalid-email|invalid-login/.test(x.code||"")?(/@npe\.local$/i.test(e)?"Usuário ou senha incorretos.":"Usuário ou senha incorretos. Para conta Google, use o botão “Entrar com Google”."):"Não foi possível entrar."}};
+ $("lgEntrar").onclick=lgEntrar;["lgUser","lgSenha"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")lgEntrar()}));
  auth.getRedirectResult().catch(()=>{});
  const stop=()=>{unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];winPara();clearTimeout(lt);if(fotoUnsub){try{fotoUnsub()}catch(e){}fotoUnsub=null}fotoWeek=null;FOTOS={};if(outrasUnsub){try{outrasUnsub()}catch(e){}outrasUnsub=null}outrasKey=null;OUTRAS={}};
  auth.onAuthStateChanged(u=>{
@@ -3160,8 +3195,9 @@ $("bPerfil").title=u?"Conta: "+(u.email||""):"Conta";
     aviso("Base importada. Pode apagar o arquivo .json do seu computador.");await baseCarrega()}
    catch(e){aviso("Não foi possível importar: "+((e&&(e.code||e.message))||"erro"),null,null,10000)}};
 
-  presPara();
+  presPara();loginTela(!u);
   if(!u){setST("Acesso restrito · entre com uma conta Google liberada");render();return}
+  if(LOGIN_G){LOGIN_G=false;setView("home",true)} // entrou pelo Google na tela de login: abre o Início
   setTimeout(presInicia,1500);
   baseCarrega();
   setST("Carregando a programação…");render();
