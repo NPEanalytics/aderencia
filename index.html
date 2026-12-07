@@ -172,7 +172,8 @@ header{background:var(--head);color:#fff}
 .deit b{font-size:14px}.deit em{font-style:normal;font-size:12px;color:var(--muted)}.deit .pb{flex:none}
 #pDExist .card{width:min(640px,100%)}
 /* exportar a diária (pop-up) */
-.dtop .dexp{margin-left:auto}
+.dtop .dexp{margin-left:auto}.dtop .dexp+.dexp{margin-left:0}
+#dEnv{position:relative}#dEnv.sujo::after{content:"";position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#e9a912;border:2px solid var(--card)} /* tem alteração ainda não enviada ao celular */
 #pDExp .card{width:min(680px,100%)}
 #pDExp .cnav{grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 10px}
 .xdres{font-size:13px;color:var(--muted);margin:0 0 12px}
@@ -1922,20 +1923,25 @@ function escalaDe(p,cache){const E=EFET(),hj=hojeIso(),dias={};cache=cache||{};
  return {sab:SAB?1:0,dom:DOMG?1:0,...(fotoV(p)?{fv:fotoV(p)}:{}),mat:matN(p.mat),nome:p.nome||"",cargo:p.cargo?cargoBase(p.cargo):"",eq:eqNome(eqPes(p)),dias}}
 const ESC={};let escT=null,escRun=false,escAviso=false;
 // só o navegador de quem editou publica (chamado depois de cada gravação própria), e só as pessoas cuja escala mudou
-function agendaEscala(){if(VIEWJSON||PONTO||!FB||!FBU||RO||DENIED||!DB)return;clearTimeout(escT);escT=setTimeout(publicaEscala,1200)}
+let ESC_PED=false,ESC_SUJO=false; // envio para o celular só quando o usuário clica em "Enviar para efetivo"
+function agendaEscala(){if(!ESC_PED||VIEWJSON||PONTO||!FB||!FBU||RO||DENIED||!DB)return;clearTimeout(escT);escT=setTimeout(publicaEscala,1200)}
 const escH=j=>{let h=5381;for(let i=0;i<j.length;i++)h=(h*33^j.charCodeAt(i))>>>0;return h.toString(36)+j.length.toString(36)};
 try{Object.assign(ESC,JSON.parse(localStorage.getItem("progsem-esc")||"{}"))}catch(e){} // o que este navegador já publicou (sobrevive ao recarregar)
 let escOk=false;
 const escSem=()=>{const hj=hojeIso();return addDays(hj,-((new Date(hj+"T12:00:00").getDay()+6)%7))};
 // virou a semana desde a última publicação deste navegador: publica uma vez ao abrir (só quem mudou é gravado)
 const ESCV=3; // formato do documento do celular: mudou, publica de novo ao abrir
-function escVirada(){if(ESC.__sem!==escSem()||ESC.__dia!==hojeIso()||ESC.__v!==ESCV)agendaEscala()} // virou o dia (os dias mostrados andam) ou mudou o formato
+function escVirada(){if(ESC.__sem!==escSem()||ESC.__dia!==hojeIso()||ESC.__v!==ESCV)escSujo()} // virou o dia ou mudou o formato: só avisa no botão (envia quando o usuário clicar)
+function escSujo(){ESC_SUJO=true;const b=$("dEnv");if(b)b.classList.add("sujo")}
+function enviarEfetivo(){if(ESC_PED)return;if(!FB||!FBU||RO||DENIED||!DB){aviso("Entre com uma conta liberada para enviar.");return}
+ ESC_PED=true;escTenta=0;const b=$("dEnv");if(b){b.disabled=true;b.textContent="Enviando…"}if(wT){clearTimeout(wT);flush()}agendaEscala()}
+function escFim(m,erro){ESC_PED=false;if(!erro){ESC_SUJO=false}aviso(m,null,null,erro?10000:6000);const b=$("dEnv");if(b){b.disabled=false;b.textContent="📲 Enviar para efetivo";b.classList.toggle("sujo",ESC_SUJO)}}
 let escTenta=0;
 async function publicaEscala(){if(escRun){agendaEscala();return}
  {const WS=[semanaDoDia(addDays(hojeIso(),-7)),semanaDoDia(escSem()),semanaDoDia(addDays(escSem(),7))].filter(Boolean).filter((x,i,a)=>a.findIndex(y=>y.w===x.w)===i); // semana atual e a próxima
   const quer=x=>{const id=wid(x.w),pr=progDe(x.w);return [id,...(pr?[kP(id,pr.id)]:[])]};
   if(FB&&WS.some(x=>!semPronta(x.w,true))){ // precisa da diária e da programação dessas semanas antes de publicar
-   WS.forEach(x=>quer(x).forEach(k=>SP.tmp.add(k)));semSinc();if(++escTenta<40)setTimeout(agendaEscala,1500);return}
+   WS.forEach(x=>quer(x).forEach(k=>SP.tmp.add(k)));semSinc();if(++escTenta<40)setTimeout(agendaEscala,1500);else escFim("Não foi possível ler a programação para enviar. Tente de novo.",1);return}
   escTenta=0;if(WS.length)setTimeout(()=>{WS.forEach(x=>quer(x).forEach(k=>SP.tmp.delete(k)));semSinc()},5000)}
  escRun=true;let n=0,tot=0;const cache={},muda=[];
  try{for(const p of EFET()){const m=matN(p.mat)||matN(matPorNome(p.nome));if(!m)continue;tot++;const o=escalaDe(p,cache);o.mat=m;const j=escH(JSON.stringify(o));if(ESC[m]===j)continue;
@@ -1947,9 +1953,8 @@ async function publicaEscala(){if(escRun){agendaEscala();return}
   for(let i=0;i<muda.length;i+=400){const b=DB.batch();muda.slice(i,i+400).forEach(([m,o])=>b.set(DB.doc("escala/"+m),o));await b.commit(); // tudo de uma vez (mais rápido que uma gravação por pessoa)
    muda.slice(i,i+400).forEach(([m,,j])=>{ESC[m]=j;n++})}
   ESC.__sem=escSem();ESC.__dia=hojeIso();ESC.__v=ESCV;try{localStorage.setItem("progsem-esc",JSON.stringify(ESC))}catch(e){}
-  if(n&&!escOk){escOk=true;aviso("Efetivo carregado")}}
- catch(e){console.warn("escala",e);if(!escAviso){escAviso=true;aviso("Erro ao atualizar o celular do efetivo.",null,null,8000)}
-  if(!(e&&e.code==="permission-denied"))setTimeout(agendaEscala,15000)}
+  escFim(n?`Enviado para o celular do efetivo: ${n} ${n>1?"pessoas atualizadas":"pessoa atualizada"}.`:"O celular do efetivo já está com a última atualização.")}
+ catch(e){console.warn("escala",e);escFim("Erro ao enviar para o celular do efetivo"+(e&&e.code==="permission-denied"?" (sem permissão).":". Tente de novo."),1)}
  finally{escRun=false}}
 const EHOJE=()=>hojeIso();
 const ehCelular=()=>matchMedia("(max-width: 820px)").matches&&(matchMedia("(pointer: coarse)").matches||"ontouchstart" in window);
@@ -2108,7 +2113,7 @@ function renderDiaria(){garanteDia(DIA);
  {const s0=semanaDoDia(DIA);if(s0&&!semPronta(s0.w,true)){el.innerHTML=`<div class="card"><h3>Programação diária</h3><div class="empty">Carregando…</div></div>`;return}}
  const sd=semanaDoDia(DIA),dt=new Date(DIA+"T12:00:00"),dow=dt.getDay(),E=EFET();
  let top=`<div class="dtop"><button class="pb" type="button" data-d="-1" title="Dia anterior">◀</button><input type="date" id="dData" value="${DIA}"><button class="pb" type="button" data-d="1" title="Próximo dia">▶</button>${DIA!==hojeIso()?`<button class="pb" type="button" data-d="0">Hoje</button>`:""}
-  <div class="dinfo">${DSEMANA[dow].replace(/^./,c=>c.toUpperCase())}, ${ddmm(DIA)}/${DIA.slice(0,4)}<small>${sd?`Semana ${sd.w.n} · ${sd.w.rev||""}`:"Fora das semanas cadastradas"}${DIA===hojeIso()?" · hoje":""}</small></div>${sd&&sd.d<=6&&!RO?`<button class="pb" type="button" id="dCarga" title="Carregar efetivo">📋 Carregar efetivo</button>`:""}${sd&&sd.d<=6?`<button class="pb pri dexp" type="button" id="dExp" title="Baixar a programação do dia em JPG ou PDF, ou enviar via WhatsApp">⬇ Exportar</button>`:""}</div>`;
+  <div class="dinfo">${DSEMANA[dow].replace(/^./,c=>c.toUpperCase())}, ${ddmm(DIA)}/${DIA.slice(0,4)}<small>${sd?`Semana ${sd.w.n} · ${sd.w.rev||""}`:"Fora das semanas cadastradas"}${DIA===hojeIso()?" · hoje":""}</small></div>${sd&&sd.d<=6&&!RO?`<button class="pb" type="button" id="dCarga" title="Carregar efetivo">📋 Carregar efetivo</button>`:""}${FB&&!RO&&!PONTO?`<button class="pb dexp${ESC_SUJO?" sujo":""}" type="button" id="dEnv" title="Envia a última atualização para o celular do efetivo (só quando você clicar)">📲 Enviar para efetivo</button>`:""}${sd&&sd.d<=6?`<button class="pb pri dexp" type="button" id="dExp" title="Baixar a programação do dia em JPG ou PDF, ou enviar via WhatsApp">⬇ Exportar</button>`:""}</div>`;
  let corpo="",cont={};const COMPD=new Set(),COMPN={}; // compartilhados neste dia e em quantas frentes podem ir
  if(!sd)corpo=`<div class="card"><div class="empty">Não há programação semanal para este dia. Crie a semana na Programação semanal.</div></div>`;
  else if(sd.d>6)corpo=`<div class="card"><div class="empty">Domingo: sem programação.</div></div>`;
@@ -2190,6 +2195,7 @@ function tirar(id,uid){const sd=semanaDoDia(DIA);if(!sd||RO)return;const al=aloc
   try{const v=JSON.parse(e.dataTransfer.getData("text/plain"));if(v&&v.id)alocar(v.id,z.dataset.zona,v.de)}catch(err){}});
  el.addEventListener("click",e=>{const t=e.target;
   if(t.closest("#dExp")){expComCompart();return}
+  if(t.closest("#dEnv")){enviarEfetivo();return}
   const tr=t.closest("[data-tira]");if(tr){tirar(tr.dataset.tira,tr.dataset.de);return}
   const vo=t.closest("[data-volta]");if(vo){voltaAus(vo.dataset.volta);return}
   const fx=t.closest("[data-ferx]");if(fx){tiraFerias(null,fx.dataset.ferx);return}
@@ -2694,7 +2700,7 @@ async function flush(){if(VIEWJSON)return;
  if(!ps.length)return;
  if(!navigator.onLine)setST("Offline · alterações guardadas neste aparelho; serão enviadas quando a internet voltar");
  writing=true;
- try{await Promise.all(ps);if(!FB||mexi.some(escMexe))agendaEscala();setST("Compartilhado · todas as alterações salvas")}
+ try{await Promise.all(ps);if(!FB||mexi.some(escMexe))escSujo();setST("Compartilhado · todas as alterações salvas")}
  catch(e){if(e&&(e.code==="invalid_argument"||e.code==="permission-denied")){RO=true;setST("Somente visualização");render()}
   else if(e&&e.code==="quota_exceeded")setST("Não foi possível salvar: limite de espaço atingido. Exclua semanas antigas.");
   else{mexi.forEach(id=>{SYNC[id]=FB&&!id.startsWith("__")?"!":undefined});setST("Não foi possível salvar agora · tentando de novo…");setTimeout(flush,4000)}}
