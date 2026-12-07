@@ -1894,20 +1894,19 @@ function linhaDia(iso){const sd=semanaDoDia(iso);if(!sd||sd.d>6)return null;cons
  const fe=feriasNoDia(iso);
  return {atv:out,aus:ausDia(sd.w,sd.d,false).map(x=>E.find(q=>q.id===x)).filter(Boolean).map(q=>pesQ(q)),fer:E.filter(q=>fe.has(q.id)).map(q=>pesQ(q))}}
 function escalaDe(p,cache){const E=EFET(),hj=hojeIso(),dias={};cache=cache||{};
- const seg=addDays(hj,-((new Date(hj+"T12:00:00").getDay()+6)%7)); // só a semana atual: o documento só muda quando a programação muda
- for(let k=0;k<=6;k++){const iso=addDays(seg,k),sd=semanaDoDia(iso),fer=FERIAS().find(f=>f.pid===p.id&&f.ini<=iso&&iso<=f.fim);
-  if(fer){dias[iso]={st:"ferias",ate:fer.fim};continue}
+ const seg=addDays(hj,-((new Date(hj+"T12:00:00").getDay()+6)%7)); // semana atual (dias passados também) e a próxima: só os dias em que a pessoa tem atividade
+ for(let k=0;k<=13;k++){const iso=addDays(seg,k),sd=semanaDoDia(iso);
   if(!sd||sd.d>6)continue;
-  if(ausDia(sd.w,sd.d,false).includes(p.id)){dias[iso]={st:"ausente"};continue}
+  if(ausDia(sd.w,sd.d,false).includes(p.id)||FERIAS().some(f=>f.pid===p.id&&f.ini<=iso&&iso<=f.fim))continue;
   const al=alocDia(sd.w,sd.d,false),tx=txDia(sd.w,sd.d,false),pr=sd.w.pages.find(q=>q.tipo==="programacao"),atv=[];
   if(pr)pr.secoes.filter(secDiaria).forEach(sc=>sc.linhas.forEach(r=>{const ids=al[r.uid]||[];if(!ids.includes(p.id))return;
    atv.push({sec:sc.nome||"",desc:r.desc||"",ativo:r.ativo&&r.ativo!=="-"?r.ativo:"",nota:r.nota&&r.nota!=="-"?r.nota:"",local:r.site||"",lider:r.lider||"",txt:tx[r.uid]||"",
     u:r.uid,equipe:ids.map(x=>E.find(q=>q.id===x)).filter(Boolean).map(q=>pesQ(q,q.id===p.id))})}));
-  dias[iso]={st:"",atv}}
+  if(atv.length)dias[iso]={st:"",atv}}
  return {sab:SAB?1:0,dom:DOMG?1:0,mat:matN(p.mat),nome:p.nome||"",cargo:p.cargo?cargoBase(p.cargo):"",eq:eqNome(eqPes(p)),dias}}
 const ESC={};let escT=null,escRun=false,escAviso=false;
 // só o navegador de quem editou publica (chamado depois de cada gravação própria), e só as pessoas cuja escala mudou
-function agendaEscala(){if(VIEWJSON||PONTO||!FB||!FBU||RO||DENIED||!DB)return;clearTimeout(escT);escT=setTimeout(publicaEscala,2500)}
+function agendaEscala(){if(VIEWJSON||PONTO||!FB||!FBU||RO||DENIED||!DB)return;clearTimeout(escT);escT=setTimeout(publicaEscala,1200)}
 const escH=j=>{let h=5381;for(let i=0;i<j.length;i++)h=(h*33^j.charCodeAt(i))>>>0;return h.toString(36)+j.length.toString(36)};
 try{Object.assign(ESC,JSON.parse(localStorage.getItem("progsem-esc")||"{}"))}catch(e){} // o que este navegador já publicou (sobrevive ao recarregar)
 let escOk=false;
@@ -1916,12 +1915,16 @@ const escSem=()=>{const hj=hojeIso();return addDays(hj,-((new Date(hj+"T12:00:00
 function escVirada(){if(ESC.__sem!==escSem())agendaEscala()}
 let escTenta=0;
 async function publicaEscala(){if(escRun){agendaEscala();return}
- {const ws=semanaDoDia(escSem());if(FB&&ws&&!semPronta(ws.w,true)){ // precisa da diária e da programação desta semana antes de publicar
-   const id=wid(ws.w),pr=progDe(ws.w);SP.tmp.add(id);if(pr)SP.tmp.add(kP(id,pr.id));semSinc();if(++escTenta<40)setTimeout(agendaEscala,3000);return}
-  escTenta=0;if(ws){const id=wid(ws.w),pr=progDe(ws.w);setTimeout(()=>{SP.tmp.delete(id);if(pr)SP.tmp.delete(kP(id,pr.id));semSinc()},5000)}}
- escRun=true;let n=0,tot=0;const cache={};
+ {const WS=[semanaDoDia(escSem()),semanaDoDia(addDays(escSem(),7))].filter(Boolean).filter((x,i,a)=>a.findIndex(y=>y.w===x.w)===i); // semana atual e a próxima
+  const quer=x=>{const id=wid(x.w),pr=progDe(x.w);return [id,...(pr?[kP(id,pr.id)]:[])]};
+  if(FB&&WS.some(x=>!semPronta(x.w,true))){ // precisa da diária e da programação dessas semanas antes de publicar
+   WS.forEach(x=>quer(x).forEach(k=>SP.tmp.add(k)));semSinc();if(++escTenta<40)setTimeout(agendaEscala,1500);return}
+  escTenta=0;if(WS.length)setTimeout(()=>{WS.forEach(x=>quer(x).forEach(k=>SP.tmp.delete(k)));semSinc()},5000)}
+ escRun=true;let n=0,tot=0;const cache={},muda=[];
  try{for(const p of EFET()){const m=matN(p.mat)||matN(matPorNome(p.nome));if(!m)continue;tot++;const o=escalaDe(p,cache);o.mat=m;const j=escH(JSON.stringify(o));if(ESC[m]===j)continue;
-   o.gerado=Date.now();await DB.doc("escala/"+m).set(o);ESC[m]=j;n++}
+   o.gerado=Date.now();muda.push([m,o,j])}
+  for(let i=0;i<muda.length;i+=400){const b=DB.batch();muda.slice(i,i+400).forEach(([m,o])=>b.set(DB.doc("escala/"+m),o));await b.commit(); // tudo de uma vez (mais rápido que uma gravação por pessoa)
+   muda.slice(i,i+400).forEach(([m,,j])=>{ESC[m]=j;n++})}
   ESC.__sem=escSem();try{localStorage.setItem("progsem-esc",JSON.stringify(ESC))}catch(e){}
   if(n&&!escOk){escOk=true;aviso("Efetivo carregado")}}
  catch(e){console.warn("escala",e);if(!escAviso){escAviso=true;aviso("Erro ao atualizar o celular do efetivo.",null,null,8000)}
@@ -1987,8 +1990,8 @@ const efvOrd=a=>{const L=(a.equipe||[]).slice(),pac=L.filter(q=>/PAC/i.test(q.e|
  return L.sort((x,y)=>ix(x)-ix(y)||(x.n||"").localeCompare(y.n||"","pt-BR"))};
 const efvCarta=(q,meu)=>{if(typeof q==="string")return `<span class="efv-q"><b>${esc(q)}</b></span>`;const eu=q.eu||(meu&&q.m===meu);
  const f=fotoPes({mat:q.m,nome:q.n}),k=funcFx(q.c).k;return `<div class="efv-q fig${eu?" eu":""}" data-fx="${esc(k)}" data-efz="1">${eu?`<i>você</i>`:""}<span class="efv-qf">${f?`<img src="${f}" alt="" loading="lazy">`:PESSOA_SVG}</span><span class="ffx" aria-hidden="true">${funcFx(q.c).e}</span><b>${esc(q.n)}</b><span class="efv-qc">${esc(q.c||"—")}</span>${q.e?`<small>${esc(eqLT(q.e))}</small>`:""}</div>`};
-function efvRender(){const o=EFV.doc;if(!o)return;efvRostos(o);$("efvSair").hidden=false;const hj=EHOJE(),ks=Object.keys(o.dias||{}).filter(k=>k>=addDays(hj,-1)&&(d=>(o.dom||d!==0)&&(o.sab||d!==6))(new Date(k+"T12:00:00").getDay())).sort(); // sábado e domingo só se estiverem abertos na semanal
- if(!EFV.dia||!ks.includes(EFV.dia))EFV.dia=ks.includes(hj)?hj:(ks.find(k=>k>=hj)||ks[0]||hj);
+function efvRender(){const o=EFV.doc;if(!o)return;efvRostos(o);$("efvSair").hidden=false;const hj=EHOJE(),ks=Object.keys(o.dias||{}).filter(k=>{const v=o.dias[k];return v&&v.atv&&v.atv.length}).sort(); // só os dias com atividade (passados também)
+ if(!EFV.dia||!ks.includes(EFV.dia))EFV.dia=ks.includes(hj)?hj:(ks.find(k=>k>=hj)||ks[ks.length-1]||hj);
  const p=EFET().find(x=>matN(x.mat)===o.mat),foto=fotoPes(p||{mat:o.mat,nome:o.nome});
  const DS=["dom","seg","ter","qua","qui","sex","sáb"];
  const chip=k=>{const d=new Date(k+"T12:00:00"),v=o.dias[k]||{},c=v.st==="ferias"?"f":v.st==="ausente"?"a":(v.atv&&v.atv.length?"t":"");
