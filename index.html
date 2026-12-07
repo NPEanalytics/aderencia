@@ -405,7 +405,7 @@ header{background:var(--head);color:#fff}
 .pecampos input{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 9px;font:inherit;font-size:14px}
 #diaria{padding-block:14px}
 body:not(.vdiaria) #diaria{display:none}
-body.vdiaria #main,body.vdiaria .tabbar,body.vdiaria .wtabs,body.vdiaria .hist{display:none}
+body.vdiaria #main,body.vdiaria .tabbar,body.vdiaria .wtabs{display:none}
 #login{position:fixed;inset:0;z-index:150;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}#login[hidden]{display:none}
 html.login-on body>header,html.login-on body>.tabbar,html.login-on body>main,html.login-on body>footer,html.login-on #wtabs,html.login-on #home,html.login-on #diaria,html.login-on #mensal{display:none!important}
 .lg-in{display:grid;grid-template-columns:minmax(280px,1fr) minmax(300px,420px);width:min(940px,100%);min-height:min(540px,90dvh);background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 10px 40px rgba(20,30,70,.18)}
@@ -1042,12 +1042,18 @@ const W=()=>S.semanas[wi()];
 const get=p=>p.split(".").reduce((o,k)=>o?.[k],S);
 const set=(p,v)=>{const ks=p.split("."),l=ks.pop();ks.reduce((o,k)=>o[k],S)[l]=v};
 let VIEWJSON=false; // abrindo um .json salvo: só visualização neste computador, nada é gravado nem sincronizado
-const save=()=>{if(VIEWJSON)return;if(!FB)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+const save=()=>{if(VIEWJSON)return;histFecha();if(!FB)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  if(MODE==="nuvem"&&!RO&&ready){setST("Salvando…");clearTimeout(wT);wT=setTimeout(flush,3000)}}; // junta edições seguidas em uma gravação
 addEventListener("visibilitychange",()=>{if(document.hidden&&wT&&MODE==="nuvem"&&!RO&&ready){clearTimeout(wT);flush()}}); // saindo da aba: grava na hora
 const setCur=n=>{CUR=n;try{localStorage.setItem("progsem-cur",n)}catch(e){}};
 const histUI=()=>{$("bUndo").disabled=!hist.length;$("bRedo").disabled=!fut.length};
-const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>80)hist.shift();fut=[];histUI()};
+/* Desfazer/refazer: cada passo guarda o estado antes (a) e depois (d) de UMA alteração; desfazer aplica só a diferença
+   entre os dois sobre a tela atual (não volta o que outros planejadores mudaram nem o que chegou do Firebase depois). */
+const snap=()=>{const t=hist[hist.length-1];if(t&&t.d==null)t.d=JSON.stringify(S);hist.push({a:JSON.stringify(S),d:null});if(hist.length>80)hist.shift();fut=[];histUI()};
+const histFecha=()=>{const t=hist[hist.length-1];if(t&&t.d==null)t.d=JSON.stringify(S)}; // fim da alteração (chamado no save)
+function m3S(b,l,r){const sem=o=>{const m={};((o&&o.semanas)||[]).forEach(w=>{m[w.ini]=w});return m},o=Object.assign({},r);
+ for(const k of Object.keys(l||{}))if(k!=="semanas")o[k]=m3(b&&b[k],l[k],r[k]);
+ o.semanas=Object.values(m3(sem(b),sem(l),sem(r))).filter(Boolean).sort((x,y)=>x.ini<y.ini?-1:1);o.semanas.forEach(norm);return o}
 const ce=' contenteditable="plaintext-only" spellcheck="false"';
 const ed=(p,num)=>`<span class="${edit?"e":""}" data-p="${p}"${num?' data-n="1"':""}${edit?ce:""}>${esc(get(p))}</span>`;
 const cell=p=>`<span class="c" data-p="${p}"${RO?"":ce}>${esc(get(p))}</span>`;
@@ -1677,7 +1683,7 @@ document.addEventListener("change",e=>{const t=e.target;
 document.addEventListener("keydown",e=>{const t=e.target;
  if((t.isContentEditable||t.classList?.contains("mot"))&&!t.classList?.contains("dtx")&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();const alvo=abaixo(t);t.blur();if(alvo)setTimeout(()=>focar(alvo),0)}
  if(e.key==="Escape")close();
- if((e.ctrlKey||e.metaKey)&&!t.isContentEditable){const k=e.key.toLowerCase();
+ if((e.ctrlKey||e.metaKey)&&!t.isContentEditable&&!/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||"")){const k=e.key.toLowerCase();
   if(k==="z"&&!e.shiftKey&&hist.length){e.preventDefault();$("bUndo").click()}
   else if((k==="y"||(k==="z"&&e.shiftKey))&&fut.length){e.preventDefault();$("bRedo").click()}}});
 document.addEventListener("focusout",e=>{const t=e.target;if(!t.isContentEditable||!t.dataset.p)return;
@@ -1765,8 +1771,9 @@ function focar(a){const el=a.mot?document.querySelector(`.mot[data-mot="${CSS.es
  el.focus({preventScroll:true});el.scrollIntoView({block:"nearest",inline:"nearest"});
  if(el.isContentEditable){const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}else if(el.select){const n=el.value.length;el.setSelectionRange(n,n)}}
 $("bEdit").onclick=()=>{edit=!edit;render()};
-$("bUndo").onclick=()=>{if(!hist.length)return;fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());histUI();save();render()};
-$("bRedo").onclick=()=>{if(!fut.length)return;hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());histUI();save();render()};
+$("bUndo").onclick=()=>{if(!hist.length)return;const e=hist.pop();if(e.d==null)e.d=JSON.stringify(S);
+ if(e.d!==e.a)S=m3S(JSON.parse(e.d),JSON.parse(e.a),S);fut.push(e);histUI();save();render()};
+$("bRedo").onclick=()=>{if(!fut.length)return;const e=fut.pop();if(e.d!==e.a)S=m3S(JSON.parse(e.a),JSON.parse(e.d),S);hist.push(e);histUI();save();render()};
 const open=id=>$(id).classList.add("open"),close=()=>document.querySelectorAll(".panel").forEach(p=>p.classList.remove("open"));
 document.querySelectorAll(".panel").forEach(p=>p.addEventListener("click",e=>{if(e.target===p||e.target.hasAttribute("data-close"))close()}));
 $("frOk").onclick=()=>salvaFerias();
