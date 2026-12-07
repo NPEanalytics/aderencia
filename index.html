@@ -948,7 +948,7 @@ function nextWeek(src,copy){
  return w}
 let ORIG={site:{titulo:"Programação NPE"},semanas:[]}; // programação-modelo: vem do Firestore (base/seed) depois do login
 const KEY="progsem-npe-v2";
-let C={};const ZONES=()=>[["Ruim",.2,C.red],["Médio",.4,C.amber],["Bom",.25,C.lgreen],["Ótimo",.15,C.green]];
+let C={};const ZONES=()=>[["Muito ruim",.4,C.red],["Ruim",.3,C.amber],["Médio",.2,C.lgreen],["Bom",.1,C.green]]; // 0–40, 40–70, 70–90, 90–100%
 let S,edit=false,hist=[],fut=[],CUR=null; // hist = desfazer, fut = refazer
 /* Modo de dados: "local" (só este navegador) ou "nuvem" (compartilhado: quem edita grava, quem tem o link vê) */
 let MODE="local",RO=false,DB=null,SYNC={},ready=false,writing=false,again=false,wT=null,needRender=false,ST="";
