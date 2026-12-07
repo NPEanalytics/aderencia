@@ -227,6 +227,8 @@ header{background:var(--head);color:#fff}
 .fpsub{margin:8px 0 5px;font:700 11px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:#8a6d10}
 .fpv{color:#5c6070;padding:2px 0}.fpft{margin-top:8px;padding-top:6px;border-top:1px solid #e3efe7;color:#1e6b3d;font-size:12px;text-align:center}.dside h3 .ferb{background:#e8f6ee;border-color:#9fd3b2;color:#1e6b3d}
 .cnav .ferb2{border-color:#9fd3b2;color:#1e6b3d;background:#eef9f2}.cnav .ferb2 small{color:#1e6b3d}.cnav .ferb2.on{background:#2e9e4f;border-color:#2e9e4f;color:#fff}.cnav .ferb2.on small{color:#dff5e6}
+.frtipo{margin:4px 0 10px}
+.af-licenca .fertag{background:#3b6fb6}.af-atestado .fertag{background:#c25a2a}
 .pes.fig.fer{opacity:.9;cursor:default}.pes.fig.fer:hover{transform:none}
 .fertag{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-8deg);z-index:3;background:#2e9e4f;color:#fff;font:800 10px/1 var(--disp);letter-spacing:.04em;padding:4px 7px;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.3);white-space:nowrap;pointer-events:none}
 #pFerias .card{width:min(820px,100%)}
@@ -817,11 +819,11 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
  <div class="row" style="justify-content:flex-end;gap:6px"><button class="pb" id="cxNao" type="button">Não</button><button class="pb pri" id="cxSim" type="button">Sim</button></div>
 </div></div>
 <div class="panel" id="pFerias"><div class="card">
- <h3>🌴 Férias</h3>
- 
+ <h3>🌴 Férias · 📄 Licença · 🩺 Atestado</h3>
+ <nav class="cnav frtipo" id="frTipo"><button type="button" class="on" data-frt="ferias">🌴 Férias</button><button type="button" data-frt="licenca">📄 Licença</button><button type="button" data-frt="atestado">🩺 Atestado</button></nav>
  <div class="ferper"><label>Início<input id="frIni" type="date"></label><span>até</span><label>Fim<input id="frFim" type="date"></label><span class="ferdur" id="frDur"></span></div>
- <h4 class="ferh">Em férias / marcadas</h4><div id="frLista"></div>
- <h4 class="ferh">Escalar para férias</h4><nav class="cnav frnav" id="frNav"></nav><div class="frcards" id="frCards"></div>
+ <h4 class="ferh">Afastados / marcados</h4><div id="frLista"></div>
+ <h4 class="ferh" id="frEsc">Escalar para férias</h4><nav class="cnav frnav" id="frNav"></nav><div class="frcards" id="frCards"></div>
  <div class="msg" id="frMsg"></div>
  <div class="row" style="justify-content:flex-end;gap:6px"><button class="pb" data-close type="button">Fechar</button><button class="pb pri" id="frOk" type="button" disabled>Lançar férias</button></div>
 </div></div>
@@ -1684,7 +1686,8 @@ document.querySelectorAll(".panel").forEach(p=>p.addEventListener("click",e=>{if
 $("frOk").onclick=()=>salvaFerias();
 $("deLista").addEventListener("click",e=>{const b=e.target.closest("[data-poe]");if(b)poeNaDiaria(b.dataset.poe)});
 ["frIni","frFim"].forEach(i=>$(i).addEventListener("change",()=>listaFerias()));
-$("pFerias").addEventListener("click",e=>{const c=e.target.closest("[data-frcg]");if(c){FRCG=c.dataset.frcg;listaFerias();return}
+$("pFerias").addEventListener("click",e=>{const tp=e.target.closest("[data-frt]");if(tp){FRT=tp.dataset.frt;frPadrao();$("frMsg").textContent="";listaFerias();return}
+ const c=e.target.closest("[data-frcg]");if(c){FRCG=c.dataset.frcg;listaFerias();return}
  const k=e.target.closest("[data-frsel]");if(k&&!RO){const id=k.dataset.frsel;FRSEL.has(id)?FRSEL.delete(id):FRSEL.add(id);$("frMsg").textContent="";listaFerias()}});
 $("frLista").addEventListener("click",e=>{const b=e.target.closest("[data-frdel]");if(b)tiraFerias(b.dataset.frdel)});
 /* ---------- PDF da programação (jsPDF, desenhado à mão: tabela, seções, dias marcados) ---------- */
@@ -1967,7 +1970,10 @@ const eqNome=e=>e==="PAC"?"LTPAC":e==="REC"?"LTREC":e;
 const eqTxt=p=>{const e=eqPes(p);return e?`<span class="feqt" title="Equipe ${eqNome(e)}">${eqNome(e)}</span>`:""};
 // ausentes do dia: w.ausente[dia] = [pessoas]  (só naquele dia; no outro dia a pessoa volta normal)
 const ausDia=(w,d,criar)=>{if(!w.ausente||typeof w.ausente!=="object"){if(!criar)return [];w.ausente={}}if(!Array.isArray(w.ausente[d])){if(!criar)return [];w.ausente[d]=[]}return w.ausente[d]};
-const AUS="__ausente",FER="__ferias";
+const AUS="__ausente",FER="__ferias",LIC="__licenca",ATE="__atestado";
+// tipos de afastamento (mesma ideia das férias): o registro em S.site.ferias leva t:"licenca" ou t:"atestado"; sem t = férias
+const AFTIP={ferias:{n:"Férias",e:"🌴",st:"em férias",mc:"férias marcadas",vaz:"de férias",tab:FER},licenca:{n:"Licença",e:"📄",st:"em licença",mc:"licença marcada",vaz:"de licença",tab:LIC},atestado:{n:"Atestado",e:"🩺",st:"em atestado",mc:"atestado marcado",vaz:"de atestado",tab:ATE}};
+const afT=f=>f&&AFTIP[f.t]?f.t:"ferias",afN=f=>AFTIP[afT(f)].n;
 // férias: S.site.ferias = [{id, pid, ini, fim}] (datas AAAA-MM-DD, fim incluso). Acabou o período, a pessoa volta sozinha.
 const FERIAS=()=>{if(!S.site)S.site={};if(!Array.isArray(S.site.ferias))S.site.ferias=[];return S.site.ferias};
 const feriasNoDia=iso=>{const m=new Map();FERIAS().forEach(f=>{if(f.ini<=iso&&iso<=f.fim)m.set(f.pid,f)});return m};
@@ -1998,7 +2004,7 @@ function linhaDia(iso){const sd=semanaDoDia(iso);if(!sd||sd.d>6)return null;cons
  if(pr)pr.secoes.filter(secDiaria).forEach(sc=>sc.linhas.forEach(r=>{const ids=(al[r.uid]||[]).filter(x=>E.some(q=>q.id===x));if(!ids.length)return;
   out.push({u:r.uid,sec:sc.nome||"",desc:r.desc||"",ativo:r.ativo&&r.ativo!=="-"?r.ativo:"",local:r.site||"",eq:ids.map(x=>pesQ(E.find(q=>q.id===x)))})}));
  const fe=feriasNoDia(iso);
- return {atv:out,aus:ausDia(sd.w,sd.d,false).map(x=>E.find(q=>q.id===x)).filter(Boolean).map(q=>pesQ(q)),fer:E.filter(q=>fe.has(q.id)).map(q=>pesQ(q))}}
+ return {atv:out,aus:ausDia(sd.w,sd.d,false).map(x=>E.find(q=>q.id===x)).filter(Boolean).map(q=>pesQ(q)),fer:E.filter(q=>fe.has(q.id)&&afT(fe.get(q.id))==="ferias").map(q=>pesQ(q))}} // licença e atestado não aparecem para os colegas
 function escalaDe(p,cache){const E=EFET(),hj=hojeIso(),dias={};cache=cache||{};
  const seg=addDays(hj,-((new Date(hj+"T12:00:00").getDay()+6)%7)),fim=addDays(seg,13); // últimos 7 dias, semana atual e a próxima: só os dias em que a pessoa tem atividade
  for(let iso=addDays(hj,-7);iso<=fim;iso=addDays(iso,1)){const sd=semanaDoDia(iso);
@@ -2143,29 +2149,31 @@ function efvZoom(card){const Z=$("efvZ"),m=Z.querySelector(".efvz-m"),fr=Z.query
   m.style.transform=`translate(${cx}px,${cy}px) scale(${sc})`;
   requestAnimationFrame(()=>{m.style.transition="";m.style.transform="";Z.classList.add("on")})})}
 $("efvZ").addEventListener("click",()=>{const Z=$("efvZ");Z.classList.remove("on");setTimeout(()=>{Z.hidden=true;Z.querySelector(".efvz-f.fr").innerHTML=""},300)});
-let FRSEL=new Set(),FRCG="";
+let FRSEL=new Set(),FRCG="",FRT="ferias";
 const cartinha=(p,{cls="",attrs="",extra=""}={})=>`<div class="pes fig frc ${cls}" data-fx="${funcFx(p.cargo).k}" ${attrs} title="${esc(p.nome)}${p.cargo?" · "+esc(p.cargo):""}">${extra}<span class="ftop">${eqTxt(p)}<span class="fmat">${esc(p.mat||"")}</span></span>
  <span class="ffoto">${fotoPes(p)?`<img src="${fotoPes(p)}" alt="" draggable="false">`:PESSOA_SVG}</span><b class="fnome">${esc(p.nome)}</b><span class="fcargo">${fxSelo(p.cargo)}${esc(p.cargo?cargoBase(p.cargo):"—")}</span></div>`;
-function abreFerias(pid){FRSEL=new Set(pid?[pid]:[]);const p=pid&&EFET().find(x=>x.id===pid);FRCG=p?cargoBase(p.cargo):FRCG;
- $("frIni").value=DIA;$("frFim").value=addDays(DIA,29);$("frMsg").textContent="";listaFerias();open("pFerias")}
-function frDur(){const a=$("frIni").value,b=$("frFim").value;$("frDur").textContent=a&&b&&b>=a?(Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5)+1)+" dias":""}
+const frPadrao=()=>{$("frFim").value=addDays($("frIni").value||DIA,FRT==="ferias"?29:FRT==="licenca"?4:0)}; // duração sugerida: férias 30 dias, licença 5, atestado 1
+function abreFerias(pid){FRSEL=new Set(pid?[pid]:[]);const p=pid&&EFET().find(x=>x.id===pid);FRCG=p?cargoBase(p.cargo):FRCG;FRT="ferias";
+ $("frIni").value=DIA;frPadrao();$("frMsg").textContent="";listaFerias();open("pFerias")}
+function frDur(){const a=$("frIni").value,b=$("frFim").value;$("frDur").textContent=a&&b&&b>=a?(n=>n+(n>1?" dias":" dia"))(Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5)+1):""}
 function listaFerias(){const E=EFET(),hj=hojeIso(),de=DIA<hj?DIA:hj,L=FERIAS().filter(f=>f.fim>=de).sort((a,b)=>a.ini<b.ini?-1:1),ini=$("frIni").value,fim=$("frFim").value;frDur();
  $("frLista").innerHTML=L.length?`<div class="frcards emf">${L.map(f=>{const p=E.find(x=>x.id===f.pid);if(!p)return "";const ja=f.ini<=hj&&hj<=f.fim;
-   return cartinha(p,{cls:"fer"+(ja?"":" marc"),extra:`<span class="fertag">${ddmm(f.ini)} a ${ddmm(f.fim)}</span>${ja?`<span class="ferst">em férias</span>`:`<span class="ferst m">marcada</span>`}${RO?"":`<button type="button" class="x volta" data-frdel="${esc(f.id)}" title="Tirar das férias">×</button>`}`})}).join("")}</div>`:`<div class="empty" style="padding:6px 0">Ninguém de férias ou com férias marcadas.</div>`;
+   const T=AFTIP[afT(f)];return cartinha(p,{cls:"fer af-"+afT(f)+(ja?"":" marc"),extra:`<span class="fertag">${T.e} ${ddmm(f.ini)} a ${ddmm(f.fim)}</span>${ja?`<span class="ferst">${T.st}</span>`:`<span class="ferst m">${T.mc}</span>`}${RO?"":`<button type="button" class="x volta" data-frdel="${esc(f.id)}" title="Tirar de ${T.n.toLowerCase()}">×</button>`}`})}).join("")}</div>`:`<div class="empty" style="padding:6px 0">Ninguém de férias, licença ou atestado, nem marcado.</div>`;
+ const TT=AFTIP[FRT];document.querySelectorAll("#frTipo [data-frt]").forEach(b=>b.classList.toggle("on",b.dataset.frt===FRT));$("frEsc").textContent="Escalar para "+TT.n.toLowerCase();
  const G=grupos(E),nomes=G.map(x=>x[0]);if(!nomes.includes(FRCG))FRCG=nomes[0]||"";
  $("frNav").innerHTML=G.map(([g,ps])=>{const n=ps.filter(p=>FRSEL.has(p.id)).length;return `<button type="button" class="${g===FRCG?"on":""}" data-frcg="${esc(g)}">${esc(g)} <small>${n?"✓"+n:ps.length}</small></button>`}).join("");
  const ps=(G.find(x=>x[0]===FRCG)||[,[]])[1];
  $("frCards").innerHTML=ps.map(p=>{const choca=ini&&fim&&FERIAS().some(f=>f.pid===p.id&&f.ini<=fim&&ini<=f.fim),sel=FRSEL.has(p.id);
-  return cartinha(p,{cls:(sel?" escolhida":"")+(choca?" bloq":""),attrs:choca?"":`data-frsel="${esc(p.id)}" role="button" tabindex="0" aria-pressed="${sel}"`,extra:sel?`<span class="frchk">✓</span>`:choca?`<span class="fertag">já tem férias</span>`:""})}).join("");
- const n=FRSEL.size;$("frOk").disabled=!n;$("frOk").textContent=n?`Lançar férias (${n})`:"Lançar férias"}
+  return cartinha(p,{cls:(sel?" escolhida":"")+(choca?" bloq":""),attrs:choca?"":`data-frsel="${esc(p.id)}" role="button" tabindex="0" aria-pressed="${sel}"`,extra:sel?`<span class="frchk">✓</span>`:choca?`<span class="fertag">já afastado</span>`:""})}).join("");
+ const n=FRSEL.size,lb="Lançar "+TT.n.toLowerCase();$("frOk").disabled=!n;$("frOk").textContent=n?`${lb} (${n})`:lb}
 function salvaFerias(){const ini=$("frIni").value,fim=$("frFim").value,msg=$("frMsg");
  if(!FRSEL.size){msg.textContent="Ninguém selecionado.";return}if(!ini||!fim){msg.textContent="Preencha início e fim.";return}if(fim<ini){msg.textContent="O fim não pode ser antes do início.";return}
- const ok=[...FRSEL].filter(pid=>!FERIAS().some(f=>f.pid===pid&&f.ini<=fim&&ini<=f.fim));if(!ok.length){msg.textContent="Essas pessoas já têm férias nesse período.";return}
- snap();ok.forEach(pid=>{FERIAS().push({id:"f"+newUid().slice(1)+pid.slice(-3),pid,ini,fim});
+ const ok=[...FRSEL].filter(pid=>!FERIAS().some(f=>f.pid===pid&&f.ini<=fim&&ini<=f.fim));if(!ok.length){msg.textContent="Essas pessoas já têm férias, licença ou atestado nesse período.";return}
+ snap();ok.forEach(pid=>{FERIAS().push({id:"f"+newUid().slice(1)+pid.slice(-3),pid,ini,fim,...(FRT!=="ferias"?{t:FRT}:{})});
   S.semanas.forEach(w=>{for(let d=0;d<7;d++){const iso=addDays(w.ini,d);if(iso<ini||iso>fim)continue; // tira das atividades e dos ausentes do período
    const al=alocDia(w,d,false);Object.keys(al).forEach(k=>{al[k]=al[k].filter(x=>x!==pid);if(!al[k].length)delete al[k]});
    const a=ausDia(w,d,false),i=a.indexOf(pid);if(i>=0){a.splice(i,1);if(!a.length)delete w.ausente[d]}}})});
- FRSEL=new Set();save();render();listaFerias();msg.textContent=ok.length+(ok.length>1?" pessoas escaladas":" pessoa escalada")+" para férias de "+ddmm(ini)+" a "+ddmm(fim)+"."}
+ FRSEL=new Set();save();render();listaFerias();msg.textContent=ok.length+(ok.length>1?" pessoas escaladas":" pessoa escalada")+" para "+AFTIP[FRT].n.toLowerCase()+" de "+ddmm(ini)+" a "+ddmm(fim)+"."}
 function tiraFerias(fid,pid){const L=FERIAS(),i=L.findIndex(f=>fid?f.id===fid:(f.pid===pid&&f.ini<=DIA&&DIA<=f.fim));if(i<0)return;snap();L.splice(i,1);save();render();if($("pFerias").classList.contains("open"))listaFerias()}
 /* Diária: só LTREC, LTPAC, Caminhão e extras (Rotina do canteiro não entra).
    w.diariaOff[d] = atividades retiradas só da diária daquele dia; w.diariaOn[d] = atividades da semana trazidas para o dia. */
@@ -2227,18 +2235,19 @@ function renderDiaria(){garanteDia(DIA);
   if(!secs.some(x=>x.s.extra)&&!RO)corpo+=`<div class="row" style="justify-content:flex-start"><button class="pb" type="button" id="dAddX">+ Atividade extra</button><button class="pb" type="button" id="dAddE">+ Atividade existente</button></div>`}
  const AU=sd&&sd.d<=6?ausDia(sd.w,sd.d,false).filter(id=>E.some(p=>p.id===id)):[],ausSet=new Set(AU);
  const FE=feriasNoDia(DIA),FEL=E.filter(p=>FE.has(p.id));
+ const AFT={};Object.entries(AFTIP).forEach(([k,T])=>AFT[T.tab]={k,T,L:FEL.filter(p=>afT(FE.get(p.id))===k)}); // abas Férias, Licença e Atestado
  const livres=E.filter(p=>(!cont[p.id]||(COMPD.has(p.id)&&cont[p.id]<COMPN[p.id]))&&!ausSet.has(p.id)&&!FE.has(p.id)); // quem já foi para alguma atividade do dia sai da lista (volta ao tirar com ×); compartilhado fica até estar no número de frentes escolhido
- const lado=`<aside class="card dside"><h3><span title="Disponíveis / total">Efetivo · ${livres.length}${livres.length!==E.length?"/"+E.length:""}</span>${RO?"":`<span class="dhbtn"><span class="ferwrap"><button class="pb ferb" type="button" id="dFer" aria-describedby="ferPop">🌴 Férias${FEL.length?`<b class="ferq">${FEL.length}</b>`:""}</button>${(()=>{
+ const lado=`<aside class="card dside"><h3><span title="Disponíveis / total">Efetivo · ${livres.length}${livres.length!==E.length?"/"+E.length:""}</span>${RO?"":`<span class="dhbtn"><span class="ferwrap"><button class="pb ferb" type="button" id="dFer" aria-describedby="ferPop" title="Férias, licença e atestado">🌴 Férias · Licença · Atestado${FEL.length?`<b class="ferq">${FEL.length}</b>`:""}</button>${(()=>{
    const prox=FERIAS().filter(f=>f.ini>DIA&&E.some(p=>p.id===f.pid)).sort((a,b)=>a.ini<b.ini?-1:1);
    const li=(p,t)=>`<li>${fotoPes(p)?`<img src="${fotoPes(p)}" alt="">`:`<span class="fpi">${PESSOA_SVG}</span>`}<span><b>${esc(p.nome)}</b><small>${esc(p.cargo?cargoBase(p.cargo):"")}${t?" · "+t:""}</small></span></li>`;
-   return `<div class="ferpop" id="ferPop" role="tooltip"><div class="fph"><span class="fpn">${FEL.length}</span><span>${FEL.length===1?"pessoa de férias":"pessoas de férias"}<small>em ${ddmm(DIA)}</small></span></div>
-    ${FEL.length?`<ul>${FEL.map(p=>li(p,"até "+ddmm(FE.get(p.id).fim))).join("")}</ul>`:`<div class="fpv">Ninguém de férias neste dia.</div>`}
-    ${prox.length?`<div class="fpsub">Próximas (${prox.length})</div><ul>${prox.slice(0,5).map(f=>li(E.find(p=>p.id===f.pid),ddmm(f.ini)+" a "+ddmm(f.fim))).join("")}</ul>${prox.length>5?`<div class="fpv">+${prox.length-5}…</div>`:""}`:""}
-    ${RO?"":`<div class="fpft">Clique para lançar ou tirar férias</div>`}</div>`})()}</span><button class="pb" type="button" id="dLista" title="Colar a lista oficial do efetivo (nome, matrícula, cargo) para corrigir nomes completos e matrículas">⟳ Lista</button><button class="pb" type="button" id="dAddP">+ Pessoa</button></span>`}</h3>
-  ${E.length?(()=>{const G=grupos(livres),todos=grupos(E),nomes=todos.map(x=>x[0]);if(CARGO===AUS||(CARGO!==FER&&!nomes.includes(CARGO)))CARGO=nomes[0]||"";const ps=CARGO===FER?FEL:CARGO===AUS?AU.map(id=>E.find(p=>p.id===id)):(G.find(x=>x[0]===CARGO)||[,[]])[1];return `<nav class="cnav" role="tablist">${todos.map(([g])=>{const n=((G.find(x=>x[0]===g)||[,[]])[1]).length;return `<button type="button" role="tab" class="${g===CARGO?"on":""}" data-cargo="${esc(g)}" aria-selected="${g===CARGO}">${esc(g)} <small>${n}</small></button>`}).join("")}<button type="button" role="tab" class="ferb2${CARGO===FER?" on":""}" data-cargo="${FER}" aria-selected="${CARGO===FER}" title="De férias neste dia">Férias <small>${FEL.length}</small></button></nav><div class="dsplit${sd&&sd.d<=6?"":" semaus"}">${ps.length?`<div class="pess">${ps.map(p=>`<div class="pes fig${SELP===p.id?" sel":""}${CARGO===AUS?" aus":""}${CARGO===FER?" fer":""}${CARGO!==FER&&CARGO!==AUS&&COMPD.has(p.id)?" comp":""}" data-fx="${funcFx(p.cargo).k}"${RO||CARGO===FER?"":` draggable="true" data-arr="${esc(p.id)}" data-pes="${esc(p.id)}"${CARGO===AUS?` data-de="${AUS}"`:""}`} title="${esc(p.nome)}${p.cargo?" · "+esc(p.cargo):""}${RO?"":" — arraste para uma atividade (ou toque aqui e depois na atividade)"}">
- ${CARGO===FER?`<span class="fertag">até ${ddmm(FE.get(p.id).fim)}</span>${RO?"":`<button type="button" class="x volta" data-ferx="${esc(p.id)}" title="Tirar das férias (volta a ficar disponível)">×</button>`}`:""}${CARGO===AUS&&!RO?`<button type="button" class="x volta" data-volta="${esc(p.id)}" title="Não está mais ausente (volta para a lista)">×</button>`:""}<span class="ftop">${eqTxt(p)}<span class="fmat">${esc(p.mat||"")}</span>${RO?"":`<button type="button" class="ed" data-edp="${esc(p.id)}" title="Editar">✎</button>`}</span>
- <span class="ffoto">${fotoPes(p)?`<img src="${fotoPes(p)}" alt="" draggable="false">`:PESSOA_SVG}<span class="ffx" aria-hidden="true">${funcFx(p.cargo).e}</span><span class="ffull" aria-hidden="true">${esc(p.nome)}</span></span>${CARGO!==FER&&CARGO!==AUS&&COMPD.has(p.id)?`<span class="ftarja">Compartilhado</span>`:""}
- <b class="fnome">${esc(p.nome)}</b><span class="fcargo">${fxSelo(p.cargo)}${esc(p.cargo?cargoBase(p.cargo):"—")}</span></div>`).join("")}</div>`:`<div class="empty" style="padding:14px 0">${CARGO===FER?"Ninguém de férias neste dia.":CARGO===AUS?(RO?"Ninguém ausente neste dia.":"Ninguém ausente neste dia. Arraste uma pessoa para a aba “Ausente”."):livres.length?"Todos deste cargo já estão alocados neste dia.":"Todo o efetivo já está alocado neste dia."}</div>`}${sd&&sd.d<=6?`<div class="dausc">
+   return `<div class="ferpop" id="ferPop" role="tooltip"><div class="fph"><span class="fpn">${FEL.length}</span><span>${FEL.length===1?"pessoa afastada":"pessoas afastadas"}<small>em ${ddmm(DIA)}</small></span></div>
+    ${FEL.length?`<ul>${FEL.map(p=>li(p,afN(FE.get(p.id))+" até "+ddmm(FE.get(p.id).fim))).join("")}</ul>`:`<div class="fpv">Ninguém de férias, licença ou atestado neste dia.</div>`}
+    ${prox.length?`<div class="fpsub">Próximas (${prox.length})</div><ul>${prox.slice(0,5).map(f=>li(E.find(p=>p.id===f.pid),afN(f)+" "+ddmm(f.ini)+" a "+ddmm(f.fim))).join("")}</ul>${prox.length>5?`<div class="fpv">+${prox.length-5}…</div>`:""}`:""}
+    ${RO?"":`<div class="fpft">Clique para lançar ou tirar férias, licença ou atestado</div>`}</div>`})()}</span><button class="pb" type="button" id="dLista" title="Colar a lista oficial do efetivo (nome, matrícula, cargo) para corrigir nomes completos e matrículas">⟳ Lista</button><button class="pb" type="button" id="dAddP">+ Pessoa</button></span>`}</h3>
+  ${E.length?(()=>{const G=grupos(livres),todos=grupos(E),nomes=todos.map(x=>x[0]);if(CARGO===AUS||(!(AFT[CARGO]&&(CARGO===FER||AFT[CARGO].L.length))&&!nomes.includes(CARGO)))CARGO=nomes[0]||"";const ps=AFT[CARGO]?AFT[CARGO].L:CARGO===AUS?AU.map(id=>E.find(p=>p.id===id)):(G.find(x=>x[0]===CARGO)||[,[]])[1];return `<nav class="cnav" role="tablist">${todos.map(([g])=>{const n=((G.find(x=>x[0]===g)||[,[]])[1]).length;return `<button type="button" role="tab" class="${g===CARGO?"on":""}" data-cargo="${esc(g)}" aria-selected="${g===CARGO}">${esc(g)} <small>${n}</small></button>`}).join("")}${Object.values(AFT).filter(a=>a.T.tab===FER||a.L.length).map(a=>`<button type="button" role="tab" class="ferb2${CARGO===a.T.tab?" on":""}" data-cargo="${a.T.tab}" aria-selected="${CARGO===a.T.tab}" title="${a.T.n} neste dia">${a.T.n} <small>${a.L.length}</small></button>`).join("")}</nav><div class="dsplit${sd&&sd.d<=6?"":" semaus"}">${ps.length?`<div class="pess">${ps.map(p=>`<div class="pes fig${SELP===p.id?" sel":""}${CARGO===AUS?" aus":""}${AFT[CARGO]?" fer af-"+AFT[CARGO].k:""}${!AFT[CARGO]&&CARGO!==AUS&&COMPD.has(p.id)?" comp":""}" data-fx="${funcFx(p.cargo).k}"${RO||AFT[CARGO]?"":` draggable="true" data-arr="${esc(p.id)}" data-pes="${esc(p.id)}"${CARGO===AUS?` data-de="${AUS}"`:""}`} title="${esc(p.nome)}${p.cargo?" · "+esc(p.cargo):""}${RO?"":" — arraste para uma atividade (ou toque aqui e depois na atividade)"}">
+ ${AFT[CARGO]?`<span class="fertag">até ${ddmm(FE.get(p.id).fim)}</span>${RO?"":`<button type="button" class="x volta" data-ferx="${esc(p.id)}" title="Tirar de ${AFT[CARGO].T.n.toLowerCase()} (volta a ficar disponível)">×</button>`}`:""}${CARGO===AUS&&!RO?`<button type="button" class="x volta" data-volta="${esc(p.id)}" title="Não está mais ausente (volta para a lista)">×</button>`:""}<span class="ftop">${eqTxt(p)}<span class="fmat">${esc(p.mat||"")}</span>${RO?"":`<button type="button" class="ed" data-edp="${esc(p.id)}" title="Editar">✎</button>`}</span>
+ <span class="ffoto">${fotoPes(p)?`<img src="${fotoPes(p)}" alt="" draggable="false">`:PESSOA_SVG}<span class="ffx" aria-hidden="true">${funcFx(p.cargo).e}</span><span class="ffull" aria-hidden="true">${esc(p.nome)}</span></span>${!AFT[CARGO]&&CARGO!==AUS&&COMPD.has(p.id)?`<span class="ftarja">Compartilhado</span>`:""}
+ <b class="fnome">${esc(p.nome)}</b><span class="fcargo">${fxSelo(p.cargo)}${esc(p.cargo?cargoBase(p.cargo):"—")}</span></div>`).join("")}</div>`:`<div class="empty" style="padding:14px 0">${AFT[CARGO]?`Ninguém ${AFT[CARGO].T.vaz} neste dia.`:CARGO===AUS?(RO?"Ninguém ausente neste dia.":"Ninguém ausente neste dia. Arraste uma pessoa para a aba “Ausente”."):livres.length?"Todos deste cargo já estão alocados neste dia.":"Todo o efetivo já está alocado neste dia."}</div>`}${sd&&sd.d<=6?`<div class="dausc">
    <div class="daush">Ausente <small>${AU.length}</small></div>
    <div class="dauz${SELP&&!RO?" pode":""}" data-zona="${AUS}" title="${RO?"Ausentes neste dia":"Arraste a pessoa para cá: fica ausente só neste dia"}">${AU.map(id=>{const p=E.find(x=>x.id===id);return `<div class="pes fig aus" data-fx="${funcFx(p.cargo).k}"${RO?"":` draggable="true" data-arr="${esc(p.id)}" data-de="${AUS}"`} title="${esc(p.nome)}${p.cargo?" · "+esc(p.cargo):""}">
     ${RO?"":`<button type="button" class="x volta" data-volta="${esc(p.id)}" title="Não está mais ausente (volta para a lista)">×</button>`}<span class="ftop">${eqTxt(p)}<span class="fmat">${esc(p.mat||"")}</span></span>
