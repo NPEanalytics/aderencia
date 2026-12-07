@@ -182,7 +182,9 @@ header{background:var(--head);color:#fff}
 .xdop:hover{background:var(--bg)}.xdop:disabled{opacity:.6;cursor:wait}.xdop.wa{border-left-color:#25d366}
 .xdop b{display:block;font:600 17px var(--disp)}.xdop small{display:block;font-size:12px;color:var(--muted)}
 .xdi{flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--tint);color:var(--teal);font-size:18px}
-.xdop.wa .xdi{background:#25d366;color:#fff}.xdi svg{width:20px;height:20px}
+.xdop.wa .xdi{background:#25d366;color:#fff}
+.pb.wa{background:#25d366;border-color:#25d366;color:#fff;display:inline-flex;align-items:center;gap:5px}.pb.wa .wai svg{width:16px;height:16px;display:block}
+.pdfp .card{width:min(760px,100%)}.xdi svg{width:20px;height:20px}
 @media (max-width:640px){.xdops{grid-template-columns:1fr}}#deLista{max-height:calc(100vh - 230px);overflow:auto}#deLista .del{max-height:none;overflow:visible}
 .degh{display:flex;align-items:center;gap:8px;margin:12px 0 6px;font:700 12.5px var(--disp);letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
 .degh em{font-style:normal;font-size:10.5px;letter-spacing:.06em;padding:2px 7px;border-radius:999px;background:var(--on);color:var(--muted)}
@@ -866,22 +868,27 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
 <div id="toast" hidden></div>
 
 <div class="panel pdfp" id="pPdf"><div class="card">
- <h3>Gerar PDF da programação</h3>
- 
+ <h3>Exportar programação semanal</h3>
  <label for="pdfNome">Nome do arquivo</label><input type="text" id="pdfNome">
  <label for="pdfTit">Título</label><input type="text" id="pdfTit">
  <label for="pdfSub">Subtítulo</label><input type="text" id="pdfSub">
- <label for="pdfObs">Observações (saem no fim do PDF)</label><textarea id="pdfObs"></textarea>
+ <label for="pdfObs">Observações (saem no fim do arquivo)</label><textarea id="pdfObs"></textarea>
  <label class="chk" style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="pdfVaz" checked> Incluir atividades sem dias marcados</label>
- <div class="msg" id="pdfMsg"></div>
- <div class="row"><button class="pb" data-pasta type="button" hidden>📁 Escolher pasta</button><button class="pb pri" id="pdfOk" type="button">Gerar e salvar PDF…</button><button class="pb" data-close type="button">Cancelar</button></div>
+ <div class="xdprev" style="margin-top:10px"><div class="xdprevs" id="pdfPrevs"></div><small id="pdfPrevInfo"></small></div>
+ <div class="xdops">
+  <button class="xdop" id="pdfJpg" type="button"><span class="xdi" aria-hidden="true">🖼</span><span><b>Baixar JPG</b><small data-sub>Você escolhe a pasta</small></span></button>
+  <button class="xdop" id="pdfOk" type="button"><span class="xdi" aria-hidden="true">⬇</span><span><b>Baixar PDF</b><small data-sub>Você escolhe a pasta</small></span></button>
+  <button class="xdop wa" id="pdfWa" type="button"><span class="xdi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg></span><span><b>Enviar via WhatsApp</b><small>Compartilha a imagem da programação</small></span></button>
+ </div>
+ <div class="msg" id="pdfMsg" role="status"></div>
+ <div class="row"><button class="pb" data-pasta type="button" hidden>📁 Escolher pasta</button><button class="pb" id="pdfTxt" type="button">Enviar só o resumo em texto</button><span style="flex:1"></span><button class="pb" data-close type="button">Fechar</button></div>
 </div></div>
 <div class="panel pfoto" id="pFoto"><div class="card">
  <div class="fview"><button class="pb fnav" id="fPrev" type="button" aria-label="Foto anterior">◀</button><img id="fImg" alt="Foto anexada"><button class="pb fnav" id="fNext" type="button" aria-label="Próxima foto">▶</button></div>
  <div class="row" style="justify-content:space-between"><span class="note" id="fInfo"></span><span style="display:flex;gap:6px"><button class="pb" id="fDel" type="button">Excluir foto</button><button class="pb pri" data-close type="button">Fechar</button></span></div>
 </div></div>
 <div class="panel expp" id="pExp"><div class="card expc">
- <div class="exph"><h3 id="expTit">Exportar aderência</h3><span class="exbt"><button class="pb" data-pasta type="button" hidden>📁 Escolher pasta</button><button class="pb pri" id="expGo" type="button">Salvar PDF…</button><button class="pb" id="expShare" type="button">Compartilhar</button><button class="pb" data-close type="button">Fechar</button></span></div>
+ <div class="exph"><h3 id="expTit">Exportar aderência</h3><span class="exbt"><button class="pb" data-pasta type="button" hidden>📁 Escolher pasta</button><button class="pb" id="expJpg" type="button">🖼 Baixar JPG</button><button class="pb pri" id="expGo" type="button">⬇ Baixar PDF</button><button class="pb wa" id="expWa" type="button"><span class="wai" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg></span> WhatsApp</button><button class="pb" id="expTxt" type="button">Resumo em texto</button><button class="pb" data-close type="button">Fechar</button></span></div>
  <div class="expb"><div class="expl" id="expList"></div><div class="expv"><canvas id="expCv" width="1080" height="600"></canvas><div class="note" id="expMeta"></div></div></div>
 </div></div>
 <div class="panel slap" id="pSla"><div class="card">
@@ -1391,7 +1398,7 @@ const FS_OK="showDirectoryPicker" in window;let PASTA=null;
 const cfgDB=()=>new Promise((ok,ko)=>{const r=indexedDB.open("progsem-cfg",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
 const cfgGet=k=>cfgDB().then(d=>new Promise(ok=>{const q=d.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)}));
 const cfgSet=(k,v)=>cfgDB().then(d=>new Promise((ok,ko)=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=ok;t.onerror=()=>ko(t.error)}));
-function pastaUI(){document.querySelectorAll("[data-pasta]").forEach(b=>{b.hidden=true;b.textContent=PASTA?"📁 "+PASTA.name:"📁 Escolher pasta";b.title=PASTA?"Os PDFs são salvos na pasta "+PASTA.name+". Clique para trocar.":"Escolher a pasta onde os PDFs serão salvos"})}
+function pastaUI(){document.querySelectorAll("[data-sub]").forEach(x=>x.textContent=FS_OK?(PASTA?"Salva na pasta "+PASTA.name:"Você escolhe a pasta"):"Neste navegador vai para Downloads");document.querySelectorAll("[data-pasta]").forEach(b=>{b.hidden=!FS_OK;b.textContent=PASTA?"📁 "+PASTA.name:"📁 Escolher pasta";b.title=PASTA?"Os PDFs são salvos na pasta "+PASTA.name+". Clique para trocar.":"Escolher a pasta onde os PDFs serão salvos"})}
 async function escolherPasta(){const h=await showDirectoryPicker({id:"progsem-pdf",mode:"readwrite"});PASTA=h;try{await cfgSet("pastaPDF",h)}catch(e){}pastaUI();return h}
 pastaUI();if(FS_OK)cfgGet("pastaPDF").then(h=>{if(h){PASTA=h;pastaUI()}}).catch(()=>{});
 document.addEventListener("click",async e=>{if(!e.target.closest("[data-pasta]"))return;try{await escolherPasta();setST("PDFs serão salvos em: "+PASTA.name)}catch(err){}});
@@ -1428,12 +1435,32 @@ async function salvarPDF(blob,nome){if(DESTINO){const d=DESTINO;DESTINO=null;ret
   aviso(`Não consegui gravar na pasta ${PASTA.name} (${erro}). O PDF foi baixado em Downloads.`,"Salvar como…",()=>salvarComo(blob,nome),20000);
   return `PDF baixado em Downloads: ${nome} · a pasta ${PASTA.name} não aceitou o arquivo`}
  baixar(blob,nome);return "PDF baixado: "+nome}
+/* Depois de salvar um PDF: abre o arquivo numa aba nova; se o navegador bloquear, o aviso traz o botão "Abrir PDF"
+   (o navegador não deixa um site abrir a pasta do Windows) */
+function abrePDF(blob){const u=URL.createObjectURL(blob);let w=null;try{w=window.open(u,"_blank")}catch(e){}setTimeout(()=>URL.revokeObjectURL(u),600000);return !!w}
+function fimPDF(blob,m){if(abrePDF(blob)){aviso(m,null,null,8000);return}
+ aviso(m,"Abrir PDF",()=>abrePDF(blob),30000)}
 function baixar(blob,nome){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-async function gerarExp(fn){const b1=$("expGo"),b2=$("expShare");b1.disabled=b2.disabled=true;const t=b1.textContent;b1.textContent="Gerando PDF…";
- try{await fn(await blobPDF())}catch(e){setST("Não foi possível gerar o PDF: "+(e.message||e));aviso("Não foi possível gerar o PDF: "+(e.message||e),null,null,12000)}finally{b1.disabled=b2.disabled=false;b1.textContent=t}}
-$("expGo").onclick=async()=>{DESTINO=await pedirArquivo(nomePDF());if(!DESTINO)return;gerarExp(async b=>{const m=await salvarPDF(b,nomePDF());setST(m);if(!/não aceitou/.test(m))aviso(m,null,null,8000)})};
-$("expShare").onclick=()=>gerarExp(async b=>{const f=new File([b],nomePDF(),{type:"application/pdf"});
- if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:nomePDF()})}catch(e){}}else $("expGo").click()});
+const EXP_BT=["expJpg","expGo","expWa","expTxt"];
+async function gerarExp(fn,txt){const bs=EXP_BT.map($);bs.forEach(b=>b.disabled=true);setST(txt||"Gerando…");
+ try{await fn()}catch(e){setST("Não foi possível gerar o arquivo: "+(e.message||e));aviso("Não foi possível gerar o arquivo: "+(e.message||e),null,null,12000)}finally{bs.forEach(b=>b.disabled=false)}}
+const jpgDe=cv=>new Promise((ok,ko)=>cv.toBlob(b=>b?ok(b):ko(new Error("imagem")),"image/jpeg",.92));
+const nomeJPG=()=>nomePDF().replace(/\.pdf$/,".jpg");
+$("expGo").onclick=async()=>{if(!(await prepararPasta()))return;gerarExp(async()=>{const b=await blobPDF(),m=await xdGravarArqs([{nome:nomePDF(),b}]);pastaUI();setST(m);fimPDF(b,m)},"Gerando PDF…")};
+$("expJpg").onclick=async()=>{if(!(await prepararPasta()))return;gerarExp(async()=>{await expDesenhar();const m=await xdGravarArqs([{nome:nomeJPG(),b:await jpgDe($("expCv"))}]);pastaUI();setST(m);aviso(m,null,null,9000)},"Gerando imagem…")};
+function expTexto(){const M=EXP||modeloExp(pg()),p=M.p,st=k=>p.status[k]||{},L=itens(p),nx=L.filter(i=>st(i.k).feito===false);
+ const npe=nx.filter(i=>st(i.k).resp==="NPE").length,vale=nx.filter(i=>st(i.k).resp==="VALE").length;
+ const T=[`*Aderência ${M.nome}* - Semana ${M.w.n} (${ddmm(M.w.ini)} a ${ddmm(addDays(M.w.ini,4))})`,`Aderência: *${pct(M.v)}* (${M.lv[0]})`,`Programadas: ${M.prog} · Executadas: ${M.exN} · Não executadas: ${M.naoN} (NPE ${npe} · Vale ${vale}) · Extras: ${M.extN}`];
+ const g=a=>{const m=new Map();a.forEach(i=>{const k=i.r.uid||i.r.desc;if(!m.has(k))m.set(k,{r:i.r,its:[]});m.get(k).its.push(i)});return[...m.values()]};
+ const ex=g(L.filter(i=>st(i.k).feito===true));if(ex.length){T.push("","*Executadas*");ex.forEach(x=>{const o=(p.exObs||{})[x.r.uid||x.r.desc||""];T.push(`▪ ${x.r.desc||"(sem descrição)"} - ${x.its.map(i=>i.dt).join(", ")}`+(o?`\n   Obs.: ${o}`:""))})}
+ if(nx.length){T.push("","*Não executadas*");g(nx).forEach(x=>{T.push(`▪ ${x.r.desc||"(sem descrição)"}`);x.its.forEach(i=>{const s=st(i.k);T.push(`   ${i.dt} · ${s.resp==="NPE"?"NPE":s.resp==="VALE"?"Vale":"sem responsável"} · ${s.motivo||"motivo não informado"}`)})})}
+ return T.join("\n")}
+const abreWa=t=>{if(t.length>3500)t=t.slice(0,3480)+"\n…";window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener")};
+$("expTxt").onclick=()=>{abreWa(expTexto());setST("WhatsApp aberto com o resumo em texto. Escolha o contato ou grupo.")};
+// WhatsApp: compartilha a imagem; sem compartilhamento de arquivo (computador), manda o resumo em texto
+$("expWa").onclick=()=>gerarExp(async()=>{await expDesenhar();const f=new File([await jpgDe($("expCv"))],limpaNome(nomeJPG()),{type:"image/jpeg"});
+ if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:nomeJPG()});setST("Imagem enviada para o compartilhamento. Escolha o WhatsApp na lista.");return}catch(e){if(e&&e.name==="AbortError")return}}
+ abreWa(expTexto());setST("WhatsApp aberto com o resumo em texto. Escolha o contato ou grupo.")},"Preparando a imagem…");
 function extrasAuto(p,w=W()){ // atividades de Oportunidades/Extra marcadas para esta aderência, uma por dia marcado
  const pr=w.pages.find(q=>q.tipo==="programacao");if(!pr)return[];const out=[];
  pr.secoes.filter(s=>s.extra).forEach(s=>s.linhas.forEach(r=>{if(r.ader===p.id)r.dias.forEach((on,d)=>{if(on)out.push({k:r.uid+"|"+d,d,r,dt:ddmm(addDays(w.ini,d))})})}));
@@ -1664,24 +1691,71 @@ $("frLista").addEventListener("click",e=>{const b=e.target.closest("[data-frdel]
 const JSPDF="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
 const loadJsPDF=()=>window.jspdf?Promise.resolve(window.jspdf):new Promise((ok,ko)=>{const t=document.createElement("script");t.src=JSPDF;t.onload=()=>window.jspdf?ok(window.jspdf):ko(new Error("jsPDF"));t.onerror=()=>ko(new Error("Sem conexão para carregar o gerador de PDF"));document.head.appendChild(t)});
 const toData=img=>new Promise(ok=>{try{if(!img||!img.naturalWidth)return ok(null);const c=document.createElement("canvas");c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext("2d").drawImage(img,0,0);ok({d:c.toDataURL("image/png"),r:img.naturalWidth/img.naturalHeight})}catch(e){ok(null)}});
+$("fDel").onclick=async()=>{if(!fotoAtual||RO)return;const id=fotoAtual,b=$("fDel");
+ if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Confirmar exclusão";setTimeout(()=>{b.dataset.c="";b.textContent="Excluir foto"},4000);return}
+ b.dataset.c="";b.textContent="Excluir foto";try{await apagarFoto(id);close();setST("Foto excluída");await carregarFotos()}catch(e){$("fInfo").textContent="Não foi possível excluir: "+(e.message||e.code)}};
+/* ---------- Exportar a programação semanal: PDF, JPG (mesmo desenho do PDF), WhatsApp e resumo em texto ---------- */
+// "folha" que imita os comandos do jsPDF usados em gerarPDF e desenha num canvas (para a imagem JPG e a prévia)
+class CvDoc{
+ constructor(){this.P=[[]];this.i=0;this.st={fill:"#000",draw:"#000",txt:"#000",lw:.2,fs:"normal",size:16};this.m=document.createElement("canvas").getContext("2d")}
+ cor(a){return a.length===1?`rgb(${a[0]},${a[0]},${a[0]})`:`rgb(${a[0]},${a[1]},${a[2]})`}
+ op(f){const st={...this.st};this.P[this.i].push(g=>f(g,st))}
+ setFillColor(...a){this.st.fill=this.cor(a)}setDrawColor(...a){this.st.draw=this.cor(a)}setTextColor(...a){this.st.txt=this.cor(a)}
+ setLineWidth(w){this.st.lw=w}setFont(f,s){if(s)this.st.fs=s}setFontSize(n){this.st.size=n}setProperties(){}
+ fonte(st,k){return `${/italic/.test(st.fs)?"italic ":""}${/bold/.test(st.fs)?700:400} ${st.size*.3528*k}px Helvetica, Arial, sans-serif`}
+ rect(x,y,w,h,m){this.op((g,st)=>{if(m&&/F/.test(m)){g.fillStyle=st.fill;g.fillRect(x,y,w,h)}if(!m||/[DS]/.test(m)){g.strokeStyle=st.draw;g.lineWidth=st.lw;g.strokeRect(x,y,w,h)}})}
+ line(x1,y1,x2,y2){this.op((g,st)=>{g.strokeStyle=st.draw;g.lineWidth=st.lw;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()})}
+ addImage(d,t,x,y,w,h){const im=new Image();im.src=d;(this.imgs=this.imgs||[]).push(im);this.op(g=>{try{g.drawImage(im,x,y,w,h)}catch(e){}})}
+ text(t,x,y,o){const L=(Array.isArray(t)?t:[t]).flatMap(l=>String(l).split("\n")),al=o&&o.align;
+  this.op((g,st)=>{g.font=this.fonte(st,1);g.fillStyle=st.txt;g.textAlign=al==="center"?"center":al==="right"?"right":"left";g.textBaseline="alphabetic";
+   const lh=st.size*.3528*1.15;L.forEach((l,i)=>g.fillText(l,x,y+i*lh))})}
+ larg(t){this.m.font=this.fonte(this.st,10);return this.m.measureText(t).width/10}
+ splitTextToSize(t,mw){const out=[];String(t).split("\n").forEach(par=>{let cur="";par.split(/\s+/).filter(Boolean).forEach(w=>{
+   const tt=cur?cur+" "+w:w;if(this.larg(tt)<=mw){cur=tt;return}if(cur)out.push(cur);cur="";
+   while(this.larg(w)>mw&&w.length>1){let k=w.length-1;while(k>1&&this.larg(w.slice(0,k))>mw)k--;out.push(w.slice(0,k));w=w.slice(k)}cur=w});out.push(cur)});return out.length?out:[""]}
+ addPage(){this.P.push([]);this.i=this.P.length-1}getNumberOfPages(){return this.P.length}setPage(n){this.i=n-1}
+ async paginas(k){await Promise.all((this.imgs||[]).map(im=>im.complete?0:new Promise(ok=>{im.onload=im.onerror=ok})));
+  return this.P.map(ops=>{const c=document.createElement("canvas");c.width=Math.round(297*k);c.height=Math.round(210*k);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.scale(k,k);ops.forEach(f=>{g.save();f(g);g.restore()});return c})}}
+const pdfOpc=()=>({nome:$("pdfNome").value.trim()||"Programação Semanal",tit:$("pdfTit").value,sub:$("pdfSub").value,obs:$("pdfObs").value,vaz:$("pdfVaz").checked});
+const pdfMsg=t=>{$("pdfMsg").textContent=t||""};
+const PDF_BT=["pdfJpg","pdfOk","pdfWa","pdfTxt"];
+function pdfOcupado(on,t){PDF_BT.forEach(i=>$(i).disabled=on);if(t!==undefined)pdfMsg(t)}
+async function semJpgs(){const o=pdfOpc(),cvs=await (await gerarPDF(Object.assign({cv:1},o))).paginas(6);
+ return Promise.all(cvs.map(async(c,i)=>({nome:limpaNome(o.nome+(cvs.length>1?` - p${i+1}`:"")+".jpg"),b:await jpgDe(c),c})))}
+let PDFPV=0;
+async function pdfPrevia(){const v=++PDFPV;$("pdfPrevInfo").textContent="Montando a prévia…";
+ try{const cvs=await (await gerarPDF(Object.assign({cv:1},pdfOpc()))).paginas(2.4);if(v!==PDFPV)return;
+  $("pdfPrevs").innerHTML="";cvs.forEach(c=>{const fg=document.createElement("figure"),im=new Image();fg.style.maxWidth="100%";im.style.cssText="opacity:1;width:auto;max-width:100%;margin:0 auto";im.src=c.toDataURL("image/jpeg",.85);im.alt="Prévia";fg.append(im);$("pdfPrevs").append(fg)});
+  $("pdfPrevInfo").textContent=cvs.length>1?`${cvs.length} páginas`:""}
+ catch(e){if(v===PDFPV)$("pdfPrevInfo").textContent="Não foi possível montar a prévia: "+(e.message||e)}}
+let pdfPvT=0;["pdfTit","pdfSub","pdfObs","pdfVaz"].forEach(i=>$(i).addEventListener("input",()=>{clearTimeout(pdfPvT);pdfPvT=setTimeout(pdfPrevia,500)}));
+$("pdfVaz").addEventListener("change",pdfPrevia);
 document.addEventListener("click",e=>{if(e.target.id!=="bPdf")return;
  const w=W(),p=pg(),d0=ddmm(w.ini),d4=ddmm(addDays(w.ini,4));
  $("pdfNome").value=`Programação Semanal - S${w.n}`;
  $("pdfTit").value=`PROGRAMAÇÃO NPE — SEMANA ${w.n} — ${d0} À ${d4}`;
  $("pdfSub").value=`${S.site.titulo||"Programação NPE"} · ${d0} a ${ddmm(addDays(w.ini,5))}/${w.ini.slice(0,4)} · ${w.rev||""}`;
- $("pdfObs").value=p.obs||"";$("pdfMsg").textContent="";open("pPdf");$("pdfNome").focus()});
-$("fDel").onclick=async()=>{if(!fotoAtual||RO)return;const id=fotoAtual,b=$("fDel");
- if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Confirmar exclusão";setTimeout(()=>{b.dataset.c="";b.textContent="Excluir foto"},4000);return}
- b.dataset.c="";b.textContent="Excluir foto";try{await apagarFoto(id);close();setST("Foto excluída");await carregarFotos()}catch(e){$("fInfo").textContent="Não foi possível excluir: "+(e.message||e.code)}};
-$("pdfOk").onclick=async()=>{
- const b=$("pdfOk");DESTINO=await pedirArquivo(($("pdfNome").value.trim()||"Programação Semanal")+".pdf");if(!DESTINO)return;b.disabled=true;$("pdfMsg").textContent="Gerando…";
- try{await gerarPDF({nome:$("pdfNome").value.trim()||"Programação Semanal",tit:$("pdfTit").value,sub:$("pdfSub").value,obs:$("pdfObs").value,vaz:$("pdfVaz").checked});close()}
- catch(err){$("pdfMsg").textContent="Não foi possível gerar o PDF: "+(err.message||err)}
- finally{b.disabled=false}};
+ $("pdfObs").value=p.obs||"";pdfOcupado(false,"");pastaUI();$("pdfPrevs").innerHTML="";open("pPdf");pdfPrevia()});
+$("pdfOk").onclick=async()=>{if(!(await prepararPasta()))return;pdfOcupado(true,"Gerando PDF…");
+ try{const o=pdfOpc(),b=(await gerarPDF(o)).output("blob"),m=await xdGravarArqs([{nome:o.nome+".pdf",b}]);pastaUI();pdfMsg(m);setST(m);fimPDF(b,m)}
+ catch(err){pdfMsg("Não foi possível gerar o PDF: "+(err.message||err))}finally{pdfOcupado(false)}};
+$("pdfJpg").onclick=async()=>{if(!(await prepararPasta()))return;pdfOcupado(true,"Gerando imagem…");
+ try{const m=await xdGravarArqs(await semJpgs());pastaUI();pdfMsg(m);aviso(m,null,null,9000)}
+ catch(err){pdfMsg("Não foi possível gerar a imagem: "+(err.message||err))}finally{pdfOcupado(false)}};
+function semTexto(){const w=W(),p=pg(),o=pdfOpc(),DI=DN.map((_,i)=>i).filter(i=>!FDS[i]||FDS[i].on()),T=[`*${o.tit||"Programação NPE"}*`];
+ p.secoes.forEach(s=>{const rows=s.linhas.filter(r=>o.vaz?(r.desc||r.nota||r.dias.some(Boolean)):r.dias.some(Boolean));if(!rows.length)return;T.push("",`*${s.nome.toUpperCase()}*`);
+  rows.forEach(r=>{const ds=DI.filter(i=>r.dias[i]).map(i=>DN[i]);T.push(`▪ ${[r.nota&&r.nota!=="-"?r.nota:"",r.desc||"(sem descrição)"].filter(Boolean).join(" - ")}`+(r.ativo&&r.ativo!=="-"?` (Ativo/Local ${r.ativo})`:"")+(ds.length?` - ${ds.join(", ")}`:""))})});
+ if(o.obs.trim())T.push("","*Observações*",o.obs.trim());return T.join("\n")}
+$("pdfTxt").onclick=()=>{abreWa(semTexto());pdfMsg("WhatsApp aberto com o resumo em texto. Escolha o contato ou grupo.")};
+$("pdfWa").onclick=async()=>{
+ if(navigator.share&&navigator.canShare&&window.File){pdfOcupado(true,"Preparando a imagem…");let L;try{L=await semJpgs()}catch(e){pdfOcupado(false,"Não foi possível montar a imagem: "+(e.message||e));return}pdfOcupado(false,"");
+  const fs=L.map(x=>new File([x.b],x.nome,{type:"image/jpeg"}));
+  if(navigator.canShare({files:fs})){try{await navigator.share({files:fs,title:pdfOpc().nome});pdfMsg("Imagem enviada para o compartilhamento. Escolha o WhatsApp na lista.");return}catch(e){if(e&&e.name==="AbortError")return}}}
+ $("pdfTxt").click()};
 async function gerarPDF(o,dy){
  // centraliza a tabela na altura da folha: 1º monta só para medir, depois desenha deslocada para o meio
  if(dy===undefined){const r=await gerarPDF(Object.assign({},o,{medir:true}),0);dy=r.n===1?Math.max(0,(210-12-r.y)/2):0}
- const {jsPDF}=await loadJsPDF(),w=W(),p=pg(),doc=new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
+ const w=W(),p=pg(),doc=o.cv?new CvDoc():new (await loadJsPDF()).jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
  const PW=297,PH=210,M=8,TEAL=[50,69,135],TINT=[216,220,236],ZEB=[246,247,249],GRID=[199,201,208],INK=[30,33,46];
  const logos=await Promise.all(["imagens/npelogob.png"].map(src=>carregaImg(src).then(toData)));
  const ADS=w.pages.filter(q=>q.tipo==="aderencia"),short=q=>q.nome.replace(/^ader[eê]ncia\s*/i,"")||q.nome;
@@ -1733,8 +1807,7 @@ async function gerarPDF(o,dy){
  const n=doc.getNumberOfPages(),agora=new Date(),dh=agora.toLocaleDateString("pt-BR")+" "+agora.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
  for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont("helvetica","normal");doc.setFontSize(7);doc.setTextColor(120,130,133);
   doc.text(`${o.nome} · gerado em ${dh}`,M,PH-5);doc.text(`Página ${i} de ${n}`,PW-M,PH-5,{align:"right"})}
- const fname=o.nome.replace(/[\\/:*?"<>|]+/g,"-").trim()+".pdf";
- const m=await salvarPDF(doc.output("blob"),fname);setST(m);if(!/não aceitou/.test(m))aviso(m,null,null,8000)}
+  return doc}
 /* Abas de semana no rodapé, como as planilhas do Excel. "+" cria a semana seguinte em branco:
    mesmas seções e páginas, sem atividades, sem dias marcados e sem respostas de aderência */
 /* ---------- SLA por semana ----------
@@ -1810,7 +1883,7 @@ async function slaExportar(tipo){const img=tipo==="img",dest=await pedirArquivo(
   if(img){const bl=await new Promise((ok,ko)=>cv.toBlob(x=>x?ok(x):ko(new Error("não foi possível montar a imagem")),"image/png"));const m=(await gravarPDF(dest,bl)).replace(/^PDF/,"Imagem").replace("O PDF","A imagem");setST(m);aviso(m,null,null,8000)}
   else{const {jsPDF}=await loadJsPDF(),w=297,h=Math.max(60,w*cv.height/cv.width),doc=new jsPDF({orientation:h>w?"portrait":"landscape",unit:"mm",format:[w,h],compress:true});
    doc.addImage(cv.toDataURL("image/jpeg",.95),"JPEG",0,0,w,w*cv.height/cv.width,undefined,"SLOW");doc.setProperties({title:slaNome("pdf").replace(/\.pdf$/,""),author:"Programação NPE"});
-   DESTINO=dest;const m=await salvarPDF(doc.output("blob"),slaNome("pdf"));setST(m);aviso(m,null,null,8000)}}
+   DESTINO=dest;const bl=doc.output("blob"),m=await salvarPDF(bl,slaNome("pdf"));setST(m);fimPDF(bl,m)}}
  catch(e){aviso("Não foi possível exportar: "+(e.message||e),null,null,10000)}
  finally{b.disabled=false;b.title="Exportar"}}
 $("slaExp").onclick=e=>{e.stopPropagation();const m=$("slaMenu");m.hidden=!m.hidden;$("slaExp").setAttribute("aria-expanded",String(!m.hidden))};
@@ -2446,7 +2519,7 @@ const xdSalvar=tipo=>async()=>{if(!(await prepararPasta()))return; // pede a pas
  xdOcupado(true,tipo==="pdf"?"Gerando PDF…":"Gerando imagens…");
  try{const T=await xdGerarTudo();if(!T.length){xdMsg("Nenhuma atividade de LTREC ou LTPAC neste dia.");return}
   const L=xdEscolhidas(T);if(!L.length){xdMsg("Marque pelo menos uma imagem (LTREC ou LTPAC).");return}
-  const m=await xdGravarArqs(tipo==="pdf"?[{nome:xdPdfNome(L),b:await xdPdfBlob(L)}]:L.map(o=>({nome:o.nome,b:o.b})));xdPastaUI();xdMsg(m);aviso(m,null,null,9000)}
+  const A=tipo==="pdf"?[{nome:xdPdfNome(L),b:await xdPdfBlob(L)}]:L.map(o=>({nome:o.nome,b:o.b})),m=await xdGravarArqs(A);xdPastaUI();xdMsg(m);if(tipo==="pdf")fimPDF(A[0].b,m);else aviso(m,null,null,9000)}
  catch(e){xdMsg("Não foi possível gerar o arquivo: "+(e.message||e))}finally{xdOcupado(false)}};
 $("xdJpg").onclick=xdSalvar("jpg");$("xdPdf").onclick=xdSalvar("pdf");
 async function xdWaTexto(){let L=XD.lista&&XD.chave===DIA+"|"+XD.v?XD.lista:null;
