@@ -1107,7 +1107,7 @@ const fotoNuvemSem=sem=>NUVEM()&&!semFechada(String(sem||"").replace(/^w/,""));
 let limpando=false;
 async function limpaFotosFechadas(){if(VIEWJSON||limpando||!NUVEM()||RO||PONTO||!S.site||!S.site.semIdx)return;limpando=true;
  try{const ix=S.site.semIdx;for(const ini of Object.keys(ix)){if(!ix[ini]||ix[ini].fl2||!semFechada(ini))continue;
-   const q=await DB.collection("fotos").where("semana","==","w"+ini).get();let b=DB.batch(),n=0;
+   const q=await DB.collection("fotos").where("semana","==","w"+ini).get();let b=DB.batch(),n=0;verPoe(b,["fotos/w"+ini]);
    for(const d of q.docs){b.delete(d.ref);b.delete(DB.doc("fotosData/"+d.id));if((n+=2)>=400){await b.commit();b=DB.batch();n=0}}if(n)await b.commit();
    ix[ini].fl2=1;save()}}
  catch(e){console.warn("limpeza de fotos",e)}finally{limpando=false}}
@@ -1137,17 +1137,33 @@ function watchOutrasAntigo(){const cur=S.semanas.length?wid(W()):null,ids=S.sema
 function watchFotos(){if(PONTO)return;watchOutras();const id=S.semanas.length?wid(W()):null;if(id===fotoWeek)return;FOTOS={};fotoWeek=id;
  if(fotoUnsub){try{fotoUnsub()}catch(e){}fotoUnsub=null}
  if(id&&fotoNuvemSem(id))ouvirFotos(id);else if(id)carregarFotos()}
+// gravei/apaguei fotos aqui: atualiza a lista guardada no aparelho e a tela (o carimbo novo é o meu, então não há download)
+function fotosMexi(sem,add,del){const kid="progsem-fids-"+sem;try{let ids=JSON.parse(localStorage.getItem(kid)||"null");if(Array.isArray(ids)){ids=ids.filter(x=>!(del||[]).includes(x));(add||[]).forEach(x=>{if(!ids.includes(x))ids.push(x)});localStorage.setItem(kid,JSON.stringify(ids))}}catch(e){}
+ const w=VER.w["fotos/"+sem];if(w&&w.run)w.run()}
+async function fotosLer(sem){await VER.ok;const p="fotos/"+sem,k=vk(p),sv=verSv(p),kid="progsem-fids-"+sem,qq=()=>DB.collection("fotos").where("semana","==",sem);
+ if(VER.lv[k]===sv){try{const ids=JSON.parse(localStorage.getItem(kid)||"null");if(Array.isArray(ids)){const q=await qq().get({source:"cache"}),docs=q.docs.filter(d=>ids.includes(d.id));if(docs.length===ids.length)return docs}}catch(e){}}
+ const q=await qq().get();if(!(q.metadata&&q.metadata.fromCache)){VER.lv[k]=sv;verLvSalva();try{localStorage.setItem(kid,JSON.stringify(q.docs.map(d=>d.id)))}catch(e){}}
+ return q.docs}
 function ouvirFotos(sem){
- fotoUnsub=DB.collection("fotos").where("semana","==",sem).onSnapshot(q=>{if(sem!==fotoWeek)return;const m={},ids=new Set();
+ if(verUsa()){const p="fotos/"+sem,w={seq:0,un:null};VER.w[p]=w; // fotos: só baixa a lista quando alguém anexa ou apaga
+  w.run=async()=>{if(VER.w[p]!==w||w.un)return;const n=++w.seq;try{const docs=await fotosLer(sem);if(VER.w[p]===w&&n===w.seq&&!w.un)ouvirFotosAntigo(sem,{docs})}catch(e){if(VER.w[p]===w){setST("As fotos do banco não puderam ser carregadas · mostrando as deste aparelho");carregarFotos()}}};
+  w.vivo=()=>{if(VER.w[p]!==w||w.un)return;ouvirFotosAntigo(sem);w.un=fotoUnsub};
+  VER.ok.then(()=>{if(VER.fail)w.vivo();else w.run()});
+  fotoUnsub=()=>{if(VER.w[p]===w)delete VER.w[p];if(w.un)try{w.un()}catch(e){}};return}
+ ouvirFotosAntigo(sem)}
+function ouvirFotosAntigo(sem,uma){
+ const chegou=q=>{if(sem!==fotoWeek)return;const m={},ids=new Set();
   q.docs.forEach(d=>{const v=d.data();ids.add(d.id);const key=v.pagina+"|"+v.k;(m[key]=m[key]||[]).push({id:d.id,thumb:String(v.thumb||""),em:v.em||0,nome:v.nome||""})});
-  Object.values(m).forEach(a=>a.sort((x,y)=>x.em-y.em));FOTOS=m;rerender();if(EXPON)expAtualizar();if(!RO)migrarFotos(sem,ids)},
+  Object.values(m).forEach(a=>a.sort((x,y)=>x.em-y.em));FOTOS=m;rerender();if(EXPON)expAtualizar();if(!RO)migrarFotos(sem,ids)};
+ if(uma){chegou(uma);return}
+ fotoUnsub=DB.collection("fotos").where("semana","==",sem).onSnapshot(chegou,
   e=>{fotoUnsub=null;setST("As fotos do banco não puderam ser carregadas"+" · mostrando as deste aparelho");carregarFotos()})}
 /* reduz a foto para caber num documento do Firestore (limite de 1 MB) */
 async function paraNuvem(src){const im=await carregaImg(src);if(!im)return null;
  for(const [l,q] of [[1600,.78],[1400,.72],[1200,.66],[1000,.6]]){const d=reduzir(im,l,q);if(d.length<900000)return d}return reduzir(im,800,.55)}
 async function subirFoto(v){const dn=await paraNuvem(v.data);if(!dn)throw new Error("foto inválida");
  const b=DB.batch();b.set(DB.doc("fotosData/"+v.id),{semana:v.semana,data:dn});
- b.set(DB.doc("fotos/"+v.id),{id:v.id,semana:v.semana,pagina:v.pagina,k:v.k,em:v.em||Date.now(),nome:v.nome||"",thumb:v.thumb||""});await b.commit()}
+ b.set(DB.doc("fotos/"+v.id),{id:v.id,semana:v.semana,pagina:v.pagina,k:v.k,em:v.em||Date.now(),nome:v.nome||"",thumb:v.thumb||""});verPoe(b,["fotos/"+v.semana]);await b.commit();fotosMexi(v.semana,[v.id])}
 /* fotos que só existiam neste aparelho (de antes) sobem sozinhas para todos verem */
 async function migrarFotos(sem,ids){let loc=[];try{loc=await fotosDaSemana(sem)}catch(e){return}
  // semana cujas fotos foram tiradas do Firebase pela regra antiga (fechou): este aparelho devolve uma vez as que guardou
@@ -1162,12 +1178,12 @@ async function fotoReg(id){let v=null;try{v=await idbReq("readonly",st=>st.get(i
   if(m.exists&&d.exists){v=Object.assign({},m.data(),{id,data:d.data().data,nuvem:true,daNuvem:1});try{await idbReq("readwrite",st=>st.put(v))}catch(e){}}}catch(e){}}
  return v}
 async function apagarFoto(id){const v=await fotoReg(id);
- if(fotoNuvemSem(v&&v.semana)){const b=DB.batch();b.delete(DB.doc("fotos/"+id));b.delete(DB.doc("fotosData/"+id));await b.commit()}
+ if(fotoNuvemSem(v&&v.semana)){const b=DB.batch();b.delete(DB.doc("fotos/"+id));b.delete(DB.doc("fotosData/"+id));verPoe(b,["fotos/"+v.semana]);await b.commit();fotosMexi(v.semana,null,[id])}
  try{await idbReq("readwrite",st=>st.delete(id))}catch(e){}return v}
 async function restaurarFoto(v){if(!v)return;if(fotoNuvemSem(v.semana)){await subirFoto(v);v.nuvem=true}await idbReq("readwrite",st=>st.put(v))}
 /* ao apagar uma semana antiga: some com as fotos dela (banco e aparelho) */
 async function apagarFotosSemana(sem){
- if(NUVEM()){try{const q=await DB.collection("fotos").where("semana","==",sem).get();let b=DB.batch(),n=0;
+ if(NUVEM()){try{const q=await DB.collection("fotos").where("semana","==",sem).get();let b=DB.batch(),n=0;verPoe(b,["fotos/"+sem]);
   for(const d of q.docs){b.delete(d.ref);b.delete(DB.doc("fotosData/"+d.id));if((n+=2)>=400){await b.commit();b=DB.batch();n=0}}if(n)await b.commit()}catch(e){}}
  try{const loc=await fotosDaSemana(sem);for(const v of loc)await idbReq("readwrite",st=>st.delete(v.id))}catch(e){}}
 const LIXO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h2v-8h-2zm4 0v8h2v-8h-2z" fill="currentColor"/></svg>';
@@ -1370,10 +1386,10 @@ function atvCard(x,y,w,h,a,n,ims){
 function listaX(x,y,w,itens,f,lh){ // itens: [{t,sub[],cor}] -> desenha e devolve altura
  let yy=y;itens.forEach((it,i)=>{const L=quebra(it.t,w-24,FX(700,f));L.forEach(l=>{tx(l,x+24,yy+f,FX(700,f),CK.ink);yy+=lh});if(i===0||true)tx((i+1)+".",x,yy-lh*L.length+f,FX(400,f),CK.muted);
   (it.sub||[]).forEach(sb=>{
-   if(sb.r){ // responsável (NPE/Vale) num selo com a mesma cor do botão da aderência
-    const lab=sb.r==="NPE"?"NPE":"Vale",col=sb.r==="NPE"?"#324587":"#007e7a",fp=FX(700,f-4),pw=twx(lab,fp)+14,fn=FX(400,f-2);
+   if(sb.r||sb.pl){ // responsável (NPE/Vale) num selo com a mesma cor do botão da aderência (ou o status, em "pl"/"pc")
+    const lab=sb.pl||(sb.r==="NPE"?"NPE":"Vale"),col=sb.pc||(sb.r==="NPE"?"#324587":"#007e7a"),fp=FX(700,f-4),pw=twx(lab,fp)+14,fn=FX(400,f-2);
     cx.fillStyle=col;rrx(x+24,yy+1,pw,lh-5,5);cx.fill();tx(lab,x+24+pw/2,yy+f-3,fp,"#fff","center");
-    const L1=quebra(sb.t2,w-24-pw-8,fn)[0]||"",resto=sb.t2.slice(L1.length).trim();
+    const t2=sb.t2||"",L1=quebra(t2,w-24-pw-8,fn)[0]||"",resto=t2.slice(L1.length).trim();
     tx(L1,x+24+pw+8,yy+f-2,fn,CK.muted);yy+=lh-2;(resto?quebra(resto,w-24,fn):[]).forEach(l=>{tx(l,x+24,yy+f-2,fn,CK.muted);yy+=lh-2});return}
    quebra(sb.t,w-24,FX(400,f-2)).forEach(l=>{tx(l,x+24,yy+f-2,FX(sb.b?600:400,f-2),sb.c||CK.muted);yy+=lh-2})});yy+=8;
   if(i<itens.length-1){cx.fillStyle=CK.sep;cx.fillRect(x,yy-4,w,1)}yy+=4});return yy-y}
@@ -1386,7 +1402,8 @@ async function expDesenhar(){
  const st=k=>p.status[k]||{},xs=k=>p.extStatus[k],L=itens(p),XA=extrasAuto(p);
  const grpU=a=>{const m=new Map();a.forEach(i=>{const k=i.r.uid||i.r.desc;if(!m.has(k))m.set(k,{r:i.r,its:[]});m.get(k).its.push(i)});return[...m.values()]};
  const nomeN=r=>(r.desc||"(sem descrição)")+(r.ativo&&r.ativo.trim()&&r.ativo!=="-"&&r.ativo.trim().toUpperCase()!==(r.desc||"").trim().toUpperCase()?" · Ativo/Local "+r.ativo.trim():"")+(r.nota&&r.nota!=="-"?" · "+r.nota:"");
- const LE=grpU(L.filter(i=>st(i.k).feito===true)).map(g=>{const o=String((p.exObs||{})[g.r.uid||g.r.desc||""]||"").replace(/\s+/g," ").trim();return{t:nomeN(g.r),sub:[{t:g.its.map(i=>i.dt).join(" · "),b:1,c:CK.green},...(o?[{t:"Obs.: "+o}]:[])]}});
+ const LE=grpU(L.filter(i=>st(i.k).feito===true)).map(g=>{const o=String((p.exObs||{})[g.r.uid||g.r.desc||""]||"").replace(/\s+/g," ").trim();const gx=M.G.find(x=>x.tipo==="prog"&&x.off&&x.st&&x.its.some(i=>(i.r.uid||i.r.desc)===(g.r.uid||g.r.desc))); // fora dos cartões de foto: o status aparece aqui (não parece escondida)
+  return{t:nomeN(g.r),sub:[{t:g.its.map(i=>i.dt).join(" · "),b:1,c:CK.green},...(gx?[{pl:EST[gx.st][0],pc:EST[gx.st][1]}]:[]),...(o?[{t:"Obs.: "+o}]:[])]}});
  const LN=grpU(L.filter(i=>st(i.k).feito===false)).map(g=>({t:nomeN(g.r),sub:g.its.map(i=>{const s=st(i.k),r=s.resp==="NPE"||s.resp==="VALE"?s.resp:"";return{t:`${i.dt} · ${r==="NPE"?"NPE":r==="VALE"?"Vale":"sem responsável"} · ${s.motivo||"motivo não informado"}`}})}));
  const LX=[...grpU(XA).map(g=>({t:nomeN(g.r),sub:[{t:g.its.map(i=>`${i.dt} ${xs(i.k)===true?"✓":xs(i.k)===false?"✗":"?"}`).join(" · "),b:1,c:CK.teal}]})),...p.extrasItens.map(t=>({t}))];
  const npe=L.filter(i=>st(i.k).feito===false&&st(i.k).resp==="NPE").length,vale=L.filter(i=>st(i.k).feito===false&&st(i.k).resp==="VALE").length;
@@ -2920,6 +2937,44 @@ function rerender(){if(typing()){needRender=true;return}
 /* config/site separado em partes: o que é grande fica em documentos próprios (o limite do Firestore é 1 MB por documento).
    Na tela nada muda: tudo continua em S.site. */
 const PONTO_SEM=["slaHist","postits"]; // partes que a conta de ponto não lê nem grava
+/* ---------- Leitura econômica (config/ver) ----------
+   config/ver guarda um carimbo por documento ({v:{chave:carimbo}}); toda gravação troca, junto (mesma gravação), o carimbo do que gravou.
+   Ao abrir/recarregar o site ou trocar de aba, um documento só é baixado do servidor se o carimbo mudou desde a última vez que
+   ESTE aparelho o leu; senão vem da cópia guardada no aparelho (cache do Firebase) sem gastar leitura.
+   Com o site aberto, só o config/ver fica escutando: quando alguém muda algo que está na tela, só aquele documento é baixado.
+   Continuam ao vivo: a diária (semanas/{wid}, o ponto grava nela) e tudo na tela de ponto e no celular do efetivo. */
+const VER={on:false,fail:false,v:null,ok:Promise.resolve(),res:null,un:null,w:{},lv:{}};
+const vk=p=>String(p).replace(/[^A-Za-z0-9_-]/g,"_");
+try{VER.lv=JSON.parse(localStorage.getItem("progsem-ver")||"{}")||{}}catch(e){VER.lv={}}
+const verLvSalva=()=>{try{localStorage.setItem("progsem-ver",JSON.stringify(VER.lv))}catch(e){}};
+const verUsa=()=>FB&&!!DB&&!PONTO&&!VIEWJSON&&VER.on&&!VER.fail;
+const verNovo=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const verSv=p=>(VER.v&&VER.v[vk(p)])||"0";
+function verIniciar(){verParar();VER.on=true;VER.fail=false;VER.v=null;VER.ok=new Promise(r=>VER.res=r);
+ VER.un=DB.doc("config/ver").onSnapshot({includeMetadataChanges:true},s=>{
+  if(s.metadata&&s.metadata.fromCache&&VER.v===null&&navigator.onLine!==false)return; // na abertura: espera a resposta do servidor
+  const nv=(s.exists&&s.data().v)||{},ant=VER.v;VER.v=nv;if(!ant){VER.res();return}
+  Object.keys(VER.w).forEach(p=>{const k=vk(p);if((nv[k]||"0")!==(ant[k]||"0")&&(nv[k]||"0")!==VER.lv[k])VER.w[p].run()})},
+  e=>{console.warn("config/ver",e);VER.fail=true;VER.v=VER.v||{};VER.res();Object.values(VER.w).forEach(w=>w.vivo&&w.vivo())})} // sem o config/ver: volta para as escutas ao vivo
+function verParar(){if(VER.un){try{VER.un()}catch(e){}}VER.un=null;Object.values(VER.w).forEach(w=>{if(w.un)try{w.un()}catch(e){}});VER.w={};VER.on=false}
+// lê um documento: da cópia do aparelho se ninguém mudou desde a última leitura; senão do servidor
+async function verLer(p){await VER.ok;const k=vk(p),sv=verSv(p);let s=null;
+ if(VER.lv[k]===sv&&!VER.fail){try{s=await DB.doc(p).get({source:"cache"})}catch(e){s=null}}
+ if(!s){try{s=await DB.doc(p).get({source:"server"})}catch(e){if(e&&e.code==="permission-denied")throw e;s=await DB.doc(p).get()}
+  if(!(s.metadata&&s.metadata.fromCache)){VER.lv[k]=sv;verLvSalva()}}
+ return {exists:s.exists,data:()=>s.data(),metadata:{fromCache:false}}}
+// "escuta" econômica de um documento: lê agora (cache ou servidor) e de novo só quando o carimbo dele mudar
+function verWatch(p,cb,err){const w={seq:0,un:null};VER.w[p]=w;
+ w.vivo=()=>{if(VER.w[p]!==w||w.un)return;w.un=DB.doc(p).onSnapshot(cb,err)};
+ w.run=async()=>{if(VER.w[p]!==w||w.un)return;const n=++w.seq;try{const sn=await verLer(p);if(VER.w[p]===w&&n===w.seq&&!w.un)cb(sn)}catch(e){if(VER.w[p]===w&&err)err(e)}};
+ VER.ok.then(()=>{if(VER.fail)w.vivo();else w.run()});
+ return ()=>{if(VER.w[p]===w)delete VER.w[p];if(w.un)try{w.un()}catch(e){}}}
+// grava o carimbo novo dos documentos gravados, na MESMA gravação (batch/transação)
+function verPoe(b,paths){if(!verUsa()||!paths.length)return;const o={};paths.forEach(p=>{const k=vk(p),x=verNovo();o[k]=x;VER.lv[k]=x});verLvSalva();b.set(DB.doc("config/ver"),{v:o},{merge:true})}
+const GB={b:null,ks:{}};
+const gSet=(p,v)=>{if(!GB.b)GB.b=DB.batch();GB.b.set(DB.doc(p),v);GB.ks[p]=1};
+const gDel=p=>{if(!GB.b)GB.b=DB.batch();GB.b.delete(DB.doc(p));GB.ks[p]=1};
+function gFim(ps){if(!GB.b)return;const b=GB.b,ks=Object.keys(GB.ks);GB.b=null;GB.ks={};verPoe(b,ks);ps.push(b.commit())}
 /* Post-its (config/postits): sem escuta ao vivo (economia). Lidos ao abrir/recarregar o site e ao entrar no Início;
    ao gravar, lê a versão atual do servidor e junta (o que outro planejador mudou nesse meio-tempo não se perde). */
 let PTLER=null,PTW=false;
@@ -2932,11 +2987,11 @@ function ptMerge(base,loc,rem){const by=a=>new Map(a.map(n=>[n.id,n])),B=by(base
  return ids.map(id=>out.get(id))}
 async function ptGrava(){PTW=true;const k=PK("postits"),loc0=clone(S.site.postits||[]);let base=[];
  try{try{if(SYNC[k]&&SYNC[k]!=="!")base=JSON.parse(SYNC[k]).v||[]}catch(e){}
-  let fin=loc0;try{const sn=await DB.doc("config/postits").get({source:"server"});fin=ptMerge(base,loc0,sn.exists?(sn.data().v||[]):[])}catch(e){}
+  let fin=loc0;try{const sn=await verLer("config/postits");fin=ptMerge(base,loc0,sn.exists?(sn.data().v||[]):[])}catch(e){}
   const pj=stab({v:fin});SYNC[k]=pj;
   const cur=S.site.postits||[];S.site.postits=stab(cur)===stab(loc0)?clone(fin):ptMerge(loc0,cur,fin); // mexeu enquanto lia: junta de novo
   if(stab(S.site.postits)!==stab(cur))rerender();
-  await DB.doc("config/postits").set(JSON.parse(pj))}
+  const b=DB.batch();b.set(DB.doc("config/postits"),JSON.parse(pj));verPoe(b,["config/postits"]);await b.commit()}
  finally{PTW=false}}
 const PARTES=["efetivos","ferias","lista","slaHist","semIdx","postits"],PK=q=>"__p_"+q,PART={};
 const siteResto=o=>{const r=Object.assign({},o||{});PARTES.forEach(q=>delete r[q]);return r};
@@ -2948,11 +3003,12 @@ async function flush(){if(VIEWJSON)return;
   if(FB){ // config separado: config/site (resto) + um documento por parte grande (config/efetivos, config/ferias, ...)
    if(SYNC.__site!==undefined&&PARTES.every(q=>PART[q])){ // só grava quando todas as partes já foram lidas (para nunca apagar nada)
     for(const q of PARTES){if(S.site[q]===undefined||PART[q]==="pula")continue;const pj=stab({v:S.site[q]});
-     if(q==="postits"){if(SYNC[PK(q)]!==pj){if(PTW)setTimeout(flush,1500);else{ps.push(ptGrava());mexi.push(PK(q))}}continue}if(SYNC[PK(q)]!==pj){ps.push(DB.doc("config/"+q).set(JSON.parse(pj)));SYNC[PK(q)]=pj;mexi.push(PK(q))}}
-    const sj=stab(siteResto(S.site));if(SYNC.__site!==sj){ps.push(DB.doc("config/site").set(JSON.parse(sj)));SYNC.__site=sj;mexi.push("__site")}}
+     if(q==="postits"){if(SYNC[PK(q)]!==pj){if(PTW)setTimeout(flush,1500);else{ps.push(ptGrava());mexi.push(PK(q))}}continue}if(SYNC[PK(q)]!==pj){gSet("config/"+q,JSON.parse(pj));SYNC[PK(q)]=pj;mexi.push(PK(q))}}
+    const sj=stab(siteResto(S.site));if(SYNC.__site!==sj){gSet("config/site",JSON.parse(sj));SYNC.__site=sj;mexi.push("__site")}}
    else if(stab(siteResto(S.site))!==SYNC.__site||PARTES.some(q=>S.site[q]!==undefined&&PART[q]!=="pula"&&stab({v:S.site[q]})!==SYNC[PK(q)]))setTimeout(flush,1500)}
-  else{const sj=stab(S.site);if(SYNC.__site!==sj){ps.push(DB.doc("config/site").set(JSON.parse(sj)));SYNC.__site=sj;mexi.push("__site")}}}
- catch(e){console.warn("salvar",e);setST("Não foi possível salvar agora · tentando de novo…");mexi.forEach(id=>{SYNC[id]=FB&&!id.startsWith("__")?"!":undefined});setTimeout(flush,4000);return}
+  else{const sj=stab(S.site);if(SYNC.__site!==sj){ps.push(DB.doc("config/site").set(JSON.parse(sj)));SYNC.__site=sj;mexi.push("__site")}}
+ if(FB)gFim(ps);}
+ catch(e){GB.b=null;GB.ks={};console.warn("salvar",e);setST("Não foi possível salvar agora · tentando de novo…");mexi.forEach(id=>{SYNC[id]=FB&&!id.startsWith("__")?"!":undefined});setTimeout(flush,4000);return}
  if(!ps.length)return;
  if(!navigator.onLine)setST("Offline · alterações guardadas neste aparelho; serão enviadas quando a internet voltar");
  writing=true;
@@ -3051,7 +3107,8 @@ function semQuero(){const D=new Set();if(!FB||!FBU||DENIED||VIEWJSON||!DB)return
  return D}
 function semSinc(){if(!FB||!DB||VIEWJSON)return;const D=semQuero();
  D.forEach(k=>{if(SP.morre[k]){clearTimeout(SP.morre[k]);delete SP.morre[k]}if(SP.un[k])return;
-  SP.un[k]=DB.doc(kPath(k)).onSnapshot({includeMetadataChanges:true},sn=>chega(k,sn),e=>erroSem(k,e))});
+  SP.un[k]=k.includes("|")&&verUsa()?verWatch(kPath(k),sn=>chega(k,sn),e=>erroSem(k,e)) // cabeçalho e abas: só baixa quando mudou
+   :DB.doc(kPath(k)).onSnapshot({includeMetadataChanges:true},sn=>chega(k,sn),e=>erroSem(k,e))});
  Object.keys(SP.un).forEach(k=>{if(D.has(k)||SP.morre[k])return;
   SP.morre[k]=setTimeout(()=>{delete SP.morre[k];if(!SP.un[k]||semQuero().has(k))return;
    const w=S.semanas.find(x=>wid(x)===kWid(k)),l=w&&!SP.old[kWid(k)]&&parteDe(w,k);if(l&&SYNC[k]!==undefined&&stab(l)!==SYNC[k])return; // ainda não gravada
@@ -3076,7 +3133,7 @@ function semVer(){if(ready||!FB||VIEWJSON)return;
 // lê agora, do servidor, todas as abas e a diária de uma semana (exportar JSON e criar a semana seguinte)
 async function carregaTudo(w){if(!FB||!DB||VIEWJSON||!w)return;const id=wid(w);if(SP.old[id]||ehNova(id))return;
  const ks=[id,...w.pages.map(p=>kP(id,p.id))];
- await Promise.all(ks.map(k=>SP.un[k]&&SP.have[k]?null:DB.doc(kPath(k)).get({source:"server"}).then(sn=>chega(k,sn))))}
+ await Promise.all(ks.map(k=>SP.un[k]&&SP.have[k]?null:(k.includes("|")&&verUsa()?verLer(kPath(k)):DB.doc(kPath(k)).get({source:"server"})).then(sn=>chega(k,sn))))}
 function carregaSemana(ini,abrir){if(VIEWJSON)return;const id="w"+ini;if(S.semanas.some(w=>w.ini===ini)){if(abrir){setCur(S.semanas.find(w=>w.ini===ini).n);render()}return}
  if(abrir)WIN.pend=ini;WIN.extra.add(id);if(!DB||!FB)return;setST("Carregando a semana…");semSinc();
  if(abrir)setTimeout(async()=>{if(WIN.pend!==ini||S.semanas.some(w=>w.ini===ini))return; // demorou: confere no servidor se a semana ainda existe
@@ -3104,7 +3161,7 @@ async function migraSemana(w){const id=wid(w);if(SP.migr[id])return;SP.migr[id]=
    t.set(DB.doc("config/bkp_"+id),{v:JSON.stringify(m.data()),em:Date.now()});
    t.set(DB.doc(kPath(kT(id))),parteDe(w,kT(id)));
    w.pages.forEach(p=>t.set(DB.doc(kPath(kP(id,p.id))),{v:p}));
-   t.set(DB.doc("semanas/"+id),parteDe(w,id));ok=true});
+   t.set(DB.doc("semanas/"+id),parteDe(w,id));verPoe(t,[kPath(kT(id)),...w.pages.map(p=>kPath(kP(id,p.id))),"semanas/"+id]);ok=true});
   if(ok){delete SP.old[id];SYNC[id]=stab(parteDe(w,id));SYNC[kT(id)]=stab(parteDe(w,kT(id)));w.pages.forEach(p=>{SYNC[kP(id,p.id)]=stab({v:p})});semSinc()}}
  catch(e){console.warn("conversão da semana",id,e);setTimeout(()=>{SP.migr[id]=false;save()},5000);return}
  SP.migr[id]=false}
@@ -3116,25 +3173,25 @@ function flushSemanas(ps,mexi){
  for(const w of S.semanas){const id=wid(w);
   if(SP.old[id]){ // formato antigo
    if(!PONTO&&FBU&&!RO&&!DENIED){if(!SP.migr[id])ps.push(migraSemana(w));continue}
-   const j=stab(w);if(SYNC[id]!==j){ps.push(DB.doc("semanas/"+id).set(JSON.parse(j)));SYNC[id]=j;mexi.push(id)}continue}
-  if(PONTO){const v=parteDe(w,id),j=stab(v);if(SYNC[id]!==undefined&&SYNC[id]!==j&&SP.un[id]&&SP.have[id]){ps.push(DB.doc("semanas/"+id).set(JSON.parse(j)));SYNC[id]=j;mexi.push(id)}continue}
+   const j=stab(w);if(SYNC[id]!==j){gSet("semanas/"+id,JSON.parse(j));SYNC[id]=j;mexi.push(id)}continue}
+  if(PONTO){const v=parteDe(w,id),j=stab(v);if(SYNC[id]!==undefined&&SYNC[id]!==j&&SP.un[id]&&SP.have[id]){gSet("semanas/"+id,JSON.parse(j));SYNC[id]=j;mexi.push(id)}continue}
   if(ehNova(id)){ // semana nova: grava tudo junto
-   const b=DB.batch(),ks=[kT(id),id,...w.pages.map(p=>kP(id,p.id))];
-   ks.forEach(k=>{const v=parteDe(w,k);if(v===undefined)return;const j=stab(v);b.set(DB.doc(kPath(k)),JSON.parse(j));SYNC[k]=j;SP.have[k]=1;mexi.push(k)});
-   ps.push(b.commit());continue}
+   const ks=[kT(id),id,...w.pages.map(p=>kP(id,p.id))];
+   ks.forEach(k=>{const v=parteDe(w,k);if(v===undefined)return;const j=stab(v);gSet(kPath(k),JSON.parse(j));SYNC[k]=j;SP.have[k]=1;mexi.push(k)});
+   continue}
   const pgAnt=SYNC[kT(id)]!==undefined?(JSON.parse(SYNC[kT(id)]).pg||[]).map(x=>x.id):[];
   const ks=[id,kT(id),...w.pages.filter(p=>!p.__off).map(p=>kP(id,p.id))];
   for(const k of ks){const v=parteDe(w,k);if(v===undefined)continue;const j=stab(v);if(SYNC[k]===j)continue;
    const abaNova=k.includes("|p|")&&!pgAnt.includes(k.split("|").slice(2).join("|")); // aba criada agora neste aparelho
    if(SYNC[k]===undefined&&!abaNova)continue; // nunca lida neste aparelho: não há o que gravar
    if(!abaNova&&!(SP.un[k]&&SP.have[k])){SP.tmp.add(k);continue} // lê a versão atual antes de gravar (a junção grava depois)
-   if(k===kT(id))pgAnt.forEach(pid=>{if(!w.pages.some(p=>p.id===pid)){const kd=kP(id,pid);ps.push(DB.doc(kPath(kd)).delete());delete SYNC[kd]}}); // abas apagadas
-   ps.push(DB.doc(kPath(k)).set(JSON.parse(j)));SYNC[k]=j;SP.have[k]=1;mexi.push(k)}}
+   if(k===kT(id))pgAnt.forEach(pid=>{if(!w.pages.some(p=>p.id===pid)){const kd=kP(id,pid);gDel(kPath(kd));delete SYNC[kd]}}); // abas apagadas
+   gSet(kPath(k),JSON.parse(j));SYNC[k]=j;SP.have[k]=1;mexi.push(k)}}
  // semanas apagadas
  if(!PONTO){const fora=new Set(Object.keys(SYNC).filter(k=>!k.startsWith("__")).map(kWid).filter(id=>!ids.has(id)));
   fora.forEach(id=>{const pg=SYNC[kT(id)]!==undefined?(JSON.parse(SYNC[kT(id)]).pg||[]):[];
-   const b=DB.batch();b.delete(DB.doc("semanas/"+id));b.delete(DB.doc(kPath(kT(id))));pg.forEach(p=>b.delete(DB.doc(kPath(kP(id,p.id)))));
-   ps.push(b.commit());Object.keys(SYNC).forEach(k=>{if(kWid(k)===id)delete SYNC[k]})})}
+   gDel("semanas/"+id);gDel(kPath(kT(id)));pg.forEach(p=>gDel(kPath(kP(id,p.id))));
+   Object.keys(SYNC).forEach(k=>{if(kWid(k)===id)delete SYNC[k]})})}
  if(SP.tmp.size)semSinc()}
 function onWeeks(q){
  if(VIEWJSON)return;if(q.metadata.fromCache&&!ready&&!q.docs.length&&FB)return; // memória vazia: espera o servidor
@@ -3227,7 +3284,7 @@ async function bootFirebase(){
   catch(x){try{sessionStorage.removeItem("ponto-ok")}catch(_){}msg.textContent=/wrong-password|invalid-credential|user-not-found|invalid-email|invalid-login/.test(x.code||"")?(/@npe\.local$/i.test(e)?"Usuário ou senha incorretos.":"Usuário ou senha incorretos. Para conta Google, use o botão “Entrar com Google”."):"Não foi possível entrar."}};
  $("lgEntrar").onclick=lgEntrar;["lgUser","lgSenha"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")lgEntrar()}));
  auth.getRedirectResult().catch(()=>{});
- const stop=()=>{unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];winPara();clearTimeout(lt);if(fotoUnsub){try{fotoUnsub()}catch(e){}fotoUnsub=null}fotoWeek=null;FOTOS={};if(outrasUnsub){try{outrasUnsub()}catch(e){}outrasUnsub=null}outrasKey=null;OUTRAS={}};
+ const stop=()=>{unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];verParar();winPara();clearTimeout(lt);if(fotoUnsub){try{fotoUnsub()}catch(e){}fotoUnsub=null}fotoWeek=null;FOTOS={};if(outrasUnsub){try{outrasUnsub()}catch(e){}outrasUnsub=null}outrasKey=null;OUTRAS={}};
  auth.onAuthStateChanged(u=>{AUTH_OK=true;
   if(u&&!PONTO&&/@npe\.local$/i.test(u.email||"")){ // contas internas (ponto e colaboradores) não usam o site de programação
    if(/^\d+@/.test(u.email||"")){auth.signOut();return}location.replace(location.pathname+"?ponto");return}
@@ -3263,18 +3320,20 @@ $("bPerfil").title=u?"Conta: "+(u.email||""):"Conta";
   const aposSite=()=>{if(S.site&&S.site.sab!==undefined)SAB=!!S.site.sab;if(S.site&&S.site.dom!==undefined)DOMG=!!S.site.dom;
    if(SYNC.__site!==undefined&&PART.efetivos&&!RO&&!PONTO&&EFET().some(p=>/motorista/i.test(p.cargo||""))){EFET().forEach(p=>{if(/motorista/i.test(p.cargo||""))p.cargo="Operador de Munck"});save()} // cargo renomeado
    semSinc();semVer();if(ready)idxAtualiza();rerender();idxMigra()};
-  unsubs.push(fs.doc("config/site").onSnapshot(s=>{if(VIEWJSON)return;if(!s.exists){if(SYNC.__site===undefined){SYNC.__site="";aposSite()}return} /* ainda não existe: pode criar */ const v=s.data(),resto=siteResto(v),j=stab(resto);
+  if(!PONTO)verIniciar();
+  const ouve=(p,cb)=>unsubs.push(verUsa()?verWatch(p,cb,()=>{}):fs.doc(p).onSnapshot(cb,()=>{}));
+  ouve("config/site",s=>{if(VIEWJSON)return;if(!s.exists){if(SYNC.__site===undefined){SYNC.__site="";aposSite()}return} /* ainda não existe: pode criar */ const v=s.data(),resto=siteResto(v),j=stab(resto);
    if(SYNC.__site===undefined||stab(siteResto(S.site||{}))===SYNC.__site){const keep={};PARTES.forEach(q=>{if(PART[q]==="doc"&&S.site)keep[q]=S.site[q]});S.site=Object.assign(clone(resto),keep)}
    let velho=false;PARTES.forEach(q=>{if(v[q]!==undefined){velho=true;if(PART[q]!=="doc")S.site[q]=clone(v[q])}}); // formato antigo: vale até existir o documento próprio (o documento próprio sempre vence)
-   SYNC.__site=velho&&!RO&&!PONTO?j+"*":j;aposSite();if(velho&&!RO&&!PONTO)save()},()=>{}));
+   SYNC.__site=velho&&!RO&&!PONTO?j+"*":j;aposSite();if(velho&&!RO&&!PONTO)save()});
   PARTES.forEach(q=>{if(PONTO&&PONTO_SEM.includes(q)){PART[q]="pula";return} // tela de ponto: não lê o que é só dos planejadores
    const chegou=s=>{if(VIEWJSON)return;const k=PK(q);
    if(!s.exists){if(!PART[q]){PART[q]="novo";aposSite()}return} // ainda não separado: vem do config/site e é criado na próxima gravação
    const v=s.data(),j=stab(v);if(!S.site)S.site={};
    if(q==="postits"&&SYNC[k]!==undefined&&stab({v:S.site[q]})!==SYNC[k])return; // há post-it ainda não gravado aqui: a junção acontece ao gravar
    if(SYNC[k]===undefined||stab({v:S.site[q]})===SYNC[k])S.site[q]=clone(v.v);SYNC[k]=j;PART[q]="doc";aposSite()};
-   if(q==="postits"){PTLER=()=>{if(!FBU||DENIED||PTW)return;fs.doc("config/postits").get().then(chegou).catch(()=>{if(!PART.postits){PART.postits="novo";aposSite()}})};PTLER();return} // post-its: lidos ao abrir o site e ao entrar no Início (sem escuta ao vivo)
-   unsubs.push(fs.doc("config/"+q).onSnapshot(chegou,()=>{}))});
+   if(q==="postits"){PTLER=()=>{if(!FBU||DENIED||PTW)return;verLer("config/postits").then(chegou).catch(()=>{if(!PART.postits){PART.postits="novo";aposSite()}})};PTLER();return} // post-its: lidos ao abrir o site e ao entrar no Início (sem escuta ao vivo)
+   ouve("config/"+q,chegou)});
  });
 }
 async function boot(){
