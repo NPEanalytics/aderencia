@@ -2202,7 +2202,7 @@ function renderDiaria(){garanteDia(DIA);
  {const s0=semanaDoDia(DIA);if(s0&&!semPronta(s0.w,true)){el.innerHTML=`<div class="card"><h3>Programação diária</h3><div class="empty">Carregando…</div></div>`;return}}
  const sd=semanaDoDia(DIA),dt=new Date(DIA+"T12:00:00"),dow=dt.getDay(),E=EFET();
  let top=`<div class="dtop"><button class="pb" type="button" data-d="-1" title="Dia anterior">◀</button><input type="date" id="dData" value="${DIA}"><button class="pb" type="button" data-d="1" title="Próximo dia">▶</button>${DIA!==hojeIso()?`<button class="pb" type="button" data-d="0">Hoje</button>`:""}
-  <div class="dinfo">${DSEMANA[dow].replace(/^./,c=>c.toUpperCase())}, ${ddmm(DIA)}/${DIA.slice(0,4)}<small>${sd?`Semana ${sd.w.n} · ${sd.w.rev||""}`:"Fora das semanas cadastradas"}${DIA===hojeIso()?" · hoje":""}</small></div>${sd&&sd.d<=6&&!RO?`<button class="pb" type="button" id="dCarga" title="Carregar efetivo">📋 Carregar efetivo</button>`:""}${sd&&sd.d<=6?`<button class="pb pri dexp" type="button" id="dExp" title="Baixar a programação do dia em JPG ou PDF, ou enviar via WhatsApp">⬇ Exportar</button>`:""}</div>`;
+  <div class="dinfo">${DSEMANA[dow].replace(/^./,c=>c.toUpperCase())}, ${ddmm(DIA)}/${DIA.slice(0,4)}<small>${sd?`Semana ${sd.w.n} · ${sd.w.rev||""}`:"Fora das semanas cadastradas"}${DIA===hojeIso()?" · hoje":""}</small></div>${sd&&sd.d<=6&&!RO?`<button class="pb" type="button" id="dCarga" title="Carregar efetivo">📋 Carregar efetivo</button><button class="pb" type="button" id="dLimpa" title="Tira todo o efetivo das atividades só deste dia (os outros dias não mudam)">🧹 Limpar efetivo</button>`:""}${sd&&sd.d<=6?`<button class="pb pri dexp" type="button" id="dExp" title="Baixar a programação do dia em JPG ou PDF, ou enviar via WhatsApp">⬇ Exportar</button>`:""}</div>`;
  let corpo="",cont={};const COMPD=new Set(),COMPN={}; // compartilhados neste dia e em quantas frentes podem ir
  if(!sd)corpo=`<div class="card"><div class="empty">Não há programação semanal para este dia. Crie a semana na Programação semanal.</div></div>`;
  else if(sd.d>6)corpo=`<div class="card"><div class="empty">Domingo: sem programação.</div></div>`;
@@ -2701,6 +2701,11 @@ function cgAplicar(){const o=CG,sd=o&&semanaDoDia(o.dia);if(!sd||RO)return;snap(
 $("cgCorpo").addEventListener("click",e=>{const b=e.target.closest("[data-cgp]");if(!b||!CG||RO)return;const id=b.dataset.cgp,o=CG; // tocar troca: quem veio fica ausente; ausente volta a ficar disponível
  if(o.lig.has(id)){if(o.falt.has(id))o.falt.delete(id);else o.falt.add(id)}else{if(o.pres.has(id))o.pres.delete(id);else o.pres.add(id)}cgAplicar();cgRender()});
 $("cgFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)cgCarregar(f)};
+// Limpar efetivo: tira todas as pessoas das atividades só do dia aberto (2º clique confirma; dá para desfazer)
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#dLimpa");if(!b||RO)return;const sd=semanaDoDia(DIA);if(!sd||sd.d>6)return;
+ const al=alocDia(sd.w,sd.d,false);if(!Object.values(al).some(l=>l&&l.length)){aviso("Não há efetivo alocado neste dia.");return}
+ if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Confirmar limpeza";b.classList.add("pri");setTimeout(()=>{if(document.body.contains(b)){b.dataset.c="";b.textContent="🧹 Limpar efetivo";b.classList.remove("pri")}},4000);return}
+ snap();if(sd.w.diaria)delete sd.w.diaria[sd.d];SELP=null;save();render();aviso(`Efetivo de ${ddmm(DIA)} limpo.`)});
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#dCarga")){e.preventDefault();$("cgFile").click()}});
 // atividade extra do dia → seção Oportunidades/Extra da semana, marcada neste dia
 $("dxOk").onclick=()=>{const desc=$("dxDesc").value.trim();if(!desc){$("dxMsg").textContent="Escreva a descrição da atividade.";$("dxDesc").focus();return}
