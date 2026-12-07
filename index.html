@@ -1669,8 +1669,8 @@ async function gerarPDF(o,dy){
  const PW=297,PH=210,M=8,TEAL=[50,69,135],TINT=[216,220,236],ZEB=[246,247,249],GRID=[199,201,208],INK=[30,33,46];
  const logos=await Promise.all(["imagens/npelogob.png"].map(src=>carregaImg(src).then(toData)));
  const ADS=w.pages.filter(q=>q.tipo==="aderencia"),short=q=>q.nome.replace(/^ader[eê]ncia\s*/i,"")||q.nome;
- const dates=DN.map((_,i)=>ddmm(addDays(w.ini,i)));
- const cols=[["ID",8,"c"],["Nota",21,"l"],["Descrição das atividades",58,"l"],["Ativo",16,"l"],["Site",17,"l"],["RAC's envolvidas",21,"l"],["Obs. cadeia de ajuda",23,"l"],...DN.map((d,i)=>[d+"\n"+dates[i],8.5,"d"]),["Total dias",10,"c"],["Liderança enc./sup.",22,"l"],["Aderência",14,"c"]];
+ const dates=DN.map((_,i)=>ddmm(addDays(w.ini,i))),DI=DN.map((_,i)=>i).filter(i=>!FDS[i]||FDS[i].on()); // sábado/domingo ocultos na edição não saem no PDF
+ const cols=[["ID",8,"c"],["Nota",21,"l"],["Descrição das atividades",58,"l"],["Ativo",16,"l"],["Site",17,"l"],["RAC's envolvidas",21,"l"],["Obs. cadeia de ajuda",23,"l"],...DI.map(i=>[DN[i]+"\n"+dates[i],8.5,"d"]),["Total dias",10,"c"],["Liderança enc./sup.",22,"l"],["Aderência",14,"c"]];
  const tot=cols.reduce((a,c)=>a+c[1],0),k=(PW-2*M)/tot;cols.forEach(c=>c[1]*=k);
  const head=()=>{doc.setFillColor(...TEAL);doc.rect(0,0,PW,17,"F");let x=M;
   for(const l of logos){if(!l)continue;const h=9,wd=h*l.r;doc.addImage(l.d,"PNG",x,4,wd,h);x+=wd+5}
@@ -1690,11 +1690,11 @@ async function gerarPDF(o,dy){
   doc.setTextColor(...TEAL);doc.setFont("helvetica","bold");doc.setFontSize(8);doc.text(s.nome.toUpperCase(),M+2,y+3.9);y+=5.5;
   rows.forEach((r,ri)=>{
    const ader=s.extra?(ADS.find(q=>q.id===r.ader)?short(ADS.find(q=>q.id===r.ader)):"—"):ADS.filter(q=>q.secoes.includes(s.nome)).map(short).join(", ");
-   const vals=[String(s.linhas.indexOf(r)+1),r.nota,r.desc,r.ativo,r.site,r.racs,r.obs,...r.dias.map(v=>v?"■":""),String(r.dias.filter(Boolean).length),r.lider,ader];
+   const vals=[String(s.linhas.indexOf(r)+1),r.nota,r.desc,r.ativo,r.site,r.racs,r.obs,...DI.map(i=>r.dias[i]?"■":""),String(r.dias.filter(Boolean).length),r.lider,ader];
    doc.setFont("helvetica","normal");doc.setFontSize(fs);
    const lines=vals.map((v,i)=>cols[i][2]==="d"?[]:doc.splitTextToSize(String(v??""),cols[i][1]-2*pad+.4));
    const h=Math.max(6,Math.max(...lines.map(l=>l.length))*lh+2*pad);need(h);
-   let x=M;cols.forEach((c,i)=>{const on=c[2]==="d"&&r.dias[i-7];
+   let x=M;cols.forEach((c,i)=>{const on=c[2]==="d"&&r.dias[DI[i-7]];
     doc.setFillColor(...(on?[228,231,242]:ri%2?ZEB:[255,255,255]));doc.setDrawColor(...GRID);doc.rect(x,y,c[1],h,"FD");
     if(c[2]==="d"){if(on){doc.setFillColor(...TEAL);doc.rect(x+c[1]/2-1.6,y+h/2-1.6,3.2,3.2,"F")}}
     else{doc.setTextColor(...INK);doc.setFont("helvetica",i===2?"bold":"normal");doc.setFontSize(fs);
@@ -1706,8 +1706,8 @@ async function gerarPDF(o,dy){
  need(6);let x=M;const wLab=cols.slice(0,7).reduce((a,c)=>a+c[1],0);
  doc.setDrawColor(...INK);doc.setLineWidth(.4);doc.line(M,y,PW-M,y);doc.setLineWidth(.2);
  doc.setFont("helvetica","bold");doc.setFontSize(7);doc.setTextColor(...INK);doc.text("ATIVIDADES POR DIA",M+wLab-2,y+4,{align:"right"});x=M+wLab;
- cnt.forEach((n,i)=>{doc.text(String(n),x+cols[7+i][1]/2,y+4,{align:"center"});x+=cols[7+i][1]});
- doc.text(String(cnt.reduce((a,b)=>a+b,0)),x+cols[13][1]/2,y+4,{align:"center"});y+=7;
+ DI.forEach((d,i)=>{doc.text(String(cnt[d]),x+cols[7+i][1]/2,y+4,{align:"center"});x+=cols[7+i][1]});
+ doc.text(String(DI.reduce((a,d)=>a+cnt[d],0)),x+cols[7+DI.length][1]/2,y+4,{align:"center"});y+=7;
  // observações
  if(o.obs.trim()){doc.setFont("helvetica","normal");doc.setFontSize(8.5);const t=doc.splitTextToSize(o.obs.trim(),PW-2*M-4);need(8+t.length*3.8);
   doc.setFillColor(...TEAL);doc.rect(M,y,PW-2*M,5.5,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(8);doc.text("OBSERVAÇÕES",M+2,y+3.9);y+=5.5;
