@@ -173,7 +173,6 @@ header{background:var(--head);color:#fff}
 #pDExist .card{width:min(640px,100%)}
 /* exportar a diária (pop-up) */
 .dtop .dexp{margin-left:auto}.dtop .dexp+.dexp{margin-left:0}
-#dEnv{position:relative}#dEnv.sujo::after{content:"";position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#e9a912;border:2px solid var(--card)} /* tem alteração ainda não enviada ao celular */
 #pDExp .card{width:min(680px,100%)}
 #pDExp .cnav{grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 10px}
 .xdres{font-size:13px;color:var(--muted);margin:0 0 12px}
@@ -1949,10 +1948,10 @@ const escSem=()=>{const hj=hojeIso();return addDays(hj,-((new Date(hj+"T12:00:00
 // virou a semana desde a última publicação deste navegador: publica uma vez ao abrir (só quem mudou é gravado)
 const ESCV=3; // formato do documento do celular: mudou, publica de novo ao abrir
 function escVirada(){if(ESC.__sem!==escSem()||ESC.__dia!==hojeIso()||ESC.__v!==ESCV)escSujo()} // virou o dia ou mudou o formato: só avisa no botão (envia quando o usuário clicar)
-function escSujo(){ESC_SUJO=true;const b=$("dEnv");if(b)b.classList.add("sujo")}
-function enviarEfetivo(){if(ESC_PED)return;if(!FB||!FBU||RO||DENIED||!DB){aviso("Entre com uma conta liberada para enviar.");return}
- ESC_PED=true;escTenta=0;const b=$("dEnv");if(b){b.disabled=true;b.textContent="Enviando…"}if(wT){clearTimeout(wT);flush()}agendaEscala()}
-function escFim(m,erro){ESC_PED=false;if(!erro){ESC_SUJO=false}aviso(m,null,null,erro?10000:6000);const b=$("dEnv");if(b){b.disabled=false;b.textContent="📲 Enviar para efetivo";b.classList.toggle("sujo",ESC_SUJO)}}
+function escSujo(){ESC_SUJO=true}
+function enviarEfetivo(){if(ESC_PED||!FB||!FBU||RO||DENIED||!DB)return;
+ ESC_PED=true;escTenta=0;if(wT){clearTimeout(wT);flush()}agendaEscala()}
+function escFim(m,erro){ESC_PED=false;if(!erro){ESC_SUJO=false}if(m)aviso(m,null,null,erro?10000:6000);}
 let escTenta=0;
 async function publicaEscala(){if(escRun){agendaEscala();return}
  {const WS=[semanaDoDia(addDays(hojeIso(),-7)),semanaDoDia(escSem()),semanaDoDia(addDays(escSem(),7))].filter(Boolean).filter((x,i,a)=>a.findIndex(y=>y.w===x.w)===i); // semana atual e a próxima
@@ -1970,7 +1969,7 @@ async function publicaEscala(){if(escRun){agendaEscala();return}
   for(let i=0;i<muda.length;i+=400){const b=DB.batch();muda.slice(i,i+400).forEach(([m,o])=>b.set(DB.doc("escala/"+m),o));await b.commit(); // tudo de uma vez (mais rápido que uma gravação por pessoa)
    muda.slice(i,i+400).forEach(([m,,j])=>{ESC[m]=j;n++})}
   ESC.__sem=escSem();ESC.__dia=hojeIso();ESC.__v=ESCV;try{localStorage.setItem("progsem-esc",JSON.stringify(ESC))}catch(e){}
-  escFim(n?`Enviado para o celular do efetivo: ${n} ${n>1?"pessoas atualizadas":"pessoa atualizada"}.`:"O celular do efetivo já está com a última atualização.")}
+  escFim(n?`Enviado para o celular do efetivo: ${n} ${n>1?"pessoas atualizadas":"pessoa atualizada"}.`:"")}
  catch(e){console.warn("escala",e);escFim("Erro ao enviar para o celular do efetivo"+(e&&e.code==="permission-denied"?" (sem permissão).":". Tente de novo."),1)}
  finally{escRun=false}}
 const EHOJE=()=>hojeIso();
@@ -2130,7 +2129,7 @@ function renderDiaria(){garanteDia(DIA);
  {const s0=semanaDoDia(DIA);if(s0&&!semPronta(s0.w,true)){el.innerHTML=`<div class="card"><h3>Programação diária</h3><div class="empty">Carregando…</div></div>`;return}}
  const sd=semanaDoDia(DIA),dt=new Date(DIA+"T12:00:00"),dow=dt.getDay(),E=EFET();
  let top=`<div class="dtop"><button class="pb" type="button" data-d="-1" title="Dia anterior">◀</button><input type="date" id="dData" value="${DIA}"><button class="pb" type="button" data-d="1" title="Próximo dia">▶</button>${DIA!==hojeIso()?`<button class="pb" type="button" data-d="0">Hoje</button>`:""}
-  <div class="dinfo">${DSEMANA[dow].replace(/^./,c=>c.toUpperCase())}, ${ddmm(DIA)}/${DIA.slice(0,4)}<small>${sd?`Semana ${sd.w.n} · ${sd.w.rev||""}`:"Fora das semanas cadastradas"}${DIA===hojeIso()?" · hoje":""}</small></div>${sd&&sd.d<=6&&!RO?`<button class="pb" type="button" id="dCarga" title="Carregar efetivo">📋 Carregar efetivo</button>`:""}${FB&&!RO&&!PONTO?`<button class="pb dexp${ESC_SUJO?" sujo":""}" type="button" id="dEnv" title="Envia a última atualização para o celular do efetivo (só quando você clicar)">📲 Enviar para efetivo</button>`:""}${sd&&sd.d<=6?`<button class="pb pri dexp" type="button" id="dExp" title="Baixar a programação do dia em JPG ou PDF, ou enviar via WhatsApp">⬇ Exportar</button>`:""}</div>`;
+  <div class="dinfo">${DSEMANA[dow].replace(/^./,c=>c.toUpperCase())}, ${ddmm(DIA)}/${DIA.slice(0,4)}<small>${sd?`Semana ${sd.w.n} · ${sd.w.rev||""}`:"Fora das semanas cadastradas"}${DIA===hojeIso()?" · hoje":""}</small></div>${sd&&sd.d<=6&&!RO?`<button class="pb" type="button" id="dCarga" title="Carregar efetivo">📋 Carregar efetivo</button>`:""}${sd&&sd.d<=6?`<button class="pb pri dexp" type="button" id="dExp" title="Baixar a programação do dia em JPG ou PDF, ou enviar via WhatsApp">⬇ Exportar</button>`:""}</div>`;
  let corpo="",cont={};const COMPD=new Set(),COMPN={}; // compartilhados neste dia e em quantas frentes podem ir
  if(!sd)corpo=`<div class="card"><div class="empty">Não há programação semanal para este dia. Crie a semana na Programação semanal.</div></div>`;
  else if(sd.d>6)corpo=`<div class="card"><div class="empty">Domingo: sem programação.</div></div>`;
@@ -2211,8 +2210,7 @@ function tirar(id,uid){const sd=semanaDoDia(DIA);if(!sd||RO)return;const al=aloc
  el.addEventListener("drop",e=>{const z=e.target.closest("[data-zona]");if(!z||RO)return;e.preventDefault();z.classList.remove("alvo");
   try{const v=JSON.parse(e.dataTransfer.getData("text/plain"));if(v&&v.id)alocar(v.id,z.dataset.zona,v.de)}catch(err){}});
  el.addEventListener("click",e=>{const t=e.target;
-  if(t.closest("#dExp")){expComCompart();return}
-  if(t.closest("#dEnv")){enviarEfetivo();return}
+  if(t.closest("#dExp")){if(FB&&!RO&&!PONTO)enviarEfetivo();expComCompart();return} // exportar a diária também atualiza o celular do efetivo
   const tr=t.closest("[data-tira]");if(tr){tirar(tr.dataset.tira,tr.dataset.de);return}
   const vo=t.closest("[data-volta]");if(vo){voltaAus(vo.dataset.volta);return}
   const fx=t.closest("[data-ferx]");if(fx){tiraFerias(null,fx.dataset.ferx);return}
