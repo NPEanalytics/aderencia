@@ -1098,16 +1098,17 @@ function pie(vals,cols){
    Sem Firebase: ficam só neste aparelho, como antes. */
 let FOTOS={},fotoWeek=null,FOTOMSG="",fotoUnsub=null;const SUBINDO=new Set();
 const NUVEM=()=>FB&&!!DB&&!!FBU&&typeof DB.batch==="function";
-/* Fotos das atividades: durante a semana ficam no Firebase (todos veem). Quando os dias da semana acabam E alguém cria
-   uma semana mais nova, a semana "fecha": as fotos dela são apagadas do Firebase e ficam só no PC de quem as anexou. */
-const semFechada=ini=>!!ini&&addDays(ini,6)<hojeIso()&&(S.semanas.some(w=>w.ini>ini)||Object.keys((S.site&&S.site.semIdx)||{}).some(k=>k>ini));
+/* Fotos das atividades: ficam no Firebase (todos veem, sincronizado). 4 semanas depois que a semana acaba (e existindo
+   uma semana mais nova) as fotos dela saem do Firebase e ficam só no PC de quem as anexou (economia do plano gratuito). */
+const FOTO_DIAS=28; // fotos ficam no Firebase (todos veem) até 4 semanas depois que a semana acaba
+const semFechada=ini=>!!ini&&addDays(ini,6+FOTO_DIAS)<hojeIso()&&(S.semanas.some(w=>w.ini>ini)||Object.keys((S.site&&S.site.semIdx)||{}).some(k=>k>ini));
 const fotoNuvemSem=sem=>NUVEM()&&!semFechada(String(sem||"").replace(/^w/,""));
 let limpando=false;
 async function limpaFotosFechadas(){if(VIEWJSON||limpando||!NUVEM()||RO||PONTO||!S.site||!S.site.semIdx)return;limpando=true;
- try{const ix=S.site.semIdx;for(const ini of Object.keys(ix)){if(!ix[ini]||ix[ini].fl||!semFechada(ini))continue;
+ try{const ix=S.site.semIdx;for(const ini of Object.keys(ix)){if(!ix[ini]||ix[ini].fl2||!semFechada(ini))continue;
    const q=await DB.collection("fotos").where("semana","==","w"+ini).get();let b=DB.batch(),n=0;
    for(const d of q.docs){b.delete(d.ref);b.delete(DB.doc("fotosData/"+d.id));if((n+=2)>=400){await b.commit();b=DB.batch();n=0}}if(n)await b.commit();
-   ix[ini].fl=1;save()}}
+   ix[ini].fl2=1;save()}}
  catch(e){console.warn("limpeza de fotos",e)}finally{limpando=false}}
 let _idb=null;
 const idb=()=>_idb||(_idb=new Promise((ok,ko)=>{try{const r=indexedDB.open("progsem-fotos",1);
@@ -1148,8 +1149,11 @@ async function subirFoto(v){const dn=await paraNuvem(v.data);if(!dn)throw new Er
  b.set(DB.doc("fotos/"+v.id),{id:v.id,semana:v.semana,pagina:v.pagina,k:v.k,em:v.em||Date.now(),nome:v.nome||"",thumb:v.thumb||""});await b.commit()}
 /* fotos que só existiam neste aparelho (de antes) sobem sozinhas para todos verem */
 async function migrarFotos(sem,ids){let loc=[];try{loc=await fotosDaSemana(sem)}catch(e){return}
- const fal=loc.filter(v=>!v.nuvem&&!ids.has(v.id)&&!SUBINDO.has(v.id)&&v.data);if(!fal.length)return;let n=0;
- for(const v of fal){SUBINDO.add(v.id);try{await subirFoto(v);v.nuvem=true;await idbReq("readwrite",st=>st.put(v));n++}catch(e){if(e&&e.code==="permission-denied")break}finally{SUBINDO.delete(v.id)}}
+ // semana cujas fotos foram tiradas do Firebase pela regra antiga (fechou): este aparelho devolve uma vez as que guardou
+ const ix=semIdx()[String(sem).replace(/^w/,"")],kv="progsem-fotovolta-"+sem;let volta=false;try{volta=!!(ix&&ix.fl&&!localStorage.getItem(kv))}catch(e){}
+ const fal=loc.filter(v=>(volta||!v.nuvem)&&!ids.has(v.id)&&!SUBINDO.has(v.id)&&v.data);let n=0,ok=true;
+ for(const v of fal){SUBINDO.add(v.id);try{await subirFoto(v);v.nuvem=true;await idbReq("readwrite",st=>st.put(v));n++}catch(e){ok=false;if(e&&e.code==="permission-denied")break}finally{SUBINDO.delete(v.id)}}
+ if(volta&&ok)try{localStorage.setItem(kv,"1")}catch(e){}
  if(n)setST(`${n} foto${n>1?"s":""} deste aparelho enviada${n>1?"s":""} para todos verem`)}
 /* registro completo (com a foto inteira): primeiro a cópia local, senão busca no banco e guarda a cópia */
 async function fotoReg(id){let v=null;try{v=await idbReq("readonly",st=>st.get(id))}catch(e){}
@@ -3003,7 +3007,7 @@ function semQuero(){const D=new Set();if(!FB||!FBU||DENIED||VIEWJSON||!DB)return
  if(S.semanas.length){
   if(PONTO||VIEW==="diaria"){const sd=semanaDoDia(DIA);if(sd&&!SP.old[wid(sd.w)]){D.add(wid(sd.w));if(!PONTO)aba(sd.w,progDe(sd.w))}}
   else if(VIEW==="home"){const sd=semanaDoDia(hojeIso());if(sd&&!SP.old[wid(sd.w)]){D.add(wid(sd.w));aba(sd.w,progDe(sd.w))}} // Início: só o dia de hoje
-  else if(VIEW!=="mensal"){const w=W(),p=w.pages[curIdx()];aba(w,p);if(p&&p.tipo==="aderencia")aba(w,progDe(w))}
+  else if(VIEW!=="mensal"){const w=W(),p=w.pages[curIdx()];aba(w,p);if(p&&p.tipo==="aderencia")aba(w,progDe(w));if(p&&p.tipo==="programacao")w.pages.forEach(q=>{if(q.tipo==="aderencia")aba(w,q)})} // programação: a coluna Disciplina usa as seções das aderências
   if($("pSla").classList.contains("open"))S.semanas.forEach(w=>{aba(w,progDe(w));w.pages.forEach(p=>{if(p.tipo==="aderencia")aba(w,p)})})}
  SP.tmp.forEach(k=>D.add(k));
  return D}
