@@ -1257,6 +1257,9 @@ function seloX(s,x,y,cor,sz=18){const f=FX(700,sz),w=twx(s,f)+26,h=sz+14;cx.fill
 function quebra(t,w,f){const out=[];String(t).split("\n").forEach(par=>{let l="";par.split(/\s+/).forEach(p=>{const tt=l?l+" "+p:p;if(twx(tt,f)<=w)l=tt;else{if(l)out.push(l);l=twx(p,f)<=w?p:corta(p,w,f)}});out.push(l)});return out}
 function cartao(x,y,w,h,titulo,dir){sombra(10,3,.07);cx.fillStyle="#fff";rrx(x,y,w,h,14);cx.fill();semS();
  if(titulo)tx(titulo,x+20,y+36,FX(600,22,1),CK.muted);
+ if(Array.isArray(dir)){ // selos coloridos no canto (ex.: NPE azul · Vale verde, como os botões da aderência)
+  const fp=FX(700,16),ws=dir.map(d=>twx(d.t,fp)+20);let xr=x+w-20;
+  dir.map((d,i)=>[d,ws[i]]).reverse().forEach(([d,wd])=>{xr-=wd;cx.fillStyle=d.c;rrx(xr,y+15,wd,28,7);cx.fill();tx(d.t,xr+wd/2,y+35,fp,"#fff","center");xr-=8});return 0}
  if(dir){const fd=FX(600,18);if(twx(titulo||"",FX(600,22,1))+twx(dir,fd)+56<=w){tx(dir,x+w-20,y+36,fd,CK.ink,"right");return 0}tx(dir,x+20,y+62,fd,CK.ink);return 26}return 0}
 function gaugeX(x,y,w,h,M){
  const r=Math.min(w*.4,h*.52),cxg=x+w/2,cyg=y+r+24;let a0=Math.PI;
@@ -1303,7 +1306,7 @@ async function expDesenhar(){
  const grpU=a=>{const m=new Map();a.forEach(i=>{const k=i.r.uid||i.r.desc;if(!m.has(k))m.set(k,{r:i.r,its:[]});m.get(k).its.push(i)});return[...m.values()]};
  const nomeN=r=>(r.desc||"(sem descrição)")+(r.ativo&&r.ativo.trim()&&r.ativo!=="-"&&r.ativo.trim().toUpperCase()!==(r.desc||"").trim().toUpperCase()?" · Ativo "+r.ativo.trim():"")+(r.nota&&r.nota!=="-"?" · "+r.nota:"");
  const LE=grpU(L.filter(i=>st(i.k).feito===true)).map(g=>({t:nomeN(g.r),sub:[{t:g.its.map(i=>i.dt).join(" · "),b:1,c:CK.green}]}));
- const LN=grpU(L.filter(i=>st(i.k).feito===false)).map(g=>({t:nomeN(g.r),sub:g.its.map(i=>{const s=st(i.k),r=s.resp==="NPE"||s.resp==="VALE"?s.resp:"";return{t:`${i.dt} · ${r==="NPE"?"NPE":r==="VALE"?"Vale":"sem responsável"} · ${s.motivo||"motivo não informado"}`,r,t2:`${i.dt} · ${String(s.motivo||"motivo não informado").replace(/\s+/g," ")}`}})}));
+ const LN=grpU(L.filter(i=>st(i.k).feito===false)).map(g=>({t:nomeN(g.r),sub:g.its.map(i=>{const s=st(i.k),r=s.resp==="NPE"||s.resp==="VALE"?s.resp:"";return{t:`${i.dt} · ${r==="NPE"?"NPE":r==="VALE"?"Vale":"sem responsável"} · ${s.motivo||"motivo não informado"}`}})}));
  const LX=[...grpU(XA).map(g=>({t:nomeN(g.r),sub:[{t:g.its.map(i=>`${i.dt} ${xs(i.k)===true?"✓":xs(i.k)===false?"✗":"?"}`).join(" · "),b:1,c:CK.teal}]})),...p.extrasItens.map(t=>({t}))];
  const npe=L.filter(i=>st(i.k).feito===false&&st(i.k).resp==="NPE").length,vale=L.filter(i=>st(i.k).feito===false&&st(i.k).resp==="VALE").length;
  // medidas
@@ -1355,7 +1358,7 @@ async function expDesenhar(){
  for(let r=1;r<rows;r++)BRK.push(y+60+r*(chh+cg)-cg/2);
  y+=fotoH+16;BRK.push(y-8);assina(y);
  // direita: listas
- [["EXECUTADAS",LE,String(M.exN)],["NÃO EXECUTADAS",LN,`NPE ${npe} · Vale ${vale}`],["OPORTUNIDADES / EXTRA",LX,String(M.extN)]].forEach(([t,it,d],i)=>{const x=RX+i*(lw+16),o=cartao(x,y,lw,listH,t,d);
+ [["EXECUTADAS",LE,String(M.exN)],["NÃO EXECUTADAS",LN,[{t:`NPE ${npe}`,c:"#324587"},{t:`Vale ${vale}`,c:"#007e7a"}]],["OPORTUNIDADES / EXTRA",LX,String(M.extN)]].forEach(([t,it,d],i)=>{const x=RX+i*(lw+16),o=cartao(x,y,lw,listH,t,d);
   if(it.length)listaX(x+20,y+58+o,lw-40,it,17,22);else tx("Nenhuma.",x+20,y+80+o,FX(400,17),CK.muted)});
 
  // rodapé
