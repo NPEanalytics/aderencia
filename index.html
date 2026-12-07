@@ -1828,14 +1828,13 @@ async function baseCarrega(){
  }catch(e){console.warn("base",e)}
  rerender()}
 /* Celular (sem login): busca só o rosto de quem aparece na tela, pela matrícula (rostos/{matrícula}, só leitura individual). */
-const ROSTO_TENT=new Set();
+const ROSTO_TENT=new Map(); // matrícula → versão da foto já buscada
 function efvRostos(o){
  if(!(FB&&DB)||!o)return;
- const ms=new Set([String(o.mat||"")]);
- (function w(x){if(!x||typeof x!=="object")return;if(typeof x.m==="string"&&typeof x.n==="string")ms.add(x.m);Object.values(x).forEach(w)})(o.dias);
- const falta=[...ms].map(m=>m.replace(/^0+/,"")).filter(m=>m&&/^\d+$/.test(m)&&!(m in ROSTOS)&&!ROSTO_TENT.has(m));
+ const ms=new Map([[String(o.mat||""),o.fv||""]]); // matrícula → versão da foto (foto trocada no PC: busca de novo)
+ (function w(x){if(!x||typeof x!=="object")return;if(typeof x.m==="string"&&typeof x.n==="string")ms.set(x.m,x.fv||"");Object.values(x).forEach(w)})(o.dias);
+ const falta=[...ms].map(([m,v])=>[m.replace(/^0+/,""),v]).filter(([m,v])=>m&&/^\d+$/.test(m)&&!(ROSTO_TENT.get(m)===v)).map(([m,v])=>(ROSTO_TENT.set(m,v),m));
  if(!falta.length)return;
- falta.forEach(m=>ROSTO_TENT.add(m));
  let novo=false;
  Promise.all(falta.map(m=>DB.doc("rostos/"+m).get().then(d=>{if(d.exists&&rostoOk(d.data().img)){ROSTOS[m]=d.data().img;novo=true}}).catch(()=>{}))).then(()=>{if(novo)efvRender()})}
 const semAc=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
@@ -1887,7 +1886,8 @@ function usarAnterior(uid){const sd=semanaDoDia(DIA);if(!sd||RO||sd.d>6)return;c
    No celular a pessoa digita a matrícula e lê só o próprio documento (as regras deixam ler um por vez, sem listar). */
 const matN=m=>String(m||"").replace(/\D/g,"").replace(/^0+/,"");
 // escalação completa do dia (todas as atividades com gente), para o celular mostrar as cartinhas de todos
-const pesQ=(q,eu)=>({n:q.nome||"",c:q.cargo?cargoBase(q.cargo):"",m:matN(q.mat)||matN(matPorNome(q.nome)),e:eqNome(eqPes(q)),...(eu?{eu:1}:{})});
+const fotoV=q=>q&&q.foto&&rostoOk(q.foto)?escH(q.foto).slice(0,8):""; // versão da foto do cadastro: muda quando a foto é trocada, e o celular busca de novo
+const pesQ=(q,eu)=>({n:q.nome||"",c:q.cargo?cargoBase(q.cargo):"",m:matN(q.mat)||matN(matPorNome(q.nome)),e:eqNome(eqPes(q)),...(fotoV(q)?{fv:fotoV(q)}:{}),...(eu?{eu:1}:{})});
 function linhaDia(iso){const sd=semanaDoDia(iso);if(!sd||sd.d>6)return null;const E=EFET(),al=alocDia(sd.w,sd.d,false),pr=sd.w.pages.find(q=>q.tipo==="programacao"),out=[];
  if(pr)pr.secoes.filter(secDiaria).forEach(sc=>sc.linhas.forEach(r=>{const ids=(al[r.uid]||[]).filter(x=>E.some(q=>q.id===x));if(!ids.length)return;
   out.push({u:r.uid,sec:sc.nome||"",desc:r.desc||"",ativo:r.ativo&&r.ativo!=="-"?r.ativo:"",local:r.site||"",eq:ids.map(x=>pesQ(E.find(q=>q.id===x)))})}));
@@ -1903,7 +1903,7 @@ function escalaDe(p,cache){const E=EFET(),hj=hojeIso(),dias={};cache=cache||{};
    atv.push({sec:sc.nome||"",desc:r.desc||"",ativo:r.ativo&&r.ativo!=="-"?r.ativo:"",nota:r.nota&&r.nota!=="-"?r.nota:"",local:r.site||"",lider:r.lider||"",txt:tx[r.uid]||"",
     u:r.uid,equipe:ids.map(x=>E.find(q=>q.id===x)).filter(Boolean).map(q=>pesQ(q,q.id===p.id))})}));
   if(atv.length)dias[iso]={st:"",atv}}
- return {sab:SAB?1:0,dom:DOMG?1:0,mat:matN(p.mat),nome:p.nome||"",cargo:p.cargo?cargoBase(p.cargo):"",eq:eqNome(eqPes(p)),dias}}
+ return {sab:SAB?1:0,dom:DOMG?1:0,...(fotoV(p)?{fv:fotoV(p)}:{}),mat:matN(p.mat),nome:p.nome||"",cargo:p.cargo?cargoBase(p.cargo):"",eq:eqNome(eqPes(p)),dias}}
 const ESC={};let escT=null,escRun=false,escAviso=false;
 // só o navegador de quem editou publica (chamado depois de cada gravação própria), e só as pessoas cuja escala mudou
 function agendaEscala(){if(VIEWJSON||PONTO||!FB||!FBU||RO||DENIED||!DB)return;clearTimeout(escT);escT=setTimeout(publicaEscala,1200)}
@@ -1923,6 +1923,10 @@ async function publicaEscala(){if(escRun){agendaEscala();return}
  escRun=true;let n=0,tot=0;const cache={},muda=[];
  try{for(const p of EFET()){const m=matN(p.mat)||matN(matPorNome(p.nome));if(!m)continue;tot++;const o=escalaDe(p,cache);o.mat=m;const j=escH(JSON.stringify(o));if(ESC[m]===j)continue;
    o.gerado=Date.now();muda.push([m,o,j])}
+  // (antes da escala, para o celular já achar a foto nova) foto trocada no cadastro (✎ Editar): vai também para rostos/{matrícula}, que é de onde o celular lê as fotos (só quando a foto mudou)
+  {const fr=[];EFET().forEach(p=>{const m=matN(p.mat)||matN(matPorNome(p.nome));if(!m||!p.foto||!rostoOk(p.foto))return;const h=escH(p.foto);if(ESC["r:"+m]!==h)fr.push([m,p.foto,h])});
+   for(let i=0;i<fr.length;i+=200){const b=DB.batch();fr.slice(i,i+200).forEach(([m,img])=>b.set(DB.doc("rostos/"+m),{img}));
+    try{await b.commit();fr.slice(i,i+200).forEach(([m,img,h])=>{ESC["r:"+m]=h;ROSTOS[m]=img})}catch(e){console.warn("rostos",e);break}}}
   for(let i=0;i<muda.length;i+=400){const b=DB.batch();muda.slice(i,i+400).forEach(([m,o])=>b.set(DB.doc("escala/"+m),o));await b.commit(); // tudo de uma vez (mais rápido que uma gravação por pessoa)
    muda.slice(i,i+400).forEach(([m,,j])=>{ESC[m]=j;n++})}
   ESC.__sem=escSem();try{localStorage.setItem("progsem-esc",JSON.stringify(ESC))}catch(e){}
