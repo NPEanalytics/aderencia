@@ -272,7 +272,7 @@ header{background:var(--head);color:#fff}
 .dausc{border-left:2px solid var(--line);padding:0 0 0 10px;align-self:stretch;min-height:200px;display:flex;flex-direction:column}
 .daush{font:700 12px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:#b23b3b;text-align:center;padding:2px 0 0}.daush small{background:#fdf1f1;border:1px solid #e5b4b4;border-radius:999px;padding:0 6px;margin-left:3px}
 .dauz{flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 2px 10px;border:2px dashed #e5b4b4;border-radius:8px;background:#fdf6f6;margin-top:6px;max-height:calc(100vh - 250px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;box-sizing:border-box;min-width:0}
-.dauz .pes.fig{flex:0 0 auto;width:104px;max-width:100%}.dside .pes.fig{zoom:.7} /* cartinhas do efetivo a 70% */
+.dauz .pes.fig{flex:0 0 auto;width:104px;max-width:100%}.dside .pes.fig,.dzone .chip.fig{zoom:.7} /* cartinhas do efetivo e das atividades a 70% */
 .dauz.alvo,.dauz.pode{border-color:#c0392b;background:#fbe9e7}
 .dauv{color:#b26a6a;font-size:12px;text-align:center;padding:30px 4px;line-height:1.3}
 .pcol{min-width:0;display:flex;flex-direction:column;gap:8px;max-height:430px;overflow-y:auto;background:var(--bg);border-radius:8px;padding:0 6px 6px}
@@ -3526,11 +3526,20 @@ if("serviceWorker" in navigator)addEventListener("load",async()=>{
 #natalNeve{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:145}
 .nt-hat{position:absolute;pointer-events:none;z-index:3;transform-origin:70% 85%;transform:rotate(-16deg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 /* cordão de luzes embaixo das barras azuis */
-header,.pt-top{position:relative}
-header::after,.pt-top::after,.efv-top::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:12px;pointer-events:none;z-index:4;
- background:radial-gradient(circle at 50% 70%,#ff4d4d 0 3.2px,transparent 3.8px) 0 0/48px 12px repeat-x,radial-gradient(circle at 50% 70%,#ffd84d 0 3.2px,transparent 3.8px) 12px 0/48px 12px repeat-x,radial-gradient(circle at 50% 70%,#4dd97a 0 3.2px,transparent 3.8px) 24px 0/48px 12px repeat-x,radial-gradient(circle at 50% 70%,#5cb8ff 0 3.2px,transparent 3.8px) 36px 0/48px 12px repeat-x,linear-gradient(#1c5c2e,#1c5c2e) 0 2px/100% 1.5px no-repeat;
- animation:ntPisca 1.6s steps(2,jump-none) infinite}
-@keyframes ntPisca{0%{filter:brightness(1.15) saturate(1.2)}100%{filter:brightness(.7) saturate(.8)}}
+header,.pt-top{position:relative;overflow:visible}
+/* cordão de luzes (lâmpadas penduradas num fio, acendendo devagar) */
+.nt-luz{position:absolute;left:0;bottom:-15px;height:20px;width:100%;pointer-events:none;z-index:4;overflow:visible}
+.nt-luz .b{animation:ntLuz 2.6s ease-in-out infinite}.nt-luz .g1 .b{animation-delay:-.9s}.nt-luz .g2 .b{animation-delay:-1.7s}
+.nt-luz .h{animation:ntHalo 2.6s ease-in-out infinite}.nt-luz .g1 .h{animation-delay:-.9s}.nt-luz .g2 .h{animation-delay:-1.7s}
+@keyframes ntLuz{0%,100%{opacity:1}50%{opacity:.55}}@keyframes ntHalo{0%,100%{opacity:.75}50%{opacity:.1}}
+/* trenó com as renas cruzando a barra de cima */
+header>.wrap{position:relative;z-index:2}.pt-top>*:not(.nt-luz):not(.nt-treno):not(.nt-hat){position:relative;z-index:2}
+.nt-treno{position:absolute;top:50%;left:0;height:40px;margin-top:-22px;pointer-events:none;z-index:1;opacity:.95;animation:ntVoa 32s linear infinite;will-change:transform}
+.nt-treno svg{height:100%;width:auto;display:block;animation:ntBob 1.4s ease-in-out infinite alternate}
+@keyframes ntVoa{0%{transform:translateX(-360px)}55%{transform:translateX(calc(100vw + 40px))}100%{transform:translateX(calc(100vw + 40px))}}
+@keyframes ntBob{from{transform:translateY(-3px) rotate(-2deg)}to{transform:translateY(3px) rotate(1deg)}}
+.nt-treno .pe{transform-box:fill-box;transform-origin:0 0;animation:ntGalope .5s ease-in-out infinite alternate}.nt-treno .pt{transform-box:fill-box;transform-origin:100% 0;animation:ntGalope .5s ease-in-out infinite alternate-reverse}
+@keyframes ntGalope{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
 /* início: faixa de boas festas e neve no chão da coluna azul */
 .hlogo{overflow:hidden}
 .hlogo::after{content:"🎄 Boas festas! 🎁";font:600 15px var(--disp,inherit);letter-spacing:.06em;color:#fff;background:linear-gradient(90deg,#a3192b,#c62d3e);padding:6px 16px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
@@ -3540,8 +3549,8 @@ header::after,.pt-top::after,.efv-top::after{content:"";position:absolute;left:0
 .dact,.card{border-top:3px solid #c62d3e}.dact:nth-child(even){border-top-color:#1f8a4c}
 .pt-box{border-top-color:#c62d3e!important}.pt-box+.pt-box{border-top-color:#1f8a4c!important}
 .lg-logo{position:relative}
-@media (prefers-reduced-motion:reduce){header::after,.pt-top::after,.efv-top::after{animation:none}}
-@media print{#natalNeve,.nt-hat{display:none!important}}
+@media (prefers-reduced-motion:reduce){.nt-luz .b,.nt-luz .h,.nt-treno,.nt-treno svg,.nt-treno .pe,.nt-treno .pt{animation:none}.nt-treno{display:none}}
+@media print{#natalNeve,.nt-hat,.nt-luz,.nt-treno{display:none!important}}
 </style>
 <script id="natalJs">
 (function(){
@@ -3557,6 +3566,25 @@ header::after,.pt-top::after,.efv-top::after{content:"";position:absolute;left:0
   hat.style.left=(r.left-pr.left+par.scrollLeft-w*.28)+"px";hat.style.top=Math.max(-(r.top),r.top-pr.top+par.scrollTop-w*.5)+"px"}
  function acha(){document.querySelectorAll('img[src$="npelogob.png"]').forEach(function(img){if(img.closest("#npeSplash"))return;if(!vistos.has(img)){vistos.add(img);if(ro)ro.observe(img)}poe(img)})}
  addEventListener("resize",acha);new MutationObserver(function(){clearTimeout(acha.t);acha.t=setTimeout(acha,150)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class"]});acha();setTimeout(acha,1800);
+ // cordão de luzes: fio com curvas e lâmpadas penduradas, desenhado na largura de cada barra azul
+ var NS="http://www.w3.org/2000/svg",CORES=[["#ff3b3b","#ffb3b3"],["#ffcc33","#fff0b3"],["#2fd36b","#b8f5cf"],["#3aa7ff","#bfe3ff"],["#ff5ad1","#ffc2ef"]];
+ function luzes(bar){var w=bar.clientWidth;if(!w)return;var sv=bar.__luz;if(sv&&sv.__w===w)return;
+  if(!sv){sv=document.createElementNS(NS,"svg");sv.setAttribute("class","nt-luz");sv.setAttribute("aria-hidden","true");bar.appendChild(sv);bar.__luz=sv}
+  sv.__w=w;sv.setAttribute("viewBox","0 0 "+w+" 20");sv.setAttribute("preserveAspectRatio","none");
+  var P=44,n=Math.ceil(w/P)+1,fio="M0 3",h="";for(var i=0;i<n;i++)fio+=" Q"+(i*P+P/2)+" 10 "+((i+1)*P)+" 3";
+  for(i=0;i<n;i++){var x=i*P+P/2,y=6.5,c=CORES[i%CORES.length],rot=(i%2?8:-8);
+   h+='<g class="g'+(i%3)+'" transform="translate('+x+' '+y+') rotate('+rot+')"><circle class="h" cx="0" cy="8" r="7" fill="'+c[0]+'" opacity=".6" filter="url(#ntBlur)"/><rect x="-2" y="0" width="4" height="3.4" rx="1" fill="#2c4a33"/><path class="b" d="M0 3 C4 3.8 4.6 9 0 13 C-4.6 9 -4 3.8 0 3 Z" fill="'+c[0]+'"/><ellipse cx="-1.2" cy="6.6" rx="1" ry="2" fill="'+c[1]+'" opacity=".85"/></g>'}
+  sv.innerHTML='<defs><filter id="ntBlur" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.2"/></filter></defs><path d="'+fio+'" fill="none" stroke="#1d3b26" stroke-width="1.4"/>'+h}
+ // trenó do Papai Noel com as renas atravessando a barra de cima
+ var RENA=function(x,nariz){return '<g transform="translate('+x+' 0)"><path class="pt" d="M8 21 l-7 3 M10 22 l-6 6" stroke="#6b4423" stroke-width="2" stroke-linecap="round"/><ellipse cx="16" cy="18" rx="11" ry="5.2" fill="#8a5a2b"/><path d="M25 16 Q29 12 31 7" stroke="#8a5a2b" stroke-width="4.5" stroke-linecap="round" fill="none"/><ellipse cx="33.5" cy="6.5" rx="4.3" ry="2.8" fill="#8a5a2b"/><path d="M31 4.5 l-2 -4 M30 2 l-3 -.5 M33 4.2 l1.5 -4 M34 2 l3 -.8" stroke="#e8d3a8" stroke-width="1.3" stroke-linecap="round"/><circle cx="33" cy="5.6" r=".8" fill="#222"/>'+(nariz?'<circle cx="38" cy="7" r="1.9" fill="#ff2a2a"/><circle cx="38" cy="7" r="3.6" fill="#ff2a2a" opacity=".35"/>':'<circle cx="37.6" cy="7" r="1" fill="#3a2414"/>')+'<path class="pe" d="M23 21 l6 3 l2 -1 M21 22 l5 6" stroke="#6b4423" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M5 16 l-3 -2" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12 14.5 Q18 17 23 14.5" stroke="#c9302c" stroke-width="1.6" fill="none"/></g>'};
+ var TRENO='<svg viewBox="0 0 250 36" xmlns="http://www.w3.org/2000/svg"><path d="M60 22 Q90 15 121 17 M60 22 Q130 22 160 17 M100 18 Q150 10 200 16" stroke="#e9c46a" stroke-width="1" fill="none" opacity=".9"/>'
+  +'<g><path d="M6 33 L52 33 Q60 33 60 26" stroke="#e9c46a" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M14 33 v-5 M44 33 v-5" stroke="#e9c46a" stroke-width="1.6"/><ellipse cx="20" cy="12" rx="9" ry="8" fill="#6d4b2b"/><path d="M14 8 Q20 2 26 8" stroke="#2f8f4e" stroke-width="2" fill="none"/><path d="M6 14 L44 14 Q52 14 54 8 L58 8 Q60 28 42 28 L14 28 Q6 28 6 14 Z" fill="#c62d3e"/><path d="M8 18 L52 18" stroke="#e9c46a" stroke-width="1.2"/>'
+  +'<circle cx="35" cy="8" r="7" fill="#d42a35"/><circle cx="40" cy="1.5" r="4" fill="#f5c9a8"/><path d="M36.5 3 Q40 9 43.5 3 Q41 6.5 36.5 3 Z" fill="#fff"/><path d="M36 0 Q39 -6 45 -3 L44 0 Z" fill="#d42a35"/><circle cx="45.5" cy="-3" r="1.6" fill="#fff"/><rect x="35.5" y="-.4" width="9" height="2" rx="1" fill="#fff"/></g>'
+  +RENA(118,0)+RENA(162,0)+RENA(206,1)+'</svg>';
+ function treno(bar){if(bar.__treno||matchMedia("(prefers-reduced-motion: reduce)").matches)return;var t=document.createElement("div");t.className="nt-treno";t.setAttribute("aria-hidden","true");t.innerHTML=TRENO;bar.insertBefore(t,bar.firstChild);bar.__treno=t}
+ function barras(){document.querySelectorAll("header,.pt-top,.efv-top").forEach(function(b){luzes(b)});document.querySelectorAll("header,.pt-top").forEach(treno)}
+ addEventListener("resize",function(){clearTimeout(barras.t);barras.t=setTimeout(barras,120)});barras();setTimeout(barras,1500);setTimeout(barras,4000);
+ new MutationObserver(function(){clearTimeout(barras.m);barras.m=setTimeout(barras,300)}).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
  // neve caindo (leve: pausa com a aba escondida; sem animação para quem pediu menos movimento)
  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  var c=document.createElement("canvas");c.id="natalNeve";c.setAttribute("aria-hidden","true");document.body.appendChild(c);var g=c.getContext("2d"),W=0,H=0,D=1,F=[];
