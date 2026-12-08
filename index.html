@@ -3540,25 +3540,6 @@ header>.wrap{position:relative;z-index:2}.pt-top>*:not(.nt-luz):not(.nt-treno):n
 @keyframes ntBob{from{transform:translateY(-3px) rotate(-2deg)}to{transform:translateY(3px) rotate(1deg)}}
 .nt-treno .pe{transform-box:fill-box;transform-origin:0 0;animation:ntGalope .5s ease-in-out infinite alternate}.nt-treno .pt{transform-box:fill-box;transform-origin:100% 0;animation:ntGalope .5s ease-in-out infinite alternate-reverse}
 @keyframes ntGalope{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
-/* Início: na coluna azul o trenó passa maior, subindo em curva com um rastro de estrelas */
-.hlogo>*:not(.nt-treno):not(.nt-hat):not(.hmenu){position:relative;z-index:2}.hlogo>.hmenu{z-index:3}
-/* no Início o trenó atravessa a tela toda (por cima de tudo, sem bloquear cliques) */
-.nt-ceu{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:140;display:none}body.vhome .nt-ceu{display:block}
-.nt-ceu .nt-treno{top:0;left:0;height:104px;margin:0;opacity:1;animation:ntVoaV 36s linear infinite}
-/* neve na frente do trenó (cobre os esquis quando ele atola) e nuvem de neve enquanto tenta sair */
-.nt-ceu::after{content:"";position:absolute;left:0;bottom:0;width:var(--hw,390px);height:26px;background:radial-gradient(ellipse 60% 100% at 50% 100%,#f4f7ff 0 70%,transparent 72%) 30px 100%/90px 26px repeat-x,linear-gradient(#f4f7ff,#f4f7ff) 0 100%/100% 8px no-repeat;z-index:2}
-.nt-puff{position:absolute;left:-10px;bottom:-14px;width:230px;height:46px;opacity:0;pointer-events:none;
- background:radial-gradient(circle at 15% 70%,#fff 0 9px,transparent 10px),radial-gradient(circle at 32% 55%,#fff 0 12px,transparent 13px),radial-gradient(circle at 52% 72%,#fff 0 10px,transparent 11px),radial-gradient(circle at 70% 50%,#fff 0 8px,transparent 9px),radial-gradient(circle at 86% 70%,#fff 0 7px,transparent 8px);
- filter:drop-shadow(0 0 3px rgba(160,180,220,.8));animation:ntPuff 36s linear infinite}
-@keyframes ntPuff{0%,13%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1)}17%{opacity:.6;transform:scale(1.15) translateY(-4px)}19%{opacity:1;transform:scale(.95)}21%{opacity:.6;transform:scale(1.2) translateY(-5px)}23%{opacity:1;transform:scale(1)}26%{opacity:.9;transform:scale(1.3) translateY(-8px)}30%{opacity:0;transform:scale(1.6) translateY(-16px)}100%{opacity:0}}
-.nt-ceu .nt-treno svg{animation-duration:1.1s}
-@keyframes ntVoaV{0%{transform:translate(-740px,50vh) rotate(10deg) scale(.9)}12%{transform:translate(18px,calc(100vh - 121px)) rotate(2deg) scale(1)}14%{transform:translate(26px,calc(100vh - 112px)) rotate(-1deg) scale(1)}15%{transform:translate(24px,calc(100vh - 114px)) rotate(3deg) scale(1)}16%{transform:translate(32px,calc(100vh - 111px)) rotate(-3deg) scale(1)}17%{transform:translate(24px,calc(100vh - 114px)) rotate(3deg) scale(1)}18%{transform:translate(32px,calc(100vh - 111px)) rotate(-3deg) scale(1)}19%{transform:translate(24px,calc(100vh - 114px)) rotate(3deg) scale(1)}20%{transform:translate(32px,calc(100vh - 111px)) rotate(-3deg) scale(1)}21%{transform:translate(24px,calc(100vh - 114px)) rotate(3deg) scale(1)}22%{transform:translate(32px,calc(100vh - 111px)) rotate(-3deg) scale(1)}23%{transform:translate(24px,calc(100vh - 114px)) rotate(3deg) scale(1)}24%{transform:translate(32px,calc(100vh - 111px)) rotate(-3deg) scale(1)}25%{transform:translate(24px,calc(100vh - 114px)) rotate(3deg) scale(1)}27%{transform:translate(34px,calc(100vh - 116px)) rotate(4deg) scale(1)}30%{transform:translate(60px,calc(100vh - 170px)) rotate(-12deg) scale(1)}49.99%{transform:translate(calc(100vw + 4px),6vh) rotate(-16deg) scale(.85)}50%{transform:translate(calc(100vw + 4px),6vh) rotate(16deg) scale(-.85,.85)}75%{transform:translate(calc(50vw - 360px),40vh) rotate(9deg) scale(-1,1)}99.99%{transform:translate(-740px,50vh) rotate(-10deg) scale(-.9,.9)}100%{transform:translate(-740px,50vh) rotate(10deg) scale(.9)}} /* desce, atola na neve do canto, se solta e sobe; depois volta pelo outro lado */
-.nt-rastro{display:none}
-.nt-ceu .nt-rastro{display:block;position:absolute;right:100%;top:46%;width:300px;height:16px;margin-right:-6px;pointer-events:none;
- background:radial-gradient(circle,#fff6c9 0 1.3px,transparent 1.9px) 0 0/13px 6px,radial-gradient(circle,#ffd65c 0 1.6px,transparent 2.3px) 6px 6px/17px 6px;
- -webkit-mask:linear-gradient(90deg,transparent,#000 85%);mask:linear-gradient(90deg,transparent,#000 85%);animation:ntBrilho .6s linear infinite,ntRastroV 36s linear infinite}
-@keyframes ntRastroV{0%,11%{opacity:1}12.5%,28%{opacity:0}31%,100%{opacity:1}} /* sem rastro enquanto está atolado */
-@keyframes ntBrilho{from{background-position:0 0,6px 6px}to{background-position:-13px 0,-11px 6px}}
 /* início: faixa de boas festas e neve no chão da coluna azul */
 .hlogo{overflow:hidden}
 .hlogo::after{content:"🎄 Boas festas! 🎁";font:600 15px var(--disp,inherit);letter-spacing:.06em;color:#fff;background:linear-gradient(90deg,#a3192b,#c62d3e);padding:6px 16px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
@@ -3568,7 +3549,7 @@ header>.wrap{position:relative;z-index:2}.pt-top>*:not(.nt-luz):not(.nt-treno):n
 .dact,.card{border-top:3px solid #c62d3e}.dact:nth-child(even){border-top-color:#1f8a4c}
 .pt-box{border-top-color:#c62d3e!important}.pt-box+.pt-box{border-top-color:#1f8a4c!important}
 .lg-logo{position:relative}
-@media (prefers-reduced-motion:reduce){.nt-luz .b,.nt-luz .h,.nt-rastro,.nt-puff,.nt-treno,.nt-treno svg,.nt-treno .pe,.nt-treno .pt{animation:none}.nt-treno{display:none}}
+@media (prefers-reduced-motion:reduce){.nt-luz .b,.nt-luz .h,.nt-treno,.nt-treno svg,.nt-treno .pe,.nt-treno .pt{animation:none}.nt-treno{display:none}}
 @media print{#natalNeve,.nt-hat,.nt-luz,.nt-treno{display:none!important}}
 </style>
 <script id="natalJs">
@@ -3600,9 +3581,8 @@ header>.wrap{position:relative;z-index:2}.pt-top>*:not(.nt-luz):not(.nt-treno):n
   +'<g><path d="M6 33 L52 33 Q60 33 60 26" stroke="#e9c46a" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M14 33 v-5 M44 33 v-5" stroke="#e9c46a" stroke-width="1.6"/><ellipse cx="20" cy="12" rx="9" ry="8" fill="#6d4b2b"/><path d="M14 8 Q20 2 26 8" stroke="#2f8f4e" stroke-width="2" fill="none"/><path d="M6 14 L44 14 Q52 14 54 8 L58 8 Q60 28 42 28 L14 28 Q6 28 6 14 Z" fill="#c62d3e"/><path d="M8 18 L52 18" stroke="#e9c46a" stroke-width="1.2"/>'
   +'<circle cx="35" cy="8" r="7" fill="#d42a35"/><circle cx="40" cy="1.5" r="4" fill="#f5c9a8"/><path d="M36.5 3 Q40 9 43.5 3 Q41 6.5 36.5 3 Z" fill="#fff"/><path d="M36 0 Q39 -6 45 -3 L44 0 Z" fill="#d42a35"/><circle cx="45.5" cy="-3" r="1.6" fill="#fff"/><rect x="35.5" y="-.4" width="9" height="2" rx="1" fill="#fff"/></g>'
   +RENA(118,0)+RENA(162,0)+RENA(206,1)+'</svg>';
- function treno(bar){if(bar.__treno||matchMedia("(prefers-reduced-motion: reduce)").matches)return;var t=document.createElement("div");t.className="nt-treno";t.setAttribute("aria-hidden","true");t.innerHTML='<span class="nt-rastro"></span>'+TRENO+(bar.classList.contains("nt-ceu")?'<span class="nt-puff"></span>':'');bar.insertBefore(t,bar.firstChild);bar.__treno=t}
- function barras(){document.querySelectorAll("header,.pt-top,.efv-top").forEach(function(b){luzes(b)});document.querySelectorAll("header,.pt-top").forEach(treno);
-  if(!document.querySelector(".nt-ceu")){var ceu=document.createElement("div");ceu.className="nt-ceu";ceu.setAttribute("aria-hidden","true");document.body.appendChild(ceu);treno(ceu)}}
+ function treno(bar){if(bar.__treno||matchMedia("(prefers-reduced-motion: reduce)").matches)return;var t=document.createElement("div");t.className="nt-treno";t.setAttribute("aria-hidden","true");t.innerHTML=TRENO;bar.insertBefore(t,bar.firstChild);bar.__treno=t}
+ function barras(){document.querySelectorAll("header,.pt-top,.efv-top").forEach(function(b){luzes(b)});document.querySelectorAll("header,.pt-top").forEach(treno)}
  addEventListener("resize",function(){clearTimeout(barras.t);barras.t=setTimeout(barras,120)});barras();setTimeout(barras,1500);setTimeout(barras,4000);
  new MutationObserver(function(){clearTimeout(barras.m);barras.m=setTimeout(barras,300)}).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
  // neve caindo (leve: pausa com a aba escondida; sem animação para quem pediu menos movimento)
