@@ -1,6 +1,6 @@
 // Service worker da Programação Semanal NPE
 // Ao alterar qualquer arquivo do app, aumente a versão abaixo para forçar a atualização.
-const VERSAO = 'programacao-npe-v268';
+const VERSAO = 'programacao-npe-v269';
 const CACHE_APP = VERSAO + '-app';
 const CACHE_EXT = VERSAO + '-ext';
 
@@ -40,7 +40,8 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const nomes = await caches.keys();
-    await Promise.all(nomes.filter(n => !n.startsWith(VERSAO)).map(n => caches.delete(n)));
+    // só apaga caches antigos DESTE app: o outro PWA do mesmo domínio (npeanalytics.github.io) tem os caches dele
+    await Promise.all(nomes.filter(n => n.startsWith('programacao-npe-') && !n.startsWith(VERSAO)).map(n => caches.delete(n)));
     await self.clients.claim();
   })());
 });

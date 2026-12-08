@@ -3,7 +3,7 @@
   "short_name": "Programação NPE",
   "description": "Programação semanal e aderência das equipes NPE Vale.",
   "lang": "pt-BR",
-  "id": "./",
+  "id": "/aderencia/",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
