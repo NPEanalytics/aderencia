@@ -3521,5 +3521,54 @@ if("serviceWorker" in navigator)addEventListener("load",async()=>{
  }catch(e){}});
 }
 </script>
+<!-- ===== TEMA DE NATAL (só visual). Para retirar: apague daqui até "FIM DO TEMA DE NATAL". ===== -->
+<style id="natalCss">
+#natalNeve{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:145}
+.nt-hat{position:absolute;pointer-events:none;z-index:3;transform-origin:70% 85%;transform:rotate(-16deg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+/* cordão de luzes embaixo das barras azuis */
+header,.pt-top{position:relative}
+header::after,.pt-top::after,.efv-top::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:12px;pointer-events:none;z-index:4;
+ background:radial-gradient(circle at 50% 70%,#ff4d4d 0 3.2px,transparent 3.8px) 0 0/48px 12px repeat-x,radial-gradient(circle at 50% 70%,#ffd84d 0 3.2px,transparent 3.8px) 12px 0/48px 12px repeat-x,radial-gradient(circle at 50% 70%,#4dd97a 0 3.2px,transparent 3.8px) 24px 0/48px 12px repeat-x,radial-gradient(circle at 50% 70%,#5cb8ff 0 3.2px,transparent 3.8px) 36px 0/48px 12px repeat-x,linear-gradient(#1c5c2e,#1c5c2e) 0 2px/100% 1.5px no-repeat;
+ animation:ntPisca 1.6s steps(2,jump-none) infinite}
+@keyframes ntPisca{0%{filter:brightness(1.15) saturate(1.2)}100%{filter:brightness(.7) saturate(.8)}}
+/* início: faixa de boas festas e neve no chão da coluna azul */
+.hlogo{overflow:hidden}
+.hlogo::after{content:"🎄 Boas festas! 🎁";font:600 15px var(--disp,inherit);letter-spacing:.06em;color:#fff;background:linear-gradient(90deg,#a3192b,#c62d3e);padding:6px 16px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.hlogo::before{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:radial-gradient(ellipse 60% 100% at 50% 100%,#f4f7ff 0 70%,transparent 72%) 0 100%/90px 34px repeat-x,linear-gradient(#f4f7ff,#f4f7ff) 0 100%/100% 10px no-repeat;pointer-events:none}
+.hqh h3::before{content:"🎄 "}
+/* cartões com um toque de Natal */
+.dact,.card{border-top:3px solid #c62d3e}.dact:nth-child(even){border-top-color:#1f8a4c}
+.pt-box{border-top-color:#c62d3e!important}.pt-box+.pt-box{border-top-color:#1f8a4c!important}
+.lg-logo{position:relative}
+@media (prefers-reduced-motion:reduce){header::after,.pt-top::after,.efv-top::after{animation:none}}
+@media print{#natalNeve,.nt-hat{display:none!important}}
+</style>
+<script id="natalJs">
+(function(){
+ // gorro do Papai Noel em cima de cada logo da NPE na tela (os PDFs não mudam)
+ var HAT='<svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg"><path d="M14 62 C20 30 46 6 78 12 C90 15 94 30 88 40 C80 30 70 28 62 34 C54 42 52 56 52 62 Z" fill="#d42a35"/><path d="M62 34 C70 28 80 30 88 40" fill="none" stroke="#a5111d" stroke-width="2"/><rect x="6" y="56" width="56" height="16" rx="8" fill="#fff"/><circle cx="89" cy="42" r="9" fill="#fff"/></svg>';
+ var vistos=new WeakSet(),ro=window.ResizeObserver?new ResizeObserver(function(es){es.forEach(function(e){poe(e.target)})}):null;
+ function poe(img){var h=img.offsetHeight,par=img.offsetParent;var hat=img.__hat;
+  if(!h||!par){if(hat)hat.style.display="none";return}
+  if(!hat){hat=document.createElement("span");hat.className="nt-hat";hat.innerHTML=HAT;img.__hat=hat}
+  if(hat.parentNode!==par){if(getComputedStyle(par).position==="static")par.style.position="relative";par.appendChild(hat)}
+  var w=Math.max(16,h*.95);hat.style.display="block";hat.style.width=w+"px";
+  var r=img.getBoundingClientRect(),pr=par.getBoundingClientRect();
+  hat.style.left=(r.left-pr.left+par.scrollLeft-w*.28)+"px";hat.style.top=Math.max(-(r.top),r.top-pr.top+par.scrollTop-w*.5)+"px"}
+ function acha(){document.querySelectorAll('img[src$="npelogob.png"]').forEach(function(img){if(img.closest("#npeSplash"))return;if(!vistos.has(img)){vistos.add(img);if(ro)ro.observe(img)}poe(img)})}
+ addEventListener("resize",acha);new MutationObserver(function(){clearTimeout(acha.t);acha.t=setTimeout(acha,150)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class"]});acha();setTimeout(acha,1800);
+ // neve caindo (leve: pausa com a aba escondida; sem animação para quem pediu menos movimento)
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ var c=document.createElement("canvas");c.id="natalNeve";c.setAttribute("aria-hidden","true");document.body.appendChild(c);var g=c.getContext("2d"),W=0,H=0,D=1,F=[];
+ function tam(){D=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;g.setTransform(D,0,0,D,0,0);var n=Math.round(Math.min(110,W*H/16000));while(F.length<n)F.push(novo(true));F.length=n}
+ function novo(qq){return {x:Math.random()*W,y:qq?Math.random()*H:-8,r:1+Math.random()*2.6,v:.35+Math.random()*.9,o:Math.random()*6.3,a:.45+Math.random()*.5}}
+ var t0=0;function passo(t){var dt=Math.min(50,t-(t0||t))/16;t0=t;g.clearRect(0,0,W,H);
+  for(var i=0;i<F.length;i++){var f=F[i];f.o+=.012*dt;f.y+=f.v*dt;f.x+=Math.sin(f.o)*.45*dt;if(f.y>H+6||f.x<-10||f.x>W+10)F[i]=f=novo(false);
+   g.globalAlpha=f.a;g.fillStyle="#fff";g.beginPath();g.arc(f.x,f.y,f.r,0,6.283);g.fill();g.globalAlpha=f.a*.8;g.strokeStyle="#9db0d8";g.lineWidth=.8;g.stroke()}
+  g.globalAlpha=1;if(!document.hidden)requestAnimationFrame(passo);else t0=0}
+ document.addEventListener("visibilitychange",function(){if(!document.hidden){t0=0;requestAnimationFrame(passo)}});
+ addEventListener("resize",tam);tam();requestAnimationFrame(passo)})();
+</script>
+<!-- ===== FIM DO TEMA DE NATAL ===== -->
 </body>
 </html>

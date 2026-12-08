@@ -105,3 +105,5 @@ Leitura econômica (07/12/2026): `config/ver` = carimbo por documento (`{v:{chav
 Tela de ponto (adm, 08/12/2026): também lança/tira férias, licença e atestado (grava `config/ferias`). Regra necessária: em `match /config/{doc}`, `allow write: if liberado() || (ponto() && doc == 'ferias');`. Como o ponto não grava o carimbo do `config/ver`, os planejadores escutam `config/ferias` ao vivo.
 
 Bibliotecas externas com SRI (08/12/2026): os `<script>` do Firebase (gstatic 10.12.2), o jsPDF e o XLSX levam `integrity` (sha384) + `crossorigin`. Ao trocar a versão de qualquer uma, recalcule o hash (`curl -s URL | openssl dgst -sha384 -binary | base64`), senão o navegador bloqueia o arquivo. Registros de `config/ferias` malformados são ignorados ao ler (`ferOk`).
+
+Tema de Natal (08/12/2026, só visual): bloco no fim do `index.html` entre `<!-- ===== TEMA DE NATAL` e `FIM DO TEMA DE NATAL ===== -->` (neve em canvas, gorro nas logos da tela, cordão de luzes, faixa "Boas festas"). Quando o responsável pedir para retirar, apague esse bloco inteiro e aumente a versão do `sw.js`.
