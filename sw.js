@@ -1,6 +1,6 @@
 // Service worker da Programação Semanal NPE
 // Ao alterar qualquer arquivo do app, aumente a versão abaixo para forçar a atualização.
-const VERSAO = 'programacao-npe-v269';
+const VERSAO = 'programacao-npe-v270';
 const CACHE_APP = VERSAO + '-app';
 const CACHE_EXT = VERSAO + '-ext';
 
@@ -47,14 +47,21 @@ self.addEventListener('activate', e => {
 });
 
 // Rede primeiro, com cache de reserva: usado para as páginas (dados sempre atualizados quando online).
+// Se a rede demorar (ex.: PC acabou de ligar e o Wi-Fi ainda conecta), abre na hora com a cópia guardada;
+// a resposta da rede continua chegando e atualiza o cache para a próxima abertura.
 async function redePrimeiro(req) {
   const cache = await caches.open(CACHE_APP);
-  try {
-    const resp = await fetch(req, { cache: 'no-cache' });
+  const guardada = () => cache.match(req, { ignoreSearch: true }).then(r => r || cache.match('./index.html'));
+  const rede = fetch(req, { cache: 'no-cache' }).then(resp => {
     if (resp && resp.ok) cache.put(req, resp.clone());
     return resp;
+  });
+  rede.catch(() => {});
+  const espera = new Promise(ok => setTimeout(ok, 1500)).then(guardada);
+  try {
+    return await Promise.race([rede, espera.then(r => r || rede)]);
   } catch (_) {
-    return (await cache.match(req, { ignoreSearch: true })) || (await cache.match('./index.html'));
+    return (await guardada()) || Response.error();
   }
 }
 
