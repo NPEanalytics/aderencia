@@ -413,7 +413,7 @@ header{background:var(--head);color:#fff}
 .pt-dw{font-size:13px;color:var(--muted);margin-top:-6px}#ponto .pb.pt-big{min-height:48px;padding:12px;font-size:15px;font-weight:600;border-radius:10px}
 .pt-af{display:grid;gap:6px;max-height:340px;overflow:auto}.pt-af .vz{color:var(--muted);font-size:13px;text-align:center;padding:18px 0}
 .pt-ai{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--bg,#eef1f8);border-left:4px solid #1e8a4c}.pt-ai.af-licenca{border-color:#2c7bb8}.pt-ai.af-atestado{border-color:#c0602a}
-.pt-ai .e{font-size:18px}.pt-ai div{flex:1;min-width:0}.pt-ai b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt-ai small{color:var(--muted);font-size:12px}.pt-ai i{font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#e8f6ee;color:#1e6b3d}.pt-ai i.m{background:#eef1f8;color:#5c6070}
+.pt-ai .pt-av{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:#dfe5f1;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}.pt-ai span.pt-av svg{width:70%;height:70%}.pt-ai .e{font-size:18px}.pt-ai div{flex:1;min-width:0}.pt-ai b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt-ai small{color:var(--muted);font-size:12px}.pt-ai i{font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#e8f6ee;color:#1e6b3d}.pt-ai i.m{background:#eef1f8;color:#5c6070}
 .pt-card{max-width:420px;margin:24px auto 0;background:var(--card,#fff);border-radius:12px;padding:18px;display:grid;gap:12px;box-shadow:0 2px 10px rgba(20,30,70,.1)}.pt-card[hidden]{display:none}
 .pt-card h3{margin:0}.pt-card label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}.pt-card input{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
 .pt-card .pb{padding:11px;font-size:15px}html.ponto-on .panel{z-index:160}html.ponto-on #toast{z-index:170}html.ponto-on body>header,html.ponto-on body>.tabbar,html.ponto-on body>main,html.ponto-on body>footer,html.ponto-on #wtabs,html.ponto-on #side,html.ponto-on #sideBg,html.ponto-on #home,html.ponto-on #diaria,html.ponto-on #mensal,html.ponto-on #login{display:none!important}
@@ -2050,6 +2050,15 @@ async function baseCarrega(){
  rerender()}
 /* Celular (sem login): busca só o rosto de quem aparece na tela, pela matrícula (rostos/{matrícula}, só leitura individual). */
 const ROSTO_TENT=new Map(); // matrícula → versão da foto já buscada
+/* Tela de ponto (adm): não pode listar rostos/; busca um a um (só leitura individual) e guarda no aparelho: depois só lê de novo a foto trocada */
+let PT_ROS=false;
+function ptRostos(){if(!PONTO||PT_ROS||!(FB&&DB)||!FBU||DENIED)return;const E=EFET();if(!E.length)return;PT_ROS=true;
+ const C=rostoCache();let usou=false;const falta=[];
+ E.forEach(p=>{if(p.foto&&rostoOk(p.foto))return;const m=matN(p.mat)||matN(matPorNome(p.nome));if(!m||!/^\d+$/.test(m))return;const v=fotoV(p),c=C[m];
+  if(c&&c.v===v&&(c.img||Date.now()-(c.t||0)<6*36e5)){if(c.img&&ROSTOS[m]!==c.img){ROSTOS[m]=c.img;usou=true}return}falta.push([m,v])});
+ const fim=()=>{PTR="";rerender();ptResumo()};
+ if(usou)fim();if(!falta.length)return;
+ Promise.all(falta.map(([m,v])=>DB.doc("rostos/"+m).get().then(d=>{const img=d.exists&&rostoOk(d.data().img)?d.data().img:"";C[m]={v,img,t:Date.now()};if(img)ROSTOS[m]=img}).catch(()=>{}))).then(()=>{rostoGuarda(C,400);fim()})}
 function efvRostos(o){
  if(!(FB&&DB)||!o)return;
  const ms=new Map([[String(o.mat||""),o.fv||""]]); // matrícula → versão da foto (foto trocada no PC: busca de novo)
@@ -2063,7 +2072,7 @@ function efvRostos(o){
  let novo=usou;
  Promise.all(falta.map(([m,v])=>DB.doc("rostos/"+m).get().then(d=>{const img=d.exists&&rostoOk(d.data().img)?d.data().img:"";C[m]={v,img,t:Date.now()};if(img){ROSTOS[m]=img;novo=true}}).catch(()=>{}))).then(()=>{rostoGuarda(C);if(novo)efvRender()})}
 const rostoCache=()=>{try{return JSON.parse(localStorage.getItem("progsem-rostos")||"{}")||{}}catch(e){return {}}};
-function rostoGuarda(C){const ks=Object.keys(C).sort((a,b)=>(C[b].t||0)-(C[a].t||0));ks.slice(80).forEach(k=>delete C[k]); // guarda até 80 fotos (as mais recentes)
+function rostoGuarda(C,mx=80){const ks=Object.keys(C).sort((a,b)=>(C[b].t||0)-(C[a].t||0));ks.slice(mx).forEach(k=>delete C[k]); // guarda até 80 fotos (as mais recentes)
  for(let n=ks.length;n>0;n=Math.floor(n*.7)){try{localStorage.setItem("progsem-rostos",JSON.stringify(C));return}catch(e){Object.keys(C).sort((a,b)=>(C[a].t||0)-(C[b].t||0)).slice(0,Math.ceil(Object.keys(C).length*.3)).forEach(k=>delete C[k])}}}
 const semAc=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
 let _matNome=null;const matPorNome=n=>{if(!_matNome){_matNome={};EFETIVO_INICIAL.forEach(q=>_matNome[semAc(q.nome)]=q.mat)}return _matNome[semAc(n)]||""};
@@ -2288,8 +2297,8 @@ function listaFerias(){const E=EFET(),hj=hojeIso(),de=DIA<hj?DIA:hj,L=FERIAS().f
  const G=grupos(E),nomes=G.map(x=>x[0]);if(!nomes.includes(FRCG))FRCG=nomes[0]||"";
  $("frNav").innerHTML=G.map(([g,ps])=>{const n=ps.filter(p=>FRSEL.has(p.id)).length;return `<button type="button" class="${g===FRCG?"on":""}" data-frcg="${esc(g)}">${esc(g)} <small>${n?"✓"+n:ps.length}</small></button>`}).join("");
  const ps=(G.find(x=>x[0]===FRCG)||[,[]])[1];
- $("frCards").innerHTML=ps.map(p=>{const choca=ini&&fim&&FERIAS().some(f=>f.pid===p.id&&f.ini<=fim&&ini<=f.fim),sel=FRSEL.has(p.id);
-  return cartinha(p,{cls:(sel?" escolhida":"")+(choca?" bloq":""),attrs:choca?"":`data-frsel="${esc(p.id)}" role="button" tabindex="0" aria-pressed="${sel}"`,extra:sel?`<span class="frchk">✓</span>`:choca?`<span class="fertag">já afastado</span>`:""})}).join("");
+ $("frCards").innerHTML=ps.map(p=>{const choca=ini&&fim&&FERIAS().find(f=>f.pid===p.id&&f.ini<=fim&&ini<=f.fim),sel=FRSEL.has(p.id);
+  return cartinha(p,{cls:(sel?" escolhida":"")+(choca?" bloq af-"+afT(choca):""),attrs:choca?"":`data-frsel="${esc(p.id)}" role="button" tabindex="0" aria-pressed="${sel}"`,extra:sel?`<span class="frchk">✓</span>`:choca?`<span class="fertag">já ${AFTIP[afT(choca)].st}</span>`:""})}).join("");
  const n=FRSEL.size,lb="Lançar "+TT.n.toLowerCase();$("frOk").disabled=!n;$("frOk").textContent=n?`${lb} (${n})`:lb}
 function salvaFerias(){const ini=$("frIni").value,fim=$("frFim").value,msg=$("frMsg");
  if(!FRSEL.size){msg.textContent="Ninguém selecionado.";return}if(!ini||!fim){msg.textContent="Preencha início e fim.";return}if(fim<ini){msg.textContent="O fim não pode ser antes do início.";return}
@@ -2802,20 +2811,20 @@ function pontoIniciar(){document.documentElement.classList.add("ponto-on");$("po
  const ui=()=>{try{ok=sessionStorage.getItem("ponto-ok")==="1"}catch(_){}
   if(AUTH_OK&&(!FBU||!ok)){if(FBU)fora();vaiLogin();return} // sem sessão de ponto: sempre a tela de login principal
   if(FBU&&!ok){fora();$("ptLogin").hidden=false;$("ptApp").hidden=true;$("ptSair").hidden=true;return}const on=!!FBU;$("ptLogin").hidden=on;$("ptApp").hidden=!on;$("ptSair").hidden=!on;if(!on)return;
-  $("ptWho").textContent=(FBU.email||"").split("@")[0]+" · "+(DENIED?"sem acesso":ready?"conectado":"carregando…");$("ptCarga").disabled=!ready||DENIED||RO;$("ptFer").disabled=!ready||DENIED||RO;ptResumo()};
+  $("ptWho").textContent=(FBU.email||"").split("@")[0]+" · "+(DENIED?"sem acesso":ready?"conectado":"carregando…");if(ready)ptRostos();$("ptCarga").disabled=!ready||DENIED||RO;$("ptFer").disabled=!ready||DENIED||RO;ptResumo()};
  $("ptFer").onclick=()=>{if(!ready||RO||DENIED){$("ptMsgF").textContent=RO||DENIED?"Sem permissão.":"Carregando…";return}const d=$("ptDia").value;if(/^\d{4}-\d{2}-\d{2}$/.test(d))DIA=d;$("ptMsgF").textContent="";abreFerias()};
  $("ptDia").addEventListener("input",()=>{PTR="";ptResumo()});
  ui();setInterval(ui,700)}
 // tela de ponto: data de hoje, números do dia e lista de afastados agora / próximos (só redesenha quando muda)
 let PTR="";
-function ptResumo(){const hj=hojeIso(),d=$("ptDia").value||hj,E=EFET(),L=FERIAS().filter(f=>f.fim>=hj).sort((a,b)=>a.ini<b.ini?-1:1),dt=x=>new Date(x+"T12:00:00");
+function ptResumo(){if(ready)ptRostos();const hj=hojeIso(),d=$("ptDia").value||hj,E=EFET(),L=FERIAS().filter(f=>f.fim>=hj).sort((a,b)=>a.ini<b.ini?-1:1),dt=x=>new Date(x+"T12:00:00");
  const ch=stab([hj,d,L,E.length,ready]);if(ch===PTR)return;PTR=ch;
  $("ptHoje").textContent=dt(hj).toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"});
  $("ptDw").textContent=/^\d{4}-\d{2}-\d{2}$/.test(d)?dt(d).toLocaleDateString("pt-BR",{weekday:"long"})+(d===hj?" · hoje":""):"";
  const agora=L.filter(f=>f.ini<=hj),cnt=t=>agora.filter(f=>afT(f)===t).length;
  $("ptNums").innerHTML=`<div><b>${E.length}</b><span>efetivo</span></div>`+Object.entries(AFTIP).map(([t,T])=>`<div class="af-${t}"><b>${cnt(t)}</b><span>${T.st}</span></div>`).join("");
  $("ptAf").innerHTML=L.length?L.slice(0,40).map(f=>{const p=E.find(x=>x.id===f.pid);if(!p)return "";const t=afT(f),T=AFTIP[t],ja=f.ini<=hj;
-  return `<div class="pt-ai af-${t}"><span class="e">${T.e}</span><div><b>${esc(p.nome)}</b><small>${esc(p.cargo||"")} · ${ddmm(f.ini)} a ${ddmm(f.fim)}</small></div><i class="${ja?"":"m"}">${ja?T.st:T.mc}</i></div>`}).join(""):`<div class="vz">Ninguém afastado agora nem marcado.</div>`}
+  return `<div class="pt-ai af-${t}">${avatar(p,"pt-av")}<span class="e">${T.e}</span><div><b>${esc(p.nome)}</b><small>${esc(p.cargo||"")} · ${ddmm(f.ini)} a ${ddmm(f.fim)}</small></div><i class="${ja?"":"m"}">${ja?T.st:T.mc}</i></div>`}).join(""):`<div class="vz">Ninguém afastado agora nem marcado.</div>`}
 let CG=null,CG_IGN=[];try{CG_IGN=JSON.parse(sessionStorage.getItem("progsem-ign")||"[]")||[]}catch(e){} // só nesta aba do navegador
 const cgNomeTc=n=>String(n||"").toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace(/\s(D[aeo]s?|E)(?=\s)/g,m=>m.toLowerCase());
 // junta a lista desta aba com a salva no dia (w.ign[d] = só os nomes, sem CPF), para quem carregou a planilha em outro aparelho
