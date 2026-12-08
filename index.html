@@ -74,7 +74,7 @@ html.efv-on,#efv{touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-
 .efv-card .sec{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#5c6070}
 .efv-card h3{margin:2px 0 8px;font:700 19px/1.2 var(--disp)}
 .efv-card dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0 0 8px;font-size:14px}.efv-card dt{color:#5c6070}.efv-card dd{margin:0;font-weight:600}
-.efv-card .tx{background:#f3f4f8;border-radius:8px;padding:9px 10px;font-size:14px;white-space:pre-wrap;margin-bottom:8px}
+.efv-card .tx{background:#f3f4f8;border-radius:8px;padding:9px 10px;font-size:14px;white-space:pre-wrap;margin-bottom:8px}.efv-card .tx.mat{background:#fff6e0;border:1px solid #f0d48a}.efv-card .tx.mat b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#8a6410;margin-bottom:2px}
 .efv-card .eq{display:flex;flex-wrap:wrap;gap:5px}.efv-card .eq span{background:#e4e7f2;color:#263570;border-radius:999px;padding:3px 9px;font-size:13px;font-weight:600}
 .efv-eq{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
 .efv-q{position:relative;background:#fff;border:2px solid var(--cg);border-radius:9px;overflow:hidden;text-align:center;display:flex;flex-direction:column}
@@ -248,7 +248,7 @@ header{background:var(--head);color:#fff}
 .dzone{border:1.5px dashed var(--line);border-radius:6px;min-height:150px;padding:20px 10px 10px;align-content:flex-start;flex:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;transition:background .12s,border-color .12s}
 .dzone.vazia{align-content:center;justify-content:center}
 .dtx{min-width:0;width:100%;resize:vertical;font:inherit;font-size:13px;line-height:1.35;padding:6px 8px;min-height:44px}
-.dtxv{font-size:13px;line-height:1.35;white-space:pre-wrap;background:var(--bg);border-radius:4px;padding:6px 8px}
+.dtxv{font-size:13px;line-height:1.35;white-space:pre-wrap;background:var(--bg);border-radius:4px;padding:6px 8px}.dmatl{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;letter-spacing:.03em;color:#8a6410}.dact .dtx.dmat{font-weight:400;font-size:13px;letter-spacing:0;color:var(--ink);background:#fffaf0;border-color:#efd9a6;min-height:36px}.dmatv{font-size:13px;line-height:1.35;white-space:pre-wrap;background:#fff6e0;border:1px solid #f0d48a;border-radius:4px;padding:6px 8px}.dmatv b{display:block;font-size:11px;color:#8a6410}:root[data-theme=dark] .dact .dtx.dmat,:root[data-theme=dark] .dmatv{background:#221d12;border-color:#5a4a22;color:var(--ink)}
 .dzone.vazia::before{content:attr(data-dica);font-size:13px;color:var(--muted)}
 .dzone.alvo,.dzone.pode{border-color:var(--teal);background:var(--bg)}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 8px 2px 2px;font-size:12px;font-weight:600;max-width:100%}
@@ -344,7 +344,7 @@ header{background:var(--head);color:#fff}
 /* passar o mouse: a carta sobe, como uma carta de UNO saindo da mão, e mostra o nome inteiro */
 /* símbolo da função animado ao passar o mouse */
 .fig .ffoto{position:relative;overflow:visible!important}
-.fig .ffoto img{border-radius:inherit}.pes.fig .ffoto svg,.chip.fig.mini .ffoto svg{margin-bottom:0!important}
+.fig .ffoto img{border-radius:inherit}.fig .ffoto{min-height:0;min-width:0}.fig .ffoto img,.efv-qf img{position:absolute;top:0;left:0;width:100%;height:100%;max-width:none;object-fit:cover}.efv-qf{position:relative;min-height:0;overflow:hidden} /* qualquer tamanho de foto: a cartinha fica sempre do mesmo tamanho */.pes.fig .ffoto svg,.chip.fig.mini .ffoto svg{margin-bottom:0!important}
 .fig:hover{z-index:7}
 .fig .ffx{position:absolute;bottom:-12px;right:-16px;z-index:6;font-size:28px;line-height:1;opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 .fig:hover .ffx{opacity:1;transform:none}
@@ -2141,7 +2141,7 @@ function escalaDe(p,cache){const E=EFET(),hj=hojeIso(),dias={};cache=cache||{};
   if(ausDia(sd.w,sd.d,false).includes(p.id)||FERIAS().some(f=>f.pid===p.id&&f.ini<=iso&&iso<=f.fim))continue;
   const al=alocDia(sd.w,sd.d,false),tx=txDia(sd.w,sd.d,false),pr=sd.w.pages.find(q=>q.tipo==="programacao"),atv=[];
   if(pr)pr.secoes.filter(secDiaria).forEach(sc=>sc.linhas.forEach(r=>{const ids=al[r.uid]||[];if(!ids.includes(p.id))return;
-   atv.push({sec:sc.nome||"",desc:r.desc||"",ativo:r.ativo&&r.ativo!=="-"?r.ativo:"",nota:r.nota&&r.nota!=="-"?r.nota:"",local:r.site||"",lider:r.lider||"",txt:tx[r.uid]||"",
+   atv.push({sec:sc.nome||"",desc:r.desc||"",ativo:r.ativo&&r.ativo!=="-"?r.ativo:"",nota:r.nota&&r.nota!=="-"?r.nota:"",local:r.site||"",lider:r.lider||"",txt:tx[r.uid]||"",...(tx["m:"+r.uid]&&tx["m:"+r.uid].replace(/[•\s]/g,"")?{mat:tx["m:"+r.uid]}:{}),
     u:r.uid,equipe:ids.map(x=>E.find(q=>q.id===x)).filter(Boolean).map(q=>pesQ(q,q.id===p.id))})}));
   if(atv.length)dias[iso]={st:"",atv}}
  return {sab:SAB?1:0,dom:DOMG?1:0,...(fotoV(p)?{fv:fotoV(p)}:{}),mat:matN(p.mat),nome:p.nome||"",cargo:p.cargo?cargoBase(p.cargo):"",eq:eqNome(eqPes(p)),dias}}
@@ -2261,7 +2261,7 @@ function efvRender(){const o=EFV.doc;if(!o)return;efvRostos(o);$("efvSair").hidd
  else if(!v.atv||!v.atv.length)corpo=`<div class="efv-st"><b>A definir</b>Sua atividade deste dia ainda não foi definida.</div>`;
  else corpo=v.atv.map(a=>`<div class="efv-card">${a.sec?`<div class="sec">${esc(a.sec)}</div>`:""}<h3>${esc(a.desc||"(sem descrição)")}</h3>
   <dl>${a.ativo?`<dt>Local/Ativo</dt><dd>${esc(a.ativo)}</dd>`:""}${a.local?`<dt>Site</dt><dd>${esc(a.local)}</dd>`:""}${a.lider?`<dt>Líder</dt><dd>${esc(a.lider)}</dd>`:""}${a.nota?`<dt>Nota</dt><dd>${esc(a.nota)}</dd>`:""}</dl>
-  ${a.txt?`<div class="tx">${esc(a.txt)}</div>`:""}${a.equipe&&a.equipe.length?`<div class="efv-eq" style="margin-top:8px">${efvOrd(a).map(q=>efvCarta(q,o.mat)).join("")}</div>`:""}</div>`).join("");
+  ${a.txt?`<div class="tx">${esc(a.txt)}</div>`:""}${a.mat?`<div class="tx mat"><b>🧰 Materiais necessários</b>${esc(a.mat)}</div>`:""}${a.equipe&&a.equipe.length?`<div class="efv-eq" style="margin-top:8px">${efvOrd(a).map(q=>efvCarta(q,o.mat)).join("")}</div>`:""}</div>`).join("");
  // escalação completa do dia: todas as atividades com as cartinhas
  const T=null,meus=new Set(((v&&v.atv)||[]).map(a=>a.u).filter(Boolean));
  if(T&&T.atv&&T.atv.length){const outras=T.atv.filter(a=>!meus.has(a.u)),tot=T.atv.reduce((n,a)=>n+a.eq.length,0);
@@ -2368,7 +2368,9 @@ function renderDiaria(){garanteDia(DIA);
       <span class="ftop">${eqTxt(p)}<span class="fmat">${esc(p.mat||"")}</span></span>${RO?"":`<button type="button" class="x" data-tira="${esc(id)}" data-de="${esc(r.uid)}" title="Tirar desta atividade">×</button>`}
       <span class="ffoto">${fotoPes(p)?`<img src="${fotoPes(p)}" alt="" draggable="false">`:PESSOA_SVG}<span class="ffx" aria-hidden="true">${funcFx(p.cargo).e}</span><span class="ffull" aria-hidden="true">${esc(p.nome)}</span></span>${COMPD.has(id)?`<span class="ftarja">Compartilhado</span>`:""}
       <b class="fnome">${esc(p.nome)}</b><span class="fcargo">${fxSelo(p.cargo)}${esc(p.cargo?cargoBase(p.cargo):"—")}</span></span>`}).join("")}</div>
-     ${(()=>{const tx=txDia(w,d)[r.uid]||"";return RO?(tx?`<div class="dtxv">${esc(tx)}</div>`:""):`<textarea class="mot dtx" rows="2" data-dtx="${esc(r.uid)}" placeholder="Descreva a atividade do dia (o que vai ser feito, onde, observações)…">${esc(tx)}</textarea>`})()}</div>`}).join("")}</div>
+     ${(()=>{const tx=txDia(w,d)[r.uid]||"";return RO?(tx?`<div class="dtxv">${esc(tx)}</div>`:""):`<textarea class="mot dtx" rows="2" data-dtx="${esc(r.uid)}" placeholder="Descreva a atividade do dia (o que vai ser feito, onde, observações)…">${esc(tx)}</textarea>`})()}
+     ${(()=>{const mt=txDia(w,d)["m:"+r.uid]||""; // materiais necessários da atividade no dia (vão também para o celular)
+      return RO?(mt?`<div class="dmatv"><b>🧰 Materiais</b>${esc(mt)}</div>`:""):`<label class="dmatl">🧰 Materiais necessários<textarea class="mot dtx dmat" rows="2" data-dtx="m:${esc(r.uid)}" placeholder="Um item por linha (ex.: 2 discos de corte, eletrodo 6013, andaime)…">${esc(mt)}</textarea></label>`})()}</div>`}).join("")}</div>
     ${s.extra&&!RO?`<div class="row" style="margin-top:6px;justify-content:flex-start"><button class="pb" type="button" id="dAddX">+ Atividade extra</button><button class="pb" type="button" id="dAddE">+ Atividade existente</button></div>`:""}</div>`});
   if(!secs.some(x=>x.s.extra)&&!RO)corpo+=`<div class="row" style="justify-content:flex-start"><button class="pb" type="button" id="dAddX">+ Atividade extra</button><button class="pb" type="button" id="dAddE">+ Atividade existente</button></div>`}
  const AU=sd&&sd.d<=6?ausDia(sd.w,sd.d,false).filter(id=>E.some(p=>p.id===id)):[],ausSet=new Set(AU);
@@ -2711,10 +2713,25 @@ let PE_N0=2;
 $("peComp").onchange=()=>{$("peCompNL").hidden=!$("peComp").checked};
 $("peCompMenos").onclick=()=>{const i=$("peCompN");i.value=Math.max(PE_N0,(parseInt(i.value,10)||2)-1)};
 $("peCompMais").onclick=()=>{const i=$("peCompN");i.value=Math.min(10,(parseInt(i.value,10)||2)+1)};
-$("peDel").onclick=()=>{const b=$("peDel");if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Confirmar exclusão";return}
+$("peDel").onclick=()=>{const b=$("peDel");if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Confirmar exclusão (apaga foto, escala e afastamentos)";return}
+ const pd=EFET().find(x=>x.id===PEID);
  snap();S.site.efetivos=EFET().filter(x=>x.id!==PEID);if(Array.isArray(S.site.ferias))S.site.ferias=S.site.ferias.filter(f=>f.pid!==PEID);
- S.semanas.forEach(w=>{if(w.ausente)Object.keys(w.ausente).forEach(d=>{w.ausente[d]=w.ausente[d].filter(x=>x!==PEID);if(!w.ausente[d].length)delete w.ausente[d]});if(w.diaria)Object.values(w.diaria).forEach(al=>Object.keys(al).forEach(k=>{al[k]=al[k].filter(x=>x!==PEID);if(!al[k].length)delete al[k]}))});
+ S.semanas.forEach(w=>{if(w.ausente)Object.keys(w.ausente).forEach(d=>{w.ausente[d]=w.ausente[d].filter(x=>x!==PEID);if(!w.ausente[d].length)delete w.ausente[d]});if(w.diaria)Object.values(w.diaria).forEach(al=>Object.keys(al).forEach(k=>{al[k]=al[k].filter(x=>x!==PEID);if(!al[k].length)delete al[k]}));
+  if(w.diariaComp)Object.keys(w.diariaComp).forEach(d=>{w.diariaComp[d]=(w.diariaComp[d]||[]).filter(x=>x!==PEID);if(!w.diariaComp[d].length)delete w.diariaComp[d]});
+  if(w.diariaCompN)Object.values(w.diariaCompN).forEach(o=>{if(o&&typeof o==="object")delete o[PEID]})});
+ if(pd)apagaDadosPessoa(pd);
  close();save();render()};
+/* exclusão de uma pessoa: apaga também a foto (rostos/), a escala do celular (escala/) e a linha da base inicial (base/efetivo).
+   O login do celular (Authentication) só sai pelo console do Firebase; sem a escala, ele não mostra mais nada. */
+async function apagaDadosPessoa(p){const m=matN(p.mat);
+ if(m){delete ROSTOS[m];delete ESC[m];delete ESC["r:"+m];try{localStorage.setItem("progsem-esc",JSON.stringify(ESC))}catch(e){}
+  try{const C=rostoCache();if(C[m]){delete C[m];rostoGuarda(C)}}catch(e){}}
+ const fora=q=>m?matN(q.mat)===m:semAc(q.nome)===semAc(p.nome);
+ if(EFETIVO_INICIAL.some(fora)){EFETIVO_INICIAL=EFETIVO_INICIAL.filter(q=>!fora(q));_matNome=null}
+ if(!FB||!DB||!FBU||RO||DENIED)return;
+ try{if(m){const b=DB.batch();b.delete(DB.doc("rostos/"+m));b.delete(DB.doc("escala/"+m));await b.commit()}
+  const be=await DB.doc("base/efetivo").get();if(be.exists&&Array.isArray(be.data().lista)&&be.data().lista.some(fora))await DB.doc("base/efetivo").set({lista:be.data().lista.filter(q=>!fora(q))},{merge:true})}
+ catch(e){console.warn("apagar pessoa",e);aviso("Não foi possível apagar a foto/escala da pessoa no Firebase. Tente de novo.",null,null,8000)}}
 /* ---------- Atualizar efetivo pela lista oficial (colada do Excel: nome, matrícula, cargo) ----------
    Para cada linha acha o cadastro pela matrícula; senão pelo nome (mesma regra da planilha do ponto). Atualiza o nome completo
    e a matrícula (troca o CPF que estava na matrícula). Não cria ninguém e não mexe em cargo, equipe, foto nem escalas. */
