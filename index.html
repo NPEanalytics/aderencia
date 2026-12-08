@@ -248,7 +248,7 @@ header{background:var(--head);color:#fff}
 .dzone{border:1.5px dashed var(--line);border-radius:6px;min-height:150px;padding:20px 10px 10px;align-content:flex-start;flex:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;transition:background .12s,border-color .12s}
 .dzone.vazia{align-content:center;justify-content:center}
 .dtx{min-width:0;width:100%;resize:vertical;font:inherit;font-size:13px;line-height:1.35;padding:6px 8px;min-height:44px}
-.dtxv{font-size:13px;line-height:1.35;white-space:pre-wrap;background:var(--bg);border-radius:4px;padding:6px 8px}.dmatl{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;letter-spacing:.03em;color:#8a6410}.dact .dtx.dmat{font-weight:400;font-size:13px;letter-spacing:0;color:var(--ink);background:#fffaf0;border-color:#efd9a6;min-height:36px}.dmatv{font-size:13px;line-height:1.35;white-space:pre-wrap;background:#fff6e0;border:1px solid #f0d48a;border-radius:4px;padding:6px 8px}.dmatv b{display:block;font-size:11px;color:#8a6410}:root[data-theme=dark] .dact .dtx.dmat,:root[data-theme=dark] .dmatv{background:#221d12;border-color:#5a4a22;color:var(--ink)}
+.dtxv{font-size:13px;line-height:1.35;white-space:pre-wrap;background:var(--bg);border-radius:4px;padding:6px 8px}.dtg{display:flex;gap:6px;flex-wrap:wrap}.dtgb{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:3px 10px 3px 4px;font-weight:600;font-size:12px;line-height:1.2;font-family:inherit;cursor:pointer}.dtgb .ck{width:15px;height:15px;border-radius:50%;border:1.5px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-size:10px;line-height:1}.dtgb.on{background:#e8edf9;border-color:#9fb0dc;color:#2c3e7a}.dtgb.on .ck{background:#2c3e7a;border-color:#2c3e7a;color:#fff}.dtgb i{font-style:normal;color:#d08a1c;font-size:10px}.dtgb[data-dtg^="m:"].on{background:#fff6e0;border-color:#efd9a6;color:#8a6410}.dtgb[data-dtg^="m:"].on .ck{background:#c08a1a;border-color:#c08a1a}:root[data-theme=dark] .dtgb.on{background:#1e2439;color:#c9d3f5}:root[data-theme=dark] .dtgb[data-dtg^="m:"].on{background:#221d12;color:#e8c77a}.dact .dtx.dmat{font-weight:400;font-size:13px;letter-spacing:0;color:var(--ink);background:#fffaf0;border-color:#efd9a6;min-height:36px}.dmatv{font-size:13px;line-height:1.35;white-space:pre-wrap;background:#fff6e0;border:1px solid #f0d48a;border-radius:4px;padding:6px 8px}.dmatv b{display:block;font-size:11px;color:#8a6410}:root[data-theme=dark] .dact .dtx.dmat,:root[data-theme=dark] .dmatv{background:#221d12;border-color:#5a4a22;color:var(--ink)}
 .dzone.vazia::before{content:attr(data-dica);font-size:13px;color:var(--muted)}
 .dzone.alvo,.dzone.pode{border-color:var(--teal);background:var(--bg)}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 8px 2px 2px;font-size:12px;font-weight:600;max-width:100%}
@@ -265,14 +265,14 @@ header{background:var(--head);color:#fff}
 .cnav button.on{background:var(--teal);border-color:var(--teal);color:#fff}.cnav button.on small{color:#ced4e9}
 .pess{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;max-height:calc(100vh - 210px);overflow-y:auto;scrollbar-gutter:stable;padding:20px 6px 18px}
 .dsplit{display:grid;grid-template-columns:minmax(0,1fr) 146px;align-items:start}.dsplit.semaus{grid-template-columns:1fr}
-.dsplit>.pess{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));justify-content:start;overflow-x:hidden}.dsplit>.pess>.pes.fig{width:auto;max-width:none;flex:none;min-width:0} /* as cartinhas se ajustam à largura: sem rolagem lateral */
+.dsplit>.pess{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));justify-content:start;overflow-x:hidden}.dsplit>.pess>.pes.fig{width:auto;max-width:none;flex:none;min-width:0} /* as cartinhas se ajustam à largura: sem rolagem lateral */
 #diaria,#pCarga,.fig,.gauge,.kpis,.pie,.card>h3{-webkit-user-select:none;user-select:none}.card>h3 [contenteditable]{-webkit-user-select:text;user-select:text}#diaria img,.fig img{-webkit-user-drag:none;user-drag:none}#diaria input,#diaria textarea,#diaria [contenteditable]{-webkit-user-select:text;user-select:text} /* sem selecionar texto/fotos ao clicar e arrastar (o arrastar das cartinhas continua) */
 .pess{contain:paint}.pess .pes.fig .ffx{right:-2px;bottom:-4px} /* o ícone animado não sai da cartinha nem da lista (evitava barra de rolagem e o layout 'crescendo' no hover) */
 .dsplit>.empty{padding:14px 6px!important}
 .dausc{border-left:2px solid var(--line);padding:0 0 0 10px;align-self:stretch;min-height:200px;display:flex;flex-direction:column}
 .daush{font:700 12px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:#b23b3b;text-align:center;padding:2px 0 0}.daush small{background:#fdf1f1;border:1px solid #e5b4b4;border-radius:999px;padding:0 6px;margin-left:3px}
 .dauz{flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 2px 10px;border:2px dashed #e5b4b4;border-radius:8px;background:#fdf6f6;margin-top:6px;max-height:calc(100vh - 250px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;box-sizing:border-box;min-width:0}
-.dauz .pes.fig{flex:0 0 auto;width:104px;max-width:100%}
+.dauz .pes.fig{flex:0 0 auto;width:104px;max-width:100%}.dside .pes.fig{zoom:.7} /* cartinhas do efetivo a 70% */
 .dauz.alvo,.dauz.pode{border-color:#c0392b;background:#fbe9e7}
 .dauv{color:#b26a6a;font-size:12px;text-align:center;padding:30px 4px;line-height:1.3}
 .pcol{min-width:0;display:flex;flex-direction:column;gap:8px;max-height:430px;overflow-y:auto;background:var(--bg);border-radius:8px;padding:0 6px 6px}
@@ -2346,6 +2346,7 @@ function listaExist(){const sd=semanaDoDia(DIA),el=$("deLista");if(!sd){el.inner
    const ks=[...G.keys()].sort((a,b)=>(a<0)-(b<0)||Math.abs(a-d)-Math.abs(b-d)||a-b);
    return `<h4 class="ferh">Outras atividades da semana (${outras.length})</h4>`+ks.map(k=>{const tag=k<0?"":k<d?"dia anterior":"dia posterior";
     return `<div class="degh${k>d?" pos":k<0?" sem":" ant"}">${k<0?"Sem dia marcado na semanal":`Programadas para ${DSEMANA[(k+1)%7]}, ${ddmm(addDays(w.ini,k))}`}${tag?`<em>${tag}</em>`:""}</div><div class="del">${G.get(k).map(item).join("")}</div>`}).join("")})()}`}
+const DTG=new Map(); // descrição/materiais abertos ou fechados (só nesta tela)
 function renderDiaria(){garanteDia(DIA);
  const el=$("diaria");
  if(FB&&(!FBU||DENIED)){el.innerHTML=`<div class="card"><h3>Programação diária</h3><div class="empty">${DENIED?"Esta conta não está liberada.":"Entre com uma conta Google liberada para ver a programação."}</div>${FBU?"":`<div class="row"><button class="pb pri" type="button" id="dLogin">Entrar com Google</button></div>`}</div>`;const b=$("dLogin");if(b)b.onclick=()=>doLogin();return}
@@ -2374,9 +2375,13 @@ function renderDiaria(){garanteDia(DIA);
       <span class="ftop">${eqTxt(p)}<span class="fmat">${esc(p.mat||"")}</span></span>${RO?"":`<button type="button" class="x" data-tira="${esc(id)}" data-de="${esc(r.uid)}" title="Tirar desta atividade">×</button>`}
       <span class="ffoto">${fotoPes(p)?`<img src="${fotoPes(p)}" alt="" draggable="false">`:PESSOA_SVG}<span class="ffx" aria-hidden="true">${funcFx(p.cargo).e}</span><span class="ffull" aria-hidden="true">${esc(p.nome)}</span></span>${COMPD.has(id)?`<span class="ftarja">Compartilhado</span>`:""}
       <b class="fnome">${esc(p.nome)}</b><span class="fcargo">${fxSelo(p.cargo)}${esc(p.cargo?cargoBase(p.cargo):"—")}</span></span>`}).join("")}</div>
-     ${(()=>{const tx=txDia(w,d)[r.uid]||"";return RO?(tx?`<div class="dtxv">${esc(tx)}</div>`:""):`<textarea class="mot dtx" rows="2" data-dtx="${esc(r.uid)}" placeholder="Descreva a atividade do dia (o que vai ser feito, onde, observações)…">${esc(tx)}</textarea>`})()}
-     ${(()=>{const mt=txDia(w,d)["m:"+r.uid]||""; // materiais necessários da atividade no dia (vão também para o celular)
-      return RO?(mt?`<div class="dmatv"><b>🧰 Materiais</b>${esc(mt)}</div>`:""):`<label class="dmatl">🧰 Materiais necessários<textarea class="mot dtx dmat" rows="2" data-dtx="m:${esc(r.uid)}" placeholder="Um item por linha (ex.: 2 discos de corte, eletrodo 6013, andaime)…">${esc(mt)}</textarea></label>`})()}</div>`}).join("")}</div>
+     ${(()=>{const T=txDia(w,d),tx=T[r.uid]||"",mt=T["m:"+r.uid]||"",tem=v=>!!String(v).replace(/[•\s]/g,"");
+      if(RO)return (tem(tx)?`<div class="dtxv">${esc(tx)}</div>`:"")+(tem(mt)?`<div class="dmatv"><b>🧰 Materiais</b>${esc(mt)}</div>`:"");
+      // descrição e materiais abrem/fecham pelo botão (fechados não ocupam espaço no cartão); com texto, começam abertos
+      const ab=k=>DTG.has(k+r.uid)?DTG.get(k+r.uid):tem(k==="t:"?tx:mt),bt=(k,ic,n,v)=>`<button type="button" class="dtgb${ab(k)?" on":""}" data-dtg="${k}${esc(r.uid)}" aria-pressed="${ab(k)}"><span class="ck">${ab(k)?"✓":""}</span>${ic} ${n}${!ab(k)&&tem(v)?` <i title="Tem texto">●</i>`:""}</button>`;
+      return `<div class="dtg">${bt("t:","📝","Descrição",tx)}${bt("m:","🧰","Materiais",mt)}</div>`
+       +(ab("t:")?`<textarea class="mot dtx" rows="2" data-dtx="${esc(r.uid)}" placeholder="Descreva a atividade do dia (o que vai ser feito, onde, observações)…">${esc(tx)}</textarea>`:"")
+       +(ab("m:")?`<textarea class="mot dtx dmat" rows="2" data-dtx="m:${esc(r.uid)}" placeholder="Materiais necessários: um item por linha (ex.: 2 discos de corte, eletrodo 6013, andaime)…">${esc(mt)}</textarea>`:"")})()}</div>`}).join("")}</div>
     ${s.extra&&!RO?`<div class="row" style="margin-top:6px;justify-content:flex-start"><button class="pb" type="button" id="dAddX">+ Atividade extra</button><button class="pb" type="button" id="dAddE">+ Atividade existente</button></div>`:""}</div>`});
   if(!secs.some(x=>x.s.extra)&&!RO)corpo+=`<div class="row" style="justify-content:flex-start"><button class="pb" type="button" id="dAddX">+ Atividade extra</button><button class="pb" type="button" id="dAddE">+ Atividade existente</button></div>`}
  const AU=sd&&sd.d<=6?ausDia(sd.w,sd.d,false).filter(id=>E.some(p=>p.id===id)):[],ausSet=new Set(AU);
@@ -2443,6 +2448,8 @@ function tirar(id,uid){const sd=semanaDoDia(DIA);if(!sd||RO)return;const al=aloc
  el.addEventListener("drop",e=>{const z=e.target.closest("[data-zona]");if(!z||RO)return;e.preventDefault();z.classList.remove("alvo");
   try{const v=JSON.parse(e.dataTransfer.getData("text/plain"));if(v&&v.id)alocar(v.id,z.dataset.zona,v.de)}catch(err){}});
  el.addEventListener("click",e=>{const t=e.target;
+  const tg=t.closest("[data-dtg]");if(tg){const k=tg.dataset.dtg,on=!tg.classList.contains("on");DTG.set(k,on);renderDiaria();
+   if(on){const a=document.querySelector(`#diaria textarea[data-dtx="${CSS.escape(k.startsWith("m:")?k:k.slice(2))}"]`);if(a)a.focus()}return}
   if(t.closest("#dExp")){if(FB&&!RO&&!PONTO)enviarEfetivo();expComCompart();return} // exportar a diária também atualiza o celular do efetivo
   const tr=t.closest("[data-tira]");if(tr){tirar(tr.dataset.tira,tr.dataset.de);return}
   const vo=t.closest("[data-volta]");if(vo){voltaAus(vo.dataset.volta);return}
