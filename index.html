@@ -14,9 +14,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Programação NPE">
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous"></script>
 <script src="firebase-config.js"></script>
 <script>
 // Inicia o Firebase (sem App Check/reCAPTCHA: a segurança fica nas regras do Firestore, que exigem login).
@@ -1811,8 +1811,8 @@ $("pFerias").addEventListener("click",e=>{const tp=e.target.closest("[data-frt]"
  const k=e.target.closest("[data-frsel]");if(k&&!RO){const id=k.dataset.frsel;FRSEL.has(id)?FRSEL.delete(id):FRSEL.add(id);$("frMsg").textContent="";listaFerias()}});
 $("frLista").addEventListener("click",e=>{const f=e.target.closest("[data-frf]");if(f){FRF=FRF===f.dataset.frf?"":f.dataset.frf;listaFerias();return}const b=e.target.closest("[data-frdel]");if(b)tiraFerias(b.dataset.frdel)});
 /* ---------- PDF da programação (jsPDF, desenhado à mão: tabela, seções, dias marcados) ---------- */
-const JSPDF="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
-const loadJsPDF=()=>window.jspdf?Promise.resolve(window.jspdf):new Promise((ok,ko)=>{const t=document.createElement("script");t.src=JSPDF;t.onload=()=>window.jspdf?ok(window.jspdf):ko(new Error("jsPDF"));t.onerror=()=>ko(new Error("Sem conexão para carregar o gerador de PDF"));document.head.appendChild(t)});
+const JSPDF="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",JSPDF_SRI="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk"; // SRI: só roda se o arquivo for exatamente este
+const loadJsPDF=()=>window.jspdf?Promise.resolve(window.jspdf):new Promise((ok,ko)=>{const t=document.createElement("script");t.src=JSPDF;t.integrity=JSPDF_SRI;t.crossOrigin="anonymous";t.onload=()=>window.jspdf?ok(window.jspdf):ko(new Error("jsPDF"));t.onerror=()=>ko(new Error("Sem conexão para carregar o gerador de PDF"));document.head.appendChild(t)});
 const toData=img=>new Promise(ok=>{try{if(!img||!img.naturalWidth)return ok(null);const c=document.createElement("canvas");c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext("2d").drawImage(img,0,0);ok({d:c.toDataURL("image/png"),r:img.naturalWidth/img.naturalHeight})}catch(e){ok(null)}});
 $("fDel").onclick=async()=>{if(!fotoAtual||RO)return;const id=fotoAtual,b=$("fDel");
  if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Confirmar exclusão";setTimeout(()=>{b.dataset.c="";b.textContent="Excluir foto"},4000);return}
@@ -2104,7 +2104,8 @@ const AUS="__ausente",FER="__ferias",LIC="__licenca",ATE="__atestado";
 const AFTIP={ferias:{n:"Férias",e:"🌴",st:"em férias",mc:"férias marcadas",vaz:"de férias",tab:FER},licenca:{n:"Licença",e:"📄",st:"em licença",mc:"licença marcada",vaz:"de licença",tab:LIC},atestado:{n:"Atestado",e:"🩺",st:"em atestado",mc:"atestado marcado",vaz:"de atestado",tab:ATE}};
 const afT=f=>f&&AFTIP[f.t]?f.t:"ferias",afN=f=>AFTIP[afT(f)].n;
 // férias: S.site.ferias = [{id, pid, ini, fim}] (datas AAAA-MM-DD, fim incluso). Acabou o período, a pessoa volta sozinha.
-const FERIAS=()=>{if(!S.site)S.site={};if(!Array.isArray(S.site.ferias))S.site.ferias=[];return S.site.ferias};
+const ISOD=/^\d{4}-\d{2}-\d{2}$/,ferOk=f=>f&&typeof f==="object"&&typeof f.id==="string"&&typeof f.pid==="string"&&ISOD.test(f.ini)&&ISOD.test(f.fim)&&(f.t===undefined||!!AFTIP[f.t]);
+const FERIAS=()=>{if(!S.site)S.site={};if(!Array.isArray(S.site.ferias))S.site.ferias=[];else if(!S.site.ferias.every(ferOk))S.site.ferias=S.site.ferias.filter(ferOk);return S.site.ferias}; // ignora registro malformado (não quebra a tela nem injeta nada)
 const feriasNoDia=iso=>{const m=new Map();FERIAS().forEach(f=>{if(f.ini<=iso&&iso<=f.fim)m.set(f.pid,f)});return m};
 // equipe do dia anterior: procura até 7 dias para trás o último dia com gente nesta atividade
 // (na mesma semana pela própria atividade; em outra semana, pela atividade com o mesmo nome e ativo)
@@ -2781,8 +2782,8 @@ $("peJOk").onclick=()=>{const b=$("peJOk"),de=$("peJSel").value,E=EFET(),p=E.fin
 const _cpfMemo={};const cpfHash=async cpf=>{if(_cpfMemo[cpf])return _cpfMemo[cpf];const enc=new TextEncoder(),k=await crypto.subtle.importKey("raw",enc.encode(cpf),"PBKDF2",false,["deriveBits"]);
  const b=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:enc.encode("npe-aderencia|cpf|v2"),iterations:100000},k,256);return _cpfMemo[cpf]="p2:"+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")};
 // SheetJS 0.20.3 (oficial): corrige as falhas da 0.18.5 (CVE-2023-30533 e CVE-2024-22363). Se o CDN oficial falhar, usa o cdnjs.
-const XLSXJS=["https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js","https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"];
-const loadXLSX=(i=0)=>window.XLSX?Promise.resolve(window.XLSX):new Promise((ok,ko)=>{const t=document.createElement("script");t.src=XLSXJS[i];t.referrerPolicy="no-referrer";
+const XLSXJS=["https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js","https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"],XLSX_SRI=["sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT","sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw"];
+const loadXLSX=(i=0)=>window.XLSX?Promise.resolve(window.XLSX):new Promise((ok,ko)=>{const t=document.createElement("script");t.src=XLSXJS[i];t.integrity=XLSX_SRI[i];t.crossOrigin="anonymous";t.referrerPolicy="no-referrer";
  t.onload=()=>window.XLSX?ok(window.XLSX):ko(new Error("leitor de planilha"));t.onerror=()=>{t.remove();if(i+1<XLSXJS.length)loadXLSX(i+1).then(ok,ko);else ko(new Error("não foi possível carregar o leitor de planilha (sem internet?)"))};document.head.append(t)});
 const cgData=c=>{if(c instanceof Date&&!isNaN(c))return `${c.getFullYear()}-${String(c.getMonth()+1).padStart(2,"0")}-${String(c.getDate()).padStart(2,"0")}`;
  const t=String(c??"");let m=t.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d{2})\b/);if(m)return `${m[3].length===2?"20"+m[3]:m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
