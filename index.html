@@ -2130,8 +2130,8 @@ const matN=m=>String(m||"").replace(/\D/g,"").replace(/^0+/,"");
 // escalação completa do dia (todas as atividades com gente), para o celular mostrar as cartinhas de todos
 const fotoV=q=>q&&q.foto&&rostoOk(q.foto)?escH(q.foto).slice(0,8):""; // versão da foto do cadastro: muda quando a foto é trocada, e o celular busca de novo
 const pesQ=(q,eu)=>({n:q.nome||"",c:q.cargo?cargoBase(q.cargo):"",m:matN(q.mat)||matN(matPorNome(q.nome)),e:eqNome(eqPes(q)),...(fotoV(q)?{fv:fotoV(q)}:{}),...(eu?{eu:1}:{})});
-function linhaDia(iso){const sd=semanaDoDia(iso);if(!sd||sd.d>6)return null;const E=EFET(),al=alocDia(sd.w,sd.d,false),pr=sd.w.pages.find(q=>q.tipo==="programacao"),out=[];
- if(pr)pr.secoes.filter(secDiaria).forEach(sc=>sc.linhas.forEach(r=>{const ids=(al[r.uid]||[]).filter(x=>E.some(q=>q.id===x));if(!ids.length)return;
+function linhaDia(iso){const sd=semanaDoDia(iso);if(!sd||sd.d>6)return null;const E=EFET(),al=alocDia(sd.w,sd.d,false),pr=sd.w.pages.find(q=>q.tipo==="programacao"),out=[],vis=visDia(sd.w,sd.d);
+ if(pr)pr.secoes.filter(secDiaria).forEach(sc=>sc.linhas.forEach(r=>{const ids=(al[r.uid]||[]).filter(x=>E.some(q=>q.id===x));if(!ids.length||!vis.has(r.uid))return;
   out.push({u:r.uid,sec:sc.nome||"",desc:r.desc||"",ativo:r.ativo&&r.ativo!=="-"?r.ativo:"",local:r.site||"",eq:ids.map(x=>pesQ(E.find(q=>q.id===x)))})}));
  const fe=feriasNoDia(iso);
  return {atv:out,aus:ausDia(sd.w,sd.d,false).map(x=>E.find(q=>q.id===x)).filter(Boolean).map(q=>pesQ(q)),fer:E.filter(q=>fe.has(q.id)&&afT(fe.get(q.id))==="ferias").map(q=>pesQ(q))}} // licença e atestado não aparecem para os colegas
@@ -2141,7 +2141,8 @@ function escalaDe(p,cache){const E=EFET(),hj=hojeIso(),dias={};cache=cache||{};
   if(!sd||sd.d>6)continue;
   if(ausDia(sd.w,sd.d,false).includes(p.id)||FERIAS().some(f=>f.pid===p.id&&f.ini<=iso&&iso<=f.fim))continue;
   const al=alocDia(sd.w,sd.d,false),tx=txDia(sd.w,sd.d,false),pr=sd.w.pages.find(q=>q.tipo==="programacao"),atv=[];
-  if(pr)pr.secoes.filter(secDiaria).forEach(sc=>sc.linhas.forEach(r=>{const ids=al[r.uid]||[];if(!ids.includes(p.id))return;
+  const vis=visDia(sd.w,sd.d);
+  if(pr)pr.secoes.filter(secDiaria).forEach(sc=>sc.linhas.forEach(r=>{const ids=al[r.uid]||[];if(!ids.includes(p.id)||!vis.has(r.uid))return;
    atv.push({sec:sc.nome||"",desc:r.desc||"",ativo:r.ativo&&r.ativo!=="-"?r.ativo:"",nota:r.nota&&r.nota!=="-"?r.nota:"",local:r.site||"",lider:r.lider||"",txt:tx[r.uid]||"",...(tx["m:"+r.uid]&&tx["m:"+r.uid].replace(/[•\s]/g,"")?{mat:tx["m:"+r.uid]}:{}),
     u:r.uid,equipe:ids.map(x=>E.find(q=>q.id===x)).filter(Boolean).map(q=>pesQ(q,q.id===p.id))})}));
   if(atv.length)dias[iso]={st:"",atv}}
@@ -2318,6 +2319,9 @@ function tiraFerias(fid,pid){const L=FERIAS(),i=L.findIndex(f=>fid?f.id===fid:(f
    w.diariaOff[d] = atividades retiradas só da diária daquele dia; w.diariaOn[d] = atividades da semana trazidas para o dia. */
 const secCam=s=>/caminh/i.test(s.nome||""),secDiaria=s=>!!s.extra||secCam(s)||(/\b(LT\s*)?(REC|PAC)\b/i.test(s.nome||"")&&!/rotina/i.test(s.nome||""));
 const compN=(w,d,id)=>{const o=w.diariaCompN&&w.diariaCompN[d];const n=o&&+o[id];return n>=2?Math.min(10,n):2}; // em quantas frentes o compartilhado pode ir (padrão 2)
+// atividades que aparecem na diária do dia (programadas no dia ou trazidas, menos as retiradas): só elas contam como "escalado"
+function visDia(w,d){const pr=w.pages.find(q=>q.tipo==="programacao"),off=new Set(diaLista(w,"diariaOff",d,false)),on=new Set(diaLista(w,"diariaOn",d,false)),v=new Set();
+ (pr?pr.secoes:[]).filter(secDiaria).forEach(s=>s.linhas.forEach(r=>{if(((r.dias&&r.dias[d])||on.has(r.uid))&&!off.has(r.uid))v.add(r.uid)}));return v}
 const diaLista=(w,k,d,criar)=>{if(!w[k]||typeof w[k]!=="object"){if(!criar)return [];w[k]={}}if(!Array.isArray(w[k][d])){if(!criar)return [];w[k][d]=[]}return w[k][d]};
 function tiraDaDiaria(uid){const sd=semanaDoDia(DIA);if(!sd||RO)return;const {w,d}=sd;snap();
  const on=diaLista(w,"diariaOn",d,false),i=on.indexOf(uid);if(i>=0){on.splice(i,1);if(!on.length)delete w.diariaOn[d]}
@@ -2355,7 +2359,8 @@ function renderDiaria(){garanteDia(DIA);
  else if(sd.d>6)corpo=`<div class="card"><div class="empty">Domingo: sem programação.</div></div>`;
  else{const {w,d}=sd,pr=w.pages.find(q=>q.tipo==="programacao"),al=alocDia(w,d,false);
   if(wid(W())!==wid(w)){setCur(w.n);watchFotos()} // carrega as fotos da semana deste dia
-  Object.values(al).forEach(ids=>(ids||[]).forEach(id=>cont[id]=(cont[id]||0)+1));diaLista(w,"diariaComp",d,false).forEach(id=>{COMPD.add(id);COMPN[id]=compN(w,d,id)});
+  {const vis=visDia(w,d);Object.entries(al).forEach(([k,ids])=>{if(vis.has(k))(ids||[]).forEach(id=>cont[id]=(cont[id]||0)+1)})} // alocação em atividade que não aparece no dia (apagada/desmarcada na semanal) não prende a pessoa
+  diaLista(w,"diariaComp",d,false).forEach(id=>{COMPD.add(id);COMPN[id]=compN(w,d,id)});
   const off=new Set(diaLista(w,"diariaOff",d,false)),on=new Set(diaLista(w,"diariaOn",d,false));
   const secs=(pr?pr.secoes:[]).filter(secDiaria).map(s=>({s,rs:s.linhas.filter(r=>((r.dias&&r.dias[d])||on.has(r.uid))&&!off.has(r.uid))})).filter(x=>x.rs.length||x.s.extra);
   if(!secs.some(x=>x.rs.length))corpo+=`<div class="card" style="margin-bottom:12px"><div class="empty">Nenhuma atividade programada para este dia.</div></div>`;
@@ -2422,6 +2427,7 @@ function alocar(id,uid,de){const sd=semanaDoDia(DIA);if(!sd||RO||sd.d>6)return;i
  if(uid===AUS){Object.keys(al).forEach(k=>{al[k]=al[k].filter(x=>x!==id);if(!al[k].length)delete al[k]}); // ausente sai de todas as atividades do dia
   const a=ausDia(sd.w,sd.d,true);if(!a.includes(id))a.push(id);SELP=null;save();render();return}
  if(de===AUS){const a=ausDia(sd.w,sd.d,true),i=a.indexOf(id);if(i>=0)a.splice(i,1);if(!a.length)delete sd.w.ausente[sd.d]}
+ {const vis=visDia(sd.w,sd.d);Object.keys(al).forEach(k=>{if(k!==uid&&!vis.has(k)&&al[k].includes(id)){al[k]=al[k].filter(x=>x!==id);if(!al[k].length)delete al[k]}})} // solta de atividade que não aparece mais no dia
  if((al[uid]||[]).includes(id)){SELP=null;render();aviso("Este colaborador já está nesta frente de serviço.");return} // compartilhado: não entra 2 vezes na mesma frente
  if(!de&&Object.values(al).some(l=>(l||[]).includes(id))){const c=Object.values(al).filter(l=>(l||[]).includes(id)).length;
   if(!diaLista(sd.w,"diariaComp",sd.d,false).includes(id)||c>=compN(sd.w,sd.d,id)){SELP=null;render();aviso("Este colaborador já está escalado no número de frentes permitido neste dia.");return}}
