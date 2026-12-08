@@ -396,7 +396,24 @@ header{background:var(--head);color:#fff}
 .cgl button{cursor:pointer;border-color:#e5b4b4;background:#fdf1f1;color:#8a2c2c}.cgl button.on{border-color:#2e9e4f;background:#e8f6ee;color:#1e6b3d}.cgl em{font-style:normal;color:var(--muted);font-size:11px;margin-left:4px}
 .cgl.cgv button{border-color:#9fd3b2;background:#e8f6ee;color:#1e6b3d}
 #ponto{position:fixed;inset:0;z-index:150;background:var(--bg,#eceff6);overflow:auto;padding:0 0 30px}#ponto[hidden]{display:none}
-.pt-top{display:flex;align-items:center;gap:12px;background:#324587;color:#fff;padding:12px 16px}.pt-top img{height:34px}.pt-top b{flex:1;font:700 18px var(--disp,inherit);letter-spacing:.04em;text-transform:uppercase}
+.pt-top{display:flex;align-items:center;gap:14px;background:linear-gradient(120deg,#26386f,#324587 55%,#3d56a3);color:#fff;padding:14px 22px;box-shadow:0 2px 12px rgba(20,30,70,.25);user-select:none}.pt-top img{height:38px}
+.pt-tt{flex:1;display:grid;line-height:1.15}.pt-tt b{font:700 20px var(--disp,inherit);letter-spacing:.05em;text-transform:uppercase}.pt-tt small{font-size:12px;opacity:.75;letter-spacing:.03em}
+.pt-who{font-size:12px;opacity:.85;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 12px;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt-who:empty{display:none}
+.pt-top .pb{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}.pt-top .pb:hover{background:rgba(255,255,255,.25)}
+.pt-app{max-width:1040px;margin:22px auto 0;padding:0 18px;display:grid;gap:18px}.pt-app[hidden]{display:none}
+.pt-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--card,#fff);border-radius:14px;padding:16px 22px;box-shadow:0 2px 12px rgba(20,30,70,.08)}
+.pt-hero .pt-k{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.pt-hero b{font:600 22px var(--disp,inherit);letter-spacing:.02em}
+.pt-nums{display:flex;gap:10px;flex-wrap:wrap}.pt-nums div{min-width:92px;text-align:center;border-radius:10px;padding:8px 12px;background:var(--bg,#eef1f8)}.pt-nums b{display:block;font:700 24px var(--disp,inherit)}.pt-nums span{font-size:11px;color:var(--muted)}
+.pt-nums .af-ferias b{color:#1e8a4c}.pt-nums .af-licenca b{color:#2c7bb8}.pt-nums .af-atestado b{color:#c0602a}
+.pt-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;align-items:start}@media (max-width:820px){.pt-grid{grid-template-columns:1fr}}
+.pt-box{background:var(--card,#fff);border-radius:14px;padding:18px 20px 20px;display:grid;gap:12px;box-shadow:0 2px 12px rgba(20,30,70,.08);border-top:4px solid #324587}
+.pt-bh{display:flex;gap:12px;align-items:center}.pt-bh h3{margin:0;font:700 17px var(--disp,inherit);letter-spacing:.04em;text-transform:uppercase}.pt-bh small{color:var(--muted);font-size:12px}
+.pt-ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--bg,#eef1f8)}
+.pt-l{display:grid;gap:4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.pt-l input{font:inherit;font-size:17px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);text-transform:none;letter-spacing:0;font-weight:500}
+.pt-dw{font-size:13px;color:var(--muted);margin-top:-6px}#ponto .pb.pt-big{min-height:48px;padding:12px;font-size:15px;font-weight:600;border-radius:10px}
+.pt-af{display:grid;gap:6px;max-height:340px;overflow:auto}.pt-af .vz{color:var(--muted);font-size:13px;text-align:center;padding:18px 0}
+.pt-ai{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--bg,#eef1f8);border-left:4px solid #1e8a4c}.pt-ai.af-licenca{border-color:#2c7bb8}.pt-ai.af-atestado{border-color:#c0602a}
+.pt-ai .e{font-size:18px}.pt-ai div{flex:1;min-width:0}.pt-ai b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt-ai small{color:var(--muted);font-size:12px}.pt-ai i{font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#e8f6ee;color:#1e6b3d}.pt-ai i.m{background:#eef1f8;color:#5c6070}
 .pt-card{max-width:420px;margin:24px auto 0;background:var(--card,#fff);border-radius:12px;padding:18px;display:grid;gap:12px;box-shadow:0 2px 10px rgba(20,30,70,.1)}.pt-card[hidden]{display:none}
 .pt-card h3{margin:0}.pt-card label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}.pt-card input{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
 .pt-card .pb{padding:11px;font-size:15px}html.ponto-on .panel{z-index:160}html.ponto-on #toast{z-index:170}html.ponto-on body>header,html.ponto-on body>.tabbar,html.ponto-on body>main,html.ponto-on body>footer,html.ponto-on #wtabs,html.ponto-on #side,html.ponto-on #sideBg,html.ponto-on #home,html.ponto-on #diaria,html.ponto-on #mensal,html.ponto-on #login{display:none!important}
@@ -848,11 +865,19 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
   <button type="button" class="pb pri lg-ok" id="lgEntrar">Entrar</button>
   <div class="msg" id="lgMsg" role="status"></div>
  </div></div></div>
-<div id="ponto" hidden><div class="pt-top"><img src="imagens/npelogob.png" alt="NPE"><b>Carregar efetivo</b><button type="button" class="pb" id="ptSair" hidden>Sair</button></div>
+<div id="ponto" hidden><div class="pt-top"><img src="imagens/npelogob.png" alt="NPE" draggable="false"><div class="pt-tt"><b>Controle do efetivo</b><small>Ponto · férias · licença · atestado</small></div><span class="pt-who" id="ptWho"></span><button type="button" class="pb" id="ptSair" hidden>Sair</button></div>
  <div class="pt-card" id="ptLogin"><h3>Entrar</h3><label>Usuário<input id="ptEmail" type="text" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
   <label>Senha<input id="ptSenha" type="password" autocomplete="current-password"></label><button type="button" class="pb pri" id="ptEntrar">Entrar</button><div class="msg" id="ptMsgL"></div></div>
- <div class="pt-card" id="ptApp" hidden><small id="ptWho"></small><label>Dia do ponto<input id="ptDia" type="date"></label>
-  <button type="button" class="pb pri" id="ptCarga">📋 Carregar planilha do ponto</button><div class="msg" id="ptMsg"></div></div></div>
+ <div class="pt-app" id="ptApp" hidden>
+  <div class="pt-hero"><div><span class="pt-k">Hoje</span><b id="ptHoje"></b></div><div class="pt-nums" id="ptNums"></div></div>
+  <div class="pt-grid">
+   <section class="pt-box"><div class="pt-bh"><span class="pt-ic">📋</span><div><h3>Ponto do dia</h3><small>Carregue a planilha do relógio de ponto</small></div></div>
+    <label class="pt-l">Dia do ponto<input id="ptDia" type="date"></label><div class="pt-dw" id="ptDw"></div>
+    <button type="button" class="pb pri pt-big" id="ptCarga">📋 Carregar planilha do ponto</button><div class="msg" id="ptMsg"></div></section>
+   <section class="pt-box"><div class="pt-bh"><span class="pt-ic">🌴</span><div><h3>Férias · Licença · Atestado</h3><small>Afastados agora e próximos</small></div></div>
+    <div class="pt-af" id="ptAf"></div>
+    <button type="button" class="pb pri pt-big" id="ptFer">+ Lançar férias, licença ou atestado</button><div class="msg" id="ptMsgF"></div></section>
+  </div></div></div>
 <div class="panel" id="pLista"><div class="card">
  <h3>Atualizar efetivo pela lista</h3>
  <textarea id="liTxt" rows="10" style="width:100%;font:inherit;font-size:13px" placeholder="Cole aqui: nome completo, matrícula e cargo (uma pessoa por linha, como sai do Excel)"></textarea>
@@ -2777,8 +2802,20 @@ function pontoIniciar(){document.documentElement.classList.add("ponto-on");$("po
  const ui=()=>{try{ok=sessionStorage.getItem("ponto-ok")==="1"}catch(_){}
   if(AUTH_OK&&(!FBU||!ok)){if(FBU)fora();vaiLogin();return} // sem sessão de ponto: sempre a tela de login principal
   if(FBU&&!ok){fora();$("ptLogin").hidden=false;$("ptApp").hidden=true;$("ptSair").hidden=true;return}const on=!!FBU;$("ptLogin").hidden=on;$("ptApp").hidden=!on;$("ptSair").hidden=!on;if(!on)return;
-  $("ptWho").textContent="Conectado como "+(FBU.email||"")+" · "+(DENIED?"sem acesso":ready?"programação carregada":"carregando a programação…");$("ptCarga").disabled=!ready||DENIED||RO};
+  $("ptWho").textContent=(FBU.email||"").split("@")[0]+" · "+(DENIED?"sem acesso":ready?"conectado":"carregando…");$("ptCarga").disabled=!ready||DENIED||RO;$("ptFer").disabled=!ready||DENIED||RO;ptResumo()};
+ $("ptFer").onclick=()=>{if(!ready||RO||DENIED){$("ptMsgF").textContent=RO||DENIED?"Sem permissão.":"Carregando…";return}const d=$("ptDia").value;if(/^\d{4}-\d{2}-\d{2}$/.test(d))DIA=d;$("ptMsgF").textContent="";abreFerias()};
+ $("ptDia").addEventListener("input",()=>{PTR="";ptResumo()});
  ui();setInterval(ui,700)}
+// tela de ponto: data de hoje, números do dia e lista de afastados agora / próximos (só redesenha quando muda)
+let PTR="";
+function ptResumo(){const hj=hojeIso(),d=$("ptDia").value||hj,E=EFET(),L=FERIAS().filter(f=>f.fim>=hj).sort((a,b)=>a.ini<b.ini?-1:1),dt=x=>new Date(x+"T12:00:00");
+ const ch=stab([hj,d,L,E.length,ready]);if(ch===PTR)return;PTR=ch;
+ $("ptHoje").textContent=dt(hj).toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"});
+ $("ptDw").textContent=/^\d{4}-\d{2}-\d{2}$/.test(d)?dt(d).toLocaleDateString("pt-BR",{weekday:"long"})+(d===hj?" · hoje":""):"";
+ const agora=L.filter(f=>f.ini<=hj),cnt=t=>agora.filter(f=>afT(f)===t).length;
+ $("ptNums").innerHTML=`<div><b>${E.length}</b><span>efetivo</span></div>`+Object.entries(AFTIP).map(([t,T])=>`<div class="af-${t}"><b>${cnt(t)}</b><span>${T.st}</span></div>`).join("");
+ $("ptAf").innerHTML=L.length?L.slice(0,40).map(f=>{const p=E.find(x=>x.id===f.pid);if(!p)return "";const t=afT(f),T=AFTIP[t],ja=f.ini<=hj;
+  return `<div class="pt-ai af-${t}"><span class="e">${T.e}</span><div><b>${esc(p.nome)}</b><small>${esc(p.cargo||"")} · ${ddmm(f.ini)} a ${ddmm(f.fim)}</small></div><i class="${ja?"":"m"}">${ja?T.st:T.mc}</i></div>`}).join(""):`<div class="vz">Ninguém afastado agora nem marcado.</div>`}
 let CG=null,CG_IGN=[];try{CG_IGN=JSON.parse(sessionStorage.getItem("progsem-ign")||"[]")||[]}catch(e){} // só nesta aba do navegador
 const cgNomeTc=n=>String(n||"").toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace(/\s(D[aeo]s?|E)(?=\s)/g,m=>m.toLowerCase());
 // junta a lista desta aba com a salva no dia (w.ign[d] = só os nomes, sem CPF), para quem carregou a planilha em outro aparelho
@@ -3347,6 +3384,7 @@ $("bPerfil").title=u?"Conta: "+(u.email||""):"Conta";
    if(q==="postits"&&SYNC[k]!==undefined&&stab({v:S.site[q]})!==SYNC[k])return; // há post-it ainda não gravado aqui: a junção acontece ao gravar
    if(SYNC[k]===undefined||stab({v:S.site[q]})===SYNC[k])S.site[q]=clone(v.v);SYNC[k]=j;PART[q]="doc";aposSite()};
    if(q==="postits"){PTLER=()=>{if(!FBU||DENIED||PTW)return;verLer("config/postits").then(chegou).catch(()=>{if(!PART.postits){PART.postits="novo";aposSite()}})};PTLER();return} // post-its: lidos ao abrir o site e ao entrar no Início (sem escuta ao vivo)
+   if(q==="ferias"){unsubs.push(fs.doc("config/ferias").onSnapshot(chegou,()=>{}));return} // férias: ao vivo (a tela de ponto também lança e não grava o carimbo do config/ver)
    ouve("config/"+q,chegou)});
  });
 }
