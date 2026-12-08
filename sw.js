@@ -1,6 +1,6 @@
 // Service worker da Programação Semanal NPE
 // Ao alterar qualquer arquivo do app, aumente a versão abaixo para forçar a atualização.
-const VERSAO = 'programacao-npe-v281';
+const VERSAO = 'programacao-npe-v282';
 const CACHE_APP = VERSAO + '-app';
 const CACHE_EXT = VERSAO + '-ext';
 
