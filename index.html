@@ -126,6 +126,8 @@ html.efv-on,#efv{touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-
 .efv-upd{flex:none;background:#fff;border:1px solid #d0d4e2;color:#5c6070;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:600;white-space:nowrap}
 .efv-dev{text-align:center;color:#7b8a8e;font-size:12px;letter-spacing:.04em;margin-top:22px;padding-bottom:env(safe-area-inset-bottom)}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Barlow,system-ui,sans-serif;overflow-anchor:none}
+/* texto fixo (barras, botões, títulos, cartões) não fica selecionável; só os campos de digitação */
+body{-webkit-user-select:none;user-select:none}input,textarea,select,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *{-webkit-user-select:text;user-select:text}
 button,input,select{font:inherit}
 .wrap{padding-inline:16px}
 header{background:var(--head);color:#fff}
