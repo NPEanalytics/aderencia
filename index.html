@@ -2511,7 +2511,7 @@ let XD={eq:"",v:0,sel:new Set(["REC","PAC"]),blob:null,chave:"",gk:"",gerando:nu
 const xdChave=()=>DIA+"|"+XD.eq+"|"+XD.v;
 const xdDataTxt=()=>{const dt=new Date(DIA+"T12:00:00");return `${DSEMANA[dt.getDay()].replace(/^./,c=>c.toUpperCase())}, ${ddmm(DIA)}/${DIA.slice(0,4)}`};
 const xdNome=ext=>limpaNome(`Programação NPE ${DIA.split("-").reverse().join("-")}${XD.eq?" "+eqNome(XD.eq):""}.${ext||"jpg"}`);
-const XD_CAM="Caminhão",xdCam=it=>/caminh/i.test(it.sec||""); // atividade do caminhão: total separado da van/ônibus
+const xdCam=it=>/caminh/i.test(it.sec||""); // atividade do caminhão: total separado da van/ônibus
 const xdEnc=p=>/^encarregad/i.test(semAc(cargoBase(p&&p.cargo)));
 // ordem dos cargos no resumo: a mesma das cartinhas de cada equipe (ordCargo)
 function xdDados(){const sd=semanaDoDia(DIA);if(!sd||sd.d>6)return null;const {w,d}=sd,E=EFET(),pr=w.pages.find(q=>q.tipo==="programacao"),al=alocDia(w,d,false),tx=txDia(w,d,false);
@@ -2522,7 +2522,6 @@ function xdDados(){const sd=semanaDoDia(DIA);if(!sd||sd.d>6)return null;const {w
    else if(!(XD.eq==="REC"?/REC/i:/PAC/i).test(n))return}
   if(!ps.length)return; // atividade sem nenhum efetivo escalado não aparece na exportação
   const enc=ps.find(xdEnc)||null;let k=String(r.site||"").trim()||"Sem site definido";if(/canteiro\s*externo/i.test(k))k="Pipe shop"; // canteiro externo é sempre o Pipe shop
-  if(secCam(s))k=XD_CAM; // caminhão (munck): bloco próprio, com contagem separada da van/ônibus dos sites
   ps.forEach(p=>todos.set(p.id,p));
   {const n=s.nome||"",e=/PAC/i.test(n)?"PAC":/REC/i.test(n)?"REC":(eqPes(enc||{})||(ps.map(eqPes).find(Boolean))||"");if(e)ps.forEach(p=>{if(!eqAt.has(p.id))eqAt.set(p.id,e)})}
   if(!sites.has(k))sites.set(k,[]);
@@ -2531,7 +2530,7 @@ function xdDados(){const sd=semanaDoDia(DIA);if(!sd||sd.d>6)return null;const {w
  const esc2=[...todos.values()],G=new Map();
  esc2.forEach(p=>{const g=eqNome(eqPes(p)||eqAt.get(p.id))||"Sem equipe",c=cargoBase(p.cargo);if(!G.has(g))G.set(g,new Map());const m=G.get(g);m.set(c,(m.get(c)||0)+1)});
  const grupos=[...G.entries()].sort((a,b)=>a[0].localeCompare(b[0],"pt-BR")).map(([g,m])=>({g,n:[...m.values()].reduce((a,b)=>a+b,0),cargos:[...m.entries()].sort((a,b)=>ordCargo(a[0],ordTipo(g))-ordCargo(b[0],ordTipo(g))||b[1]-a[1]||a[0].localeCompare(b[0],"pt-BR"))}));
- return {comp:new Set(diaLista(w,"diariaComp",d,false)),sites:[...sites.entries()].sort((a,b)=>(a[0]===XD_CAM)-(b[0]===XD_CAM)),pessoas:esc2,total:E.length,disp:disp.length,aus:[...au].filter(id=>E.some(p=>p.id===id)).length,fer:E.filter(p=>fe.has(p.id)).length,grupos,
+ return {comp:new Set(diaLista(w,"diariaComp",d,false)),sites:[...sites.entries()],pessoas:esc2,total:E.length,disp:disp.length,aus:[...au].filter(id=>E.some(p=>p.id===id)).length,fer:E.filter(p=>fe.has(p.id)).length,grupos,
   atv:[...sites.values()].reduce((a,l)=>a+l.length,0)}}
 /* Imagem da programação do dia (canvas): sempre UMA imagem com TODAS as atividades, pensada para ver no celular (WhatsApp).
    Altura até a tela do celular (1240×2687, proporção 9:19,5); com pouco conteúdo a imagem fica mais curta; se não couber, reduz e divide os sites em 2, 3 ou 4 colunas
@@ -2569,7 +2568,7 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
   // tópicos em colunas de 3: do 4º em diante vão para a coluna ao lado (3 · 3 · 3)
   const tp=topicos(it.txt),nc=Math.max(1,Math.ceil(tp.length/3)),cg=nc<=2?24:nc===3?12:6,ind=nc<=2?26:20,cw=(BW-2*PAD-(nc-1)*cg)/nc,t=tp.map(l=>quebra(l,cw-ind,fTP)); // mais colunas: espaços menores
   const alt=c=>t.slice(c*3,c*3+3).reduce((a,L,i)=>a+(i?6:0)+L.length*28,0),tH=t.length?Math.max(...[...Array(nc)].map((_,c)=>alt(c))):0;
-  return {lab,lx,d:quebra(xdTit(it.r),BW-PAD-lx,fNA),t,nc,cw,tH,cg,ind}};
+  return {lab,lx,d:quebra(xdTit(it.r),BW-PAD-lx-(xdCam(it)?150:0),fNA),t,nc,cw,tH,cg,ind}};
  const altTopo=it=>{const {d}=dir(it);return PAD+32+(d.length-1)*38+30+16};
  const altItem=it=>{const rows=Math.ceil(cartas(it).length/COLS),{t}=dir(it);return altTopo(it)+(rows?rows*(CH+NM)+(rows-1)*GAP:34)+(t.length?14+dir(it).tH:0)+PAD};
  // resumo
@@ -2629,11 +2628,12 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
   const gp=e.semTr&&/pipe[\s-]*shop|canteiro\s*externo/i.test(e.nome),by=y+SH/2,bola=(bx,n)=>{g.fillStyle="#fff";g.beginPath();g.arc(bx,by,23,0,Math.PI*2);g.fill();T(String(n),bx,by+10,F(700,28,1),XC.teal,"center")};let rx=BW-22;
   if(e.np||!e.nc){if(!e.semTr)veiculo(BW-80,y+16,e.np>=13);else if(gp)galpao(BW-80,y+14);
    const bx=e.semTr&&!gp?BW-46:gp?BW-118:e.np>=13?BW-128:BW-118;bola(bx,e.np);rx=bx-23}
-  if(e.nc){const tx=rx-16-60;caminhao(tx,y+16);bola(tx-30,e.nc);rx=tx-53} // caminhão: ícone e total próprios (fora da conta da van/ônibus)
-  const nm=e.nome.toUpperCase()+(cont?" (continuação)":""),fN=F(700,40,1);if(e.nc){const w=rx-36;T(corta(nm,w,fN),Math.min(BW/2,rx-16-Math.min(w,tw(nm,fN))/2),y+48,fN,"#fff","center")}else T(corta(nm,BW-300,fN),BW/2,y+48,fN,"#fff","center")}; // com caminhão: o nome usa o espaço à esquerda dos ícones // bolinha com o total do efetivo do site, ao lado da van // canteiro/Pipe shop: sem transporte; van até 12 pessoas no site, ônibus a partir de 13
+  const nm=e.nome.toUpperCase()+(cont?" (continuação)":""),fN=F(700,40,1);T(corta(nm,BW-300,fN),BW/2,y+48,fN,"#fff","center")}; // a van/ônibus conta só quem não está no caminhão // bolinha com o total do efetivo do site, ao lado da van // canteiro/Pipe shop: sem transporte; van até 12 pessoas no site, ônibus a partir de 13
  const item=(it,y,h)=>{const r=it.r,ex=PAD,{lab,lx,d,t}=dir(it),C=cartas(it);
+  if(xdCam(it)){const pw=136,px=BW-PAD-pw,py=y+PAD-2;g.fillStyle=XC.teal;rr(px,py,pw,46,23);g.fill();caminhao(px+16,py+8); // selo do caminhão munck com o efetivo da atividade (fora da van/ônibus do site)
+   const bx=px+pw-24,by=py+23;g.fillStyle="#fff";g.beginPath();g.arc(bx,by,17,0,Math.PI*2);g.fill();T(String(it.ps.length),bx,by+8,F(700,24,1),XC.teal,"center")}
   let ry=y+PAD+32;d.forEach((l,i)=>{if(i)ry+=38;T(l,lx,ry,fNA)});ry+=30; // "nota - descrição da atividade" ao lado de Efetivo disponível
-  T(corta(it.sec.toUpperCase()+(xdCam(it)&&String(r.site||"").trim()?"  ·  "+String(r.site).trim().toUpperCase():"")+(r.ativo&&r.ativo!=="-"?"  ·  LOCAL/ATIVO "+String(r.ativo).toUpperCase():""),BW-PAD-lx,fSEC),lx,ry,fSEC,XC.mut);
+  T(corta(it.sec.toUpperCase()+""+(r.ativo&&r.ativo!=="-"?"  ·  LOCAL/ATIVO "+String(r.ativo).toUpperCase():""),BW-PAD-lx,fSEC),lx,ry,fSEC,XC.mut);
   let gy=y+altTopo(it);
   if(!C.length)T("Nenhuma pessoa escalada.",ex,gy+24,"italic "+F(400,19),XC.mut);
   C.forEach((c,i)=>{const cx2=ex+(i%COLS)*(CW+GAP),cy=gy+Math.floor(i/COLS)*(CH+NM+GAP);
