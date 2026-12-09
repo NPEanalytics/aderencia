@@ -2664,7 +2664,7 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
  g.setTransform(1,0,0,1,0,0);
  return {cv,k,cols:cols.length}}
 // exportação separada por equipe: um JPG para LTREC e outro para LTPAC (cada um com o seu resumo); equipe sem atividade no dia não gera arquivo
-const XD_EQS=[""],xdEqN=e=>e?eqNome(e):"LTREC e LTPAC"; // uma imagem só com LTREC e LTPAC juntos ("" = todas as equipes)
+const XD_EQS=["","REC","PAC"],xdEqN=e=>e?"Só "+eqNome(e):"LTREC e LTPAC"; // três opções: todo o efetivo junto ("" = todas as equipes), só LTREC ou só LTPAC; começa marcada só a de todos
 async function xdGerarTudo(){const k=DIA+"|"+XD.v;if(XD.lista&&XD.chave===k)return XD.lista;if(XD.gerando&&XD.gk===k)return XD.gerando;
  XD.gk=k;const pr=XD.gerando=(async()=>{const out=[];
   for(const eq of XD_EQS){XD.eq=eq;const D=xdDados();if(!D||!D.sites.length)continue; // uma de cada vez: o desenho usa XD.eq
@@ -2703,7 +2703,7 @@ function expComCompart(){const sd=semanaDoDia(DIA);if(!sd||sd.d>6||RO){abreExpDi
  $("cxSim").onclick=()=>{close();snap();const L=diaLista(sd.w,"diariaComp",sd.d,false);um.forEach(id=>{const n=nAl(id);if(n>=2){(sd.w.diariaCompN=sd.w.diariaCompN||{})[sd.d]=Object.assign(sd.w.diariaCompN[sd.d]||{},{[id]:n});return} // em 2 ou mais: fica nas que já está
   const i=L.indexOf(id);if(i>=0)L.splice(i,1);if(sd.w.diariaCompN&&sd.w.diariaCompN[sd.d])delete sd.w.diariaCompN[sd.d][id]});if(!L.length&&sd.w.diariaComp)delete sd.w.diariaComp[sd.d];save();render();abreExpDia()};
  $("cxNao").onclick=()=>close();open("pCompX")}
-function abreExpDia(){XD.v++;XD.lista=null;XD.sel=new Set(XD_EQS);XD.chave="";XD.eq="";$("xdNota").textContent="Programação diária de "+xdDataTxt()+". A exportação sai separada: uma imagem para LTREC e outra para LTPAC.";
+function abreExpDia(){XD.v++;XD.lista=null;XD.sel=new Set([""]);XD.chave="";XD.eq="";$("xdNota").textContent="Programação diária de "+xdDataTxt()+". Marque o que exportar: LTREC e LTPAC juntos, só LTREC ou só LTPAC.";
  xdOcupado(false,"");xdPastaUI();xdResumo();open("pDExp");xdGerarPrevia()}
 // escolha das imagens (LTREC, LTPAC ou as duas) para baixar e enviar
 $("xdPrevs").addEventListener("change",e=>{const c=e.target.closest("[data-xdsel]");if(!c)return;if(c.checked)XD.sel.add(c.dataset.xdsel);else XD.sel.delete(c.dataset.xdsel);c.closest("figure").classList.toggle("on",c.checked);xdMsg("")});
