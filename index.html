@@ -2511,6 +2511,7 @@ let XD={eq:"",v:0,sel:new Set(["REC","PAC"]),blob:null,chave:"",gk:"",gerando:nu
 const xdChave=()=>DIA+"|"+XD.eq+"|"+XD.v;
 const xdDataTxt=()=>{const dt=new Date(DIA+"T12:00:00");return `${DSEMANA[dt.getDay()].replace(/^./,c=>c.toUpperCase())}, ${ddmm(DIA)}/${DIA.slice(0,4)}`};
 const xdNome=ext=>limpaNome(`Programação NPE ${DIA.split("-").reverse().join("-")}${XD.eq?" "+eqNome(XD.eq):""}.${ext||"jpg"}`);
+const xdCam=it=>/caminh/i.test(it.sec||""); // atividade do caminhão: total separado da van/ônibus
 const xdEnc=p=>/^encarregad/i.test(semAc(cargoBase(p&&p.cargo)));
 // ordem dos cargos no resumo: a mesma das cartinhas de cada equipe (ordCargo)
 function xdDados(){const sd=semanaDoDia(DIA);if(!sd||sd.d>6)return null;const {w,d}=sd,E=EFET(),pr=w.pages.find(q=>q.tipo==="programacao"),al=alocDia(w,d,false),tx=txDia(w,d,false);
@@ -2576,7 +2577,7 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
  if(!RL.length)RL.push({t:"Ninguém disponível neste dia."});
  const RG=D.grupos.length?D.grupos:[null],RLIN=Math.max(...RG.map(gr=>gr?gr.cargos.length:1)),SUMH=SH+8+RLIN*36+24; // equipes lado a lado
  // lista corrida: cada atividade é uma linha; o cabeçalho do site entra no início do site e no topo de cada coluna
- let ent=[];const monta=()=>{ent=[];D.sites.forEach(([nome,its],si)=>{const np=new Set(its.flatMap(it=>it.ps.map(p=>p.id))).size;its.forEach((it,i)=>ent.push({nome,np,it,h:altItem(it),ini:i===0,si,semTr:/canteiro|pipe[\s-]*shop/i.test(nome)}))});
+ let ent=[];const monta=()=>{ent=[];D.sites.forEach(([nome,its],si)=>{const cnt=L=>new Set(L.flatMap(it=>it.ps.map(p=>p.id))).size,np=cnt(its.filter(it=>!xdCam(it))),nc=cnt(its.filter(xdCam));its.forEach((it,i)=>ent.push({nome,np,nc,it,h:altItem(it),ini:i===0,si,semTr:/canteiro|pipe[\s-]*shop/i.test(nome)}))});
  }; // o resumo não entra nas colunas: fica fixo no rodapé, na largura toda
  const custo=(e,topo)=>e.sum?(topo?0:SG)+e.h:(e.ini&&!topo?SG:0)+((e.ini||topo)?SH:0)+e.h;
  const arruma=(n,C)=>{const cols=[[]];let ch=0;for(const e of ent){let c=custo(e,!cols[cols.length-1].length);
@@ -2614,12 +2615,19 @@ async function xdImagem(){const D=xdDados();if(!D)throw new Error("não há prog
   if(bus){x-=14;rr(x,y-3,72,30,6);g.stroke();[[4,13],[19,13],[34,13]].forEach(([d,w])=>{g.strokeRect(x+d,y+2,w,10)});g.strokeRect(x+51,y+2,7,20);g.strokeRect(x+62,y+2,7,10);g.beginPath();g.moveTo(x,y+17);g.lineTo(x+49,y+17);g.stroke();x+=8} // ônibus: corpo comprido, janelas, porta e para-brisa
   else{g.moveTo(x,y+26);g.lineTo(x,y);g.lineTo(x+36,y);g.lineTo(x+52,y+12);g.lineTo(x+52,y+26);g.closePath();g.stroke();g.beginPath();g.moveTo(x,y+12);g.lineTo(x+50,y+12);g.moveTo(x+22,y);g.lineTo(x+22,y+12);g.stroke()}
   [12,42].forEach(d=>{g.beginPath();g.arc(x+d,y+30,5,0,Math.PI*2);g.fillStyle=XC.teal;g.fill();g.stroke()})};
+ // caminhão: baú e cabine, no mesmo traço branco da van
+ const caminhao=(x,y)=>{g.strokeStyle="#fff";g.lineWidth=2.5;g.lineJoin="round";g.strokeRect(x,y,36,26);g.beginPath();g.moveTo(x+39,y+26);g.lineTo(x+39,y+8);g.lineTo(x+52,y+8);g.lineTo(x+60,y+17);g.lineTo(x+60,y+26);g.closePath();g.stroke();
+  g.beginPath();g.moveTo(x+43,y+12);g.lineTo(x+51,y+12);g.lineTo(x+55,y+17);g.lineTo(x+43,y+17);g.closePath();g.stroke();
+  [10,26,50].forEach(d=>{g.beginPath();g.arc(x+d,y+30,5,0,Math.PI*2);g.fillStyle=XC.teal;g.fill();g.stroke()})};
  // galpão (Pipe shop / canteiro externo), no mesmo traço branco da van e do ônibus
  const galpao=(x,y)=>{g.strokeStyle="#fff";g.lineWidth=2.5;g.lineJoin="round";g.beginPath();g.moveTo(x,y+12);g.lineTo(x+26,y);g.lineTo(x+52,y+12);g.lineTo(x+52,y+36);g.lineTo(x,y+36);g.closePath();g.stroke();
   g.strokeRect(x+18,y+20,16,16);g.beginPath();g.moveTo(x+18,y+26);g.lineTo(x+34,y+26);g.moveTo(x+18,y+31);g.lineTo(x+34,y+31);g.moveTo(x+6,y+18);g.lineTo(x+12,y+18);g.moveTo(x+40,y+18);g.lineTo(x+46,y+18);g.stroke()};
  const cab=(e,y,cont)=>{g.fillStyle=XC.teal;rr(0,y,BW,SH,12);g.fill();g.fillRect(0,y+SH-12,BW,12);
-  T(corta(e.nome.toUpperCase()+(cont?" (continuação)":""),BW-300,F(700,40,1)),BW/2,y+48,F(700,40,1),"#fff","center");if(!e.semTr)veiculo(BW-80,y+16,e.np>=13);else if(/pipe[\s-]*shop|canteiro\s*externo/i.test(e.nome))galpao(BW-80,y+14);
-  const gp=e.semTr&&/pipe[\s-]*shop|canteiro\s*externo/i.test(e.nome),bx=e.semTr&&!gp?BW-46:gp?BW-118:e.np>=13?BW-128:BW-118,by=y+SH/2;g.fillStyle="#fff";g.beginPath();g.arc(bx,by,23,0,Math.PI*2);g.fill();T(String(e.np),bx,by+10,F(700,28,1),XC.teal,"center")}; // bolinha com o total do efetivo do site, ao lado da van // canteiro/Pipe shop: sem transporte; van até 12 pessoas no site, ônibus a partir de 13
+  const gp=e.semTr&&/pipe[\s-]*shop|canteiro\s*externo/i.test(e.nome),by=y+SH/2,bola=(bx,n)=>{g.fillStyle="#fff";g.beginPath();g.arc(bx,by,23,0,Math.PI*2);g.fill();T(String(n),bx,by+10,F(700,28,1),XC.teal,"center")};let rx=BW-22;
+  if(e.np||!e.nc){if(!e.semTr)veiculo(BW-80,y+16,e.np>=13);else if(gp)galpao(BW-80,y+14);
+   const bx=e.semTr&&!gp?BW-46:gp?BW-118:e.np>=13?BW-128:BW-118;bola(bx,e.np);rx=bx-23}
+  if(e.nc){const tx=rx-16-60;caminhao(tx,y+16);bola(tx-30,e.nc);rx=tx-53} // caminhão: ícone e total próprios (fora da conta da van/ônibus)
+  const nm=e.nome.toUpperCase()+(cont?" (continuação)":""),fN=F(700,40,1);if(e.nc){const w=rx-36;T(corta(nm,w,fN),Math.min(BW/2,rx-16-Math.min(w,tw(nm,fN))/2),y+48,fN,"#fff","center")}else T(corta(nm,BW-300,fN),BW/2,y+48,fN,"#fff","center")}; // com caminhão: o nome usa o espaço à esquerda dos ícones // bolinha com o total do efetivo do site, ao lado da van // canteiro/Pipe shop: sem transporte; van até 12 pessoas no site, ônibus a partir de 13
  const item=(it,y,h)=>{const r=it.r,ex=PAD,{lab,lx,d,t}=dir(it),C=cartas(it);
   let ry=y+PAD+32;d.forEach((l,i)=>{if(i)ry+=38;T(l,lx,ry,fNA)});ry+=30; // "nota - descrição da atividade" ao lado de Efetivo disponível
   T(corta(it.sec.toUpperCase()+(r.ativo&&r.ativo!=="-"?"  ·  LOCAL/ATIVO "+String(r.ativo).toUpperCase():""),BW-PAD-lx,fSEC),lx,ry,fSEC,XC.mut);
@@ -2669,7 +2677,7 @@ async function xdPdfBlob(L){const {jsPDF}=await loadJsPDF();let doc=null; // uma
   doc.addImage(o.cv.toDataURL("image/jpeg",.92),"JPEG",0,0,210,ph,undefined,"SLOW")});
  doc.setProperties({title:xdPdfNome(L).replace(/\.pdf$/,""),author:"Programação NPE"});return doc.output("blob")}
 function xdTexto(){const D=xdDados();if(!D||!D.sites.length)return "";const L=[`*Programação NPE* - ${xdDataTxt()}`+(XD.eq?` - Equipe ${eqNome(XD.eq)}`:"")];
- D.sites.forEach(([nome,its])=>{const np=new Set(its.flatMap(it=>it.ps.map(p=>p.id))).size;L.push("",`*${nome.toUpperCase()}* - Total efetivo: ${np}`);its.forEach(it=>{const r=it.r;
+ D.sites.forEach(([nome,its])=>{const cnt=M=>new Set(M.flatMap(it=>it.ps.map(p=>p.id))).size,np=cnt(its.filter(it=>!xdCam(it))),nc=cnt(its.filter(xdCam));L.push("",`*${nome.toUpperCase()}*`+(np||!nc?` - Total efetivo: ${np}`:"")+(nc?` - Caminhão: ${nc}`:""));its.forEach(it=>{const r=it.r;
   L.push(`▪ ${[r.nota&&r.nota!=="-"?r.nota:"",r.desc||"(sem descrição)"].filter(Boolean).join(" - ")}`+(r.ativo&&r.ativo!=="-"?` (Local/Ativo ${r.ativo})`:""));if(it.txt)String(it.txt).split("\n").map(l=>l.replace(/^\s*[•\-*]\s*/,"").trim()).filter(Boolean).forEach(l=>L.push(`   • ${l}`));
   L.push(`   Encarregado: ${it.enc?it.enc.nome:(r.lider||"não escalado")}`);
   if(it.eq.length)L.push(`   Efetivo disponível: ${it.eq.map(p=>p.nome).join(", ")}`)})});
