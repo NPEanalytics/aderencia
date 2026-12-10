@@ -399,7 +399,7 @@ body.vhome #bSla,body.vdiaria #bSla,body.vhome #bEst,body.vdiaria #bEst,body.vme
 .pef{display:flex;gap:14px;align-items:center;margin:6px 0 10px}
 .peft{width:84px;height:84px;border-radius:50%;background:var(--track);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;flex:0 0 84px;font-size:12px;color:var(--muted);font-weight:600}
 .pefc{display:flex;flex-direction:column;align-items:center;gap:6px}.petira{font-size:11px;padding:3px 8px;color:#b3261e;border-color:#e8b4b0}.peft img{width:100%;height:100%;object-fit:cover}.peft img[src=""]{display:none}
-.pecampos{flex:1;display:grid;gap:8px}.pecampos.dx{grid-template-columns:1fr 1fr;margin:8px 0}
+.pecampos{flex:1;display:grid;gap:8px}.pecampos.dx{grid-template-columns:1fr 1fr;margin:8px 0}.dxlab{display:block;font-size:12px;font-weight:600;margin-bottom:4px}.dxeq{display:flex;gap:6px}.dxeq .sg2{flex:1;padding:8px 10px;font-size:14px}
 .cgsec{margin:10px 0 4px;font:700 12px var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--teal)}.cgsec small{color:var(--muted);font-weight:600;margin-left:4px}
 .cgl{display:flex;flex-wrap:wrap;gap:6px}.cgl span,.cgl button{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font:inherit;font-size:13px;background:var(--bg);color:var(--ink)}
 .cgl button{cursor:pointer;border-color:#e5b4b4;background:#fdf1f1;color:#8a2c2c}.cgl button.on{border-color:#2e9e4f;background:#e8f6ee;color:#1e6b3d}.cgl em{font-style:normal;color:var(--muted);font-size:11px;margin-left:4px}
@@ -942,7 +942,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
  <div class="pecampos dx"><label style="grid-column:1/-1">Descrição da atividade<input id="dxDesc" type="text" maxlength="200" autocomplete="off"></label>
   <label>Nota<input id="dxNota2" type="text" maxlength="40" autocomplete="off"></label><label>Local/Ativo<input id="dxAtivo" type="text" maxlength="80" autocomplete="off"></label>
   <label>Site<input id="dxSite" type="text" maxlength="60" autocomplete="off"></label><label>Liderança<input id="dxLider" type="text" maxlength="60" autocomplete="off"></label>
-  <label id="dxAderL" style="grid-column:1/-1">Entra na aderência<select id="dxAder"></select></label></div>
+  <div id="dxAderL" style="grid-column:1/-1"><span class="dxlab">Equipe (entra na aderência)</span><div id="dxAder" class="dxeq" role="group" aria-label="Equipe"></div></div></div>
  <div class="msg" id="dxMsg"></div>
  <div class="row"><button class="pb" data-close type="button">Cancelar</button><button class="pb pri" id="dxOk" type="button">Adicionar</button></div>
 </div></div>
@@ -2998,16 +2998,20 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#dCarga")){e.preventDefault();$("cgFile").click()}});
 // atividade extra do dia → seção Oportunidades/Extra da semana, marcada neste dia
 function dxAderOpc(){const sd=semanaDoDia(DIA),ads=sd?sd.w.pages.filter(q=>q.tipo==="aderencia"):[]; // aderência em que a extra do dia entra (como oportunidade/extra)
- $("dxAder").innerHTML=ads.map(q=>`<option value="${esc(q.id)}">${esc(q.nome)}</option>`).join("")+`<option value="">Nenhuma</option>`;$("dxAderL").hidden=false}
+ const short=q=>q.nome.replace(/^ader[eê]ncia\s*/i,"")||q.nome;$("dxAder").dataset.v="";
+ $("dxAder").innerHTML=ads.map(q=>`<button type="button" class="sg2 npe" data-dxad="${esc(q.id)}" aria-pressed="false">${esc(short(q))}</button>`).join("");$("dxAderL").hidden=!ads.length}
+$("dxAder").addEventListener("click",e=>{const b=e.target.closest("[data-dxad]");if(!b)return;$("dxAder").dataset.v=b.dataset.dxad;
+ $("dxAder").querySelectorAll("[data-dxad]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});$("dxMsg").textContent=""});
 let DXA=null; // extra em texto da aderência sendo levada para a diária: {pid,ii,d,ini,txt}
 $("dxOk").onclick=()=>{const desc=$("dxDesc").value.trim();if(!desc){$("dxMsg").textContent="Escreva a descrição da atividade.";$("dxDesc").focus();return}
  const A=DXA,sd=A?{w:W(),d:A.d}:semanaDoDia(DIA);if(A){const p=sd.w.ini===A.ini&&sd.w.pages.find(q=>q.id===A.pid),ii=p?(p.extrasItens[A.ii]===A.txt?A.ii:p.extrasItens.indexOf(A.txt)):-1;if(ii<0){DXA=null;close();aviso("Essa extra mudou enquanto a janela estava aberta. Tente de novo.");return}A.p=p;A.ii=ii}if(!sd||sd.d>6){$("dxMsg").textContent="Este dia não pertence a uma semana cadastrada.";return}
+ if(!A&&$("dxAder").children.length&&!$("dxAder").dataset.v){$("dxMsg").textContent="Escolha a equipe: "+[...$("dxAder").children].map(b=>b.textContent).join(" ou ")+".";return}
  snap();const pr=sd.w.pages.find(q=>q.tipo==="programacao");if(!pr){$("dxMsg").textContent="A semana não tem página de programação.";return}
  let s=pr.secoes.find(x=>x.extra||/oportunidade|extra/i.test(x.nome));if(!s){s={nome:"Oportunidades/Extra",linhas:[],extra:true};pr.secoes.push(s)}
  const r=novaLinha();r.desc=desc;r.nota=$("dxNota2").value.trim();r.ativo=$("dxAtivo").value.trim();r.site=$("dxSite").value.trim();r.lider=$("dxLider").value.trim();r.dias[sd.d]=1;
  if(A){const p=A.p,ok=extTxtOk(p,A.ii);r.ader=p.id;p.extStatus[r.uid+"|"+sd.d]=ok;p.extrasItens.splice(A.ii,1);if(Array.isArray(p.extTxtSt))p.extTxtSt.splice(A.ii,1);DXA=null;
   s.linhas.push(r);norm(sd.w);close();save();render();aviso("Extra levada para a programação diária de "+DN[sd.d]+" "+ddmm(addDays(sd.w.ini,sd.d))+" ("+s.nome+"), "+(ok?"marcada como executada":"marcada como não executada")+".");return}
- const ad=sd.w.pages.find(q=>q.tipo==="aderencia"&&q.id===$("dxAder").value);if(ad)r.ader=ad.id;
+ const ad=sd.w.pages.find(q=>q.tipo==="aderencia"&&q.id===$("dxAder").dataset.v);if(ad)r.ader=ad.id;
  s.linhas.push(r);norm(sd.w);close();save();render();aviso("Atividade extra adicionada em "+s.nome+" ("+ddmm(DIA)+")"+(ad?" e na "+ad.nome:"")+".")};
 /* menu lateral: Programação diária, semanal (a de sempre) e mensal (em construção) */
 let VIEW="home";try{const v=sessionStorage.getItem("progsem-view");if(v==="diaria"||v==="mensal"||v==="semanal")VIEW=v}catch(e){} // ao abrir o site: Início; ao recarregar a aba: fica onde estava
