@@ -148,6 +148,10 @@ header{background:var(--head);color:#fff}
 .sidel{display:flex;flex-direction:column;padding:8px}
 .sidel button{background:none;border:0;border-left:3px solid transparent;color:var(--ink);font-family:inherit;font-size:15px;font-weight:500;text-align:left;padding:11px 12px;border-radius:4px;cursor:pointer}
 .sidel button:hover{background:var(--bg)}
+.sidet{margin:6px 12px 0;padding:12px 12px 2px;border-top:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sideb button{font-size:14px;padding:9px 12px}.sideb button[hidden]{display:none}
+/* opções no lugar certo: engrenagem (editar estrutura) só na programação semanal; SLA só na semanal e na mensal */
+body.vhome #bEdit,body.vdiaria #bEdit,body.vmensal #bEdit,body.vhome #bSla,body.vdiaria #bSla{display:none!important}
 .sidel button.on{border-left-color:var(--teal);background:var(--bg);color:var(--teal);font-weight:700}
 /* Programação diária (troca a tela inteira) */
 .dtop{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}
@@ -827,7 +831,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
   <button class="btn tg" id="bEdit" type="button" title="Editar estrutura" aria-label="Editar estrutura" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.47.47 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button>
   <button class="btn" id="bLogin" type="button" hidden>Entrar com Google</button>
   <div class="perfil" id="perfil" hidden><button class="btn tg av" id="bPerfil" type="button" aria-haspopup="true" aria-expanded="false" title="Conta"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.2c-3.6 0-8 1.8-8 4.9V21h16v-1.9c0-3.1-4.4-4.9-8-4.9z"/></svg></button>
-   <div class="pmenu" id="pMenu" hidden><div class="pml">Conectado como</div><div class="who" id="who"></div><button class="pb" id="bImp" type="button" hidden>Importar base (uma vez)</button><input type="file" id="fImp" accept="application/json,.json" hidden><button class="pb" id="bVerJ" type="button" title="Abre um .json exportado antes (backup do período), para ver ou editar o arquivo; nada vai para o banco">Abrir backup (JSON)</button><input type="file" id="fVerJ" accept="application/json,.json" hidden><button class="pb" id="bExpJ" type="button" title="Baixa um arquivo .json com todas as semanas do período de medição SLA da semana aberta (programação, diária, aderência e cadastro; sem fotos)">Exportar período (JSON)</button><button class="pb" id="bSair" type="button">Sair</button></div></div>
+   <div class="pmenu" id="pMenu" hidden><div class="pml">Conectado como</div><div class="who" id="who"></div><button class="pb" id="bSair" type="button">Sair</button></div></div>
   <button class="btn tg" id="bTheme" type="button" aria-label="Alternar tema" title="Alternar tema"><i data-ic="sol"></i></button>
  </div>
 </div></header>
@@ -960,6 +964,12 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
   <button type="button" data-view="diaria">Programação diária</button>
   <button type="button" data-view="semanal">Programação semanal</button>
   <button type="button" data-view="mensal">Programação mensal</button>
+ </nav>
+ <div class="sidet">Backup</div>
+ <nav class="sidel sideb">
+  <button type="button" id="bExpJ" title="Baixa um arquivo .json com todas as semanas do período de medição SLA da semana aberta (programação, diária, aderência e cadastro; sem fotos)">Exportar período (JSON)</button>
+  <button type="button" id="bVerJ" title="Abre um .json exportado antes (backup do período), para ver ou editar o arquivo; nada vai para o banco">Abrir backup (JSON)</button><input type="file" id="fVerJ" accept="application/json,.json" hidden>
+  <button type="button" id="bImp" hidden>Importar base (uma vez)</button><input type="file" id="fImp" accept="application/json,.json" hidden>
  </nav>
 </aside>
 <div class="wtabs" id="wtabs" role="tablist" aria-label="Semanas"></div>
@@ -3046,7 +3056,8 @@ function setMenu(o){$("side").hidden=!o;$("sideBg").hidden=!o;$("bMenu").setAttr
 function setView(v,inicio){if(v==="home"&&VIEW!=="home"&&!inicio&&PTLER)PTLER();VIEW=v;document.body.classList.toggle("vdiaria",v==="diaria");document.body.classList.toggle("vmensal",v==="mensal");document.body.classList.toggle("vhome",v==="home");try{localStorage.setItem("progsem-view",v);sessionStorage.setItem("progsem-view",v)}catch(e){}
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
  if(!inicio)render()}
-$("bMenu").onclick=()=>setMenu($("side").hidden);$("sideX").onclick=()=>setMenu(false);$("sideBg").onclick=()=>setMenu(false);
+$("bMenu").onclick=()=>setMenu($("side").hidden);document.querySelector(".sideb").addEventListener("click",e=>{if(e.target.closest("button"))setMenu(false)}); // backup: fecha o menu e segue a ação
+$("sideX").onclick=()=>setMenu(false);$("sideBg").onclick=()=>setMenu(false);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-view]");if(!b)return;setMenu(false);if(b.dataset.view==="diaria"&&b.closest("#home"))DIA=hojeIso();setView(b.dataset.view)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("side").hidden)setMenu(false)});
 setView(VIEW,true);
