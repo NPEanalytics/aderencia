@@ -1074,7 +1074,7 @@ function nextWeek(src,copy){
     for(const r of s.linhas)r.dias=r.dias.map(()=>0);
     if(lig.has(s.nome))while(s.linhas.length<4)s.linhas.push(novaLinha()); // LTREC e LTPAC abrem com pelo menos 4 linhas
     s.linhas.forEach((r,ri)=>r.id=String(ri+1))}}
-  else{p.status={};p.extStatus={};p.exp={};p.extrasItens=[];delete p.exObs;p.periodo=`${ddmm(w.ini)} a ${ddmm(addDays(w.ini,4))}`}}
+  else{p.status={};p.extStatus={};p.exp={};p.extrasItens=[];delete p.extTxtSt;delete p.exObs;p.periodo=`${ddmm(w.ini)} a ${ddmm(addDays(w.ini,4))}`}}
  return w}
 let ORIG={site:{titulo:"Programação NPE"},semanas:[]}; // programação-modelo: vem do Firestore (base/seed) depois do login
 const KEY="progsem-npe-v2";
@@ -1344,7 +1344,7 @@ function modeloExp(p){
  const exN=L.filter(i=>st(i.k).feito===true).length,prog=L.length,xDone=XA.filter(i=>xs(i.k)===true).length,v=prog?exN/prog:0;
  let a=0;const Z=ZONES(),lv=Z.find(z=>(a+=z[1])>Math.round(v*1000)/1000+1e-9)||Z[3]; // limite pertence à faixa de cima: 40% Ruim, 70% Médio, 90% Bom
  const on=G.filter(x=>!x.off),cont={ok:0,and:0,fab:0};on.forEach(x=>{if(x.st)cont[x.st]++});
- return {p,w,G,on,prog,exN,naoN:prog-exN,extN:xDone+p.extrasItens.length,v,lv,cont,nome:p.nome.replace(/^ader[eê]ncia\s*/i,"")||p.nome}}
+ return {p,w,G,on,prog,exN,naoN:prog-exN,extN:xDone+extTxtN(p),v,lv,cont,nome:p.nome.replace(/^ader[eê]ncia\s*/i,"")||p.nome}}
 function expLista(){
  const M=EXP=modeloExp(pg());let n=0;
  const item=(x,i)=>{const e=x.tipo==="prog"?`executada em ${x.exec} de ${x.tot} dia${x.tot>1?"s":""}`:(x.exec?"executada":x.nao?"não executada":"sem resposta");
@@ -1464,7 +1464,7 @@ async function expDesenhar(){
  const LE=grpU(L.filter(i=>st(i.k).feito===true)).map(g=>{const o=String((p.exObs||{})[g.r.uid||g.r.desc||""]||"").replace(/\s+/g," ").trim();const gx=M.G.find(x=>x.tipo==="prog"&&x.off&&x.st&&x.its.some(i=>(i.r.uid||i.r.desc)===(g.r.uid||g.r.desc))); // fora dos cartões de foto: o status aparece aqui (não parece escondida)
   return{t:nomeN(g.r),sub:[{t:g.its.map(i=>i.dt).join(" · "),b:1,c:CK.green},...(gx?[{pl:EST[gx.st][0],pc:EST[gx.st][1]}]:[]),...(o?[{t:"Obs.: "+o}]:[])]}});
  const LN=grpU(L.filter(i=>st(i.k).feito===false)).map(g=>({t:nomeN(g.r),sub:g.its.map(i=>{const s=st(i.k),r=s.resp==="NPE"||s.resp==="VALE"?s.resp:"";return{t:`${i.dt} · ${r==="NPE"?"NPE":r==="VALE"?"Vale":"sem responsável"} · ${s.motivo||"motivo não informado"}`}})}));
- const LX=[...grpU(XA).map(g=>({t:nomeN(g.r),sub:[{t:g.its.map(i=>`${i.dt} ${xs(i.k)===true?"✓":xs(i.k)===false?"✗":"?"}`).join(" · "),b:1,c:CK.teal}]})),...p.extrasItens.map(t=>({t,sub:[{t:"✓",b:1,c:CK.teal}]}))];
+ const LX=[...grpU(XA).map(g=>({t:nomeN(g.r),sub:[{t:g.its.map(i=>`${i.dt} ${xs(i.k)===true?"✓":xs(i.k)===false?"✗":"?"}`).join(" · "),b:1,c:CK.teal}]})),...p.extrasItens.map((t,i)=>({t,sub:[{t:extTxtOk(p,i)?"✓":"✗",b:1,c:CK.teal}]}))];
  const npe=L.filter(i=>st(i.k).feito===false&&st(i.k).resp==="NPE").length,vale=L.filter(i=>st(i.k).feito===false&&st(i.k).resp==="VALE").length;
  // medidas
  const KH=96,MG=24,LW=340,RX=MG+LW+20,TOP=120,cg=14,nA=M.on.length;
@@ -1608,6 +1608,7 @@ $("expTxt").onclick=()=>{abreWa(expTexto());setST("WhatsApp aberto com o resumo 
 $("expWa").onclick=()=>gerarExp(async()=>{await expDesenhar();const f=new File([await jpgDe($("expCv"))],limpaNome(nomeJPG()),{type:"image/jpeg"});
  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:nomeJPG()});setST("Imagem enviada para o compartilhamento. Escolha o WhatsApp na lista.");return}catch(e){if(e&&e.name==="AbortError")return}}
  abreWa(expTexto());setST("WhatsApp aberto com o resumo em texto. Escolha o contato ou grupo.")},"Preparando a imagem…");
+const extTxtOk=(p,i)=>((p.extTxtSt||[])[i])!==0,extTxtN=p=>(p.extrasItens||[]).filter((_,i)=>extTxtOk(p,i)).length; // extra em texto: Sim (padrão) ou Não
 function extrasAuto(p,w=W()){ // atividades de Oportunidades/Extra marcadas para esta aderência, uma por dia marcado
  const pr=w.pages.find(q=>q.tipo==="programacao");if(!pr)return[];const out=[];
  pr.secoes.filter(s=>s.extra).forEach(s=>s.linhas.forEach(r=>{if(r.ader===p.id)r.dias.forEach((on,d)=>{if(on)out.push({k:r.uid+"|"+d,d,r,dt:ddmm(addDays(w.ini,d))})})}));
@@ -1617,7 +1618,7 @@ function renderAder(p,P){
  const ex=L.filter(i=>st(i.k).feito===true),nx=L.filter(i=>st(i.k).feito===false),pend=L.length-ex.length-nx.length;
  const XA=extrasAuto(p);
  const xs=i=>p.extStatus[i.k],xDone=XA.filter(i=>xs(i)===true).length,xNo=XA.filter(i=>xs(i)===false).length,xPend=XA.length-xDone-xNo;
- const prog=L.length,exN=ex.length,naoN=prog-exN,extN=xDone+p.extrasItens.length,v=prog?exN/prog:0; // mesma lógica da planilha: F4=D4-E4, H4=E4/D4
+ const prog=L.length,exN=ex.length,naoN=prog-exN,extN=xDone+extTxtN(p),v=prog?exN/prog:0; // mesma lógica da planilha: F4=D4-E4, H4=E4/D4
  let a=0;const Z=ZONES(),lv=Z.find(z=>(a+=z[1])>Math.round(v*1000)/1000+1e-9)||Z[3]; // limite pertence à faixa de cima: 40% Ruim, 70% Médio, 90% Bom
  const npe=nx.filter(i=>st(i.k).resp==="NPE").length,vale=nx.filter(i=>st(i.k).resp==="VALE").length;
  const pc=[["Total programadas",prog,C.navy],["Executadas",exN,C.lgreen],["Não executadas",naoN,C.red],["Extras",extN,C.amber],["Total executado",exN+extN,C.green]];
@@ -1646,7 +1647,7 @@ function renderAder(p,P){
    <section class="card lst" data-fit><h3><span>Atividades executadas</span><span>${exN}</span></h3><div class="scr">${ex.length?`<ol>${grp(ex).map(g=>{const u=g.r.uid||g.r.desc||"",o=(p.exObs||{})[u]||""; // observação opcional da atividade executada
     return `<li>${gname(g)}<div class="dts">${g.its.map(i=>`<span class="dt">${esc(i.dt)}</span>`).join("")}${RO?"":`<button type="button" class="exob" data-exob="${esc(u)}" title="${o?"Editar observação":"Adicionar observação (opcional)"}">${o?"✎":"+"}</button>`}</div>${EXO===u&&!RO?`<textarea class="mot exot" data-exo="${esc(u)}" rows="2" placeholder="Observação (opcional)">${esc(o)}</textarea>`:o?`<div class="exot">${esc(o)}</div>`:""}</li>`}).join("")}</ol>`:`<p class="empty">Nenhuma ainda.</p>`}</div></section>
    <section class="card lst" data-fit><h3><span>Atividades não executadas</span><span class="rc"><span class="tag npe">NPE ${npe}</span><span class="tag vale">Vale ${vale}</span></span></h3><div class="scr">${nx.length?`<ol>${grp(nx).map(g=>`<li>${gname(g)}${g.its.map(i=>{const s=st(i.k);return `<div class="dl"><span class="dt">${esc(i.dt)}</span>${s.resp?`<span class="tag ${s.resp==="NPE"?"npe":"vale"}">${s.resp==="NPE"?"NPE":"Vale"}</span>`:`<span class="tag">sem responsável</span>`}<span class="mtx">${esc(s.motivo||"Motivo não informado")}</span></div>`}).join("")}</li>`).join("")}</ol>`:`<p class="empty">Nenhuma.</p>`}</div></section>
-   <section class="card lst" data-fit><h3><span>Oportunidades / Extra</span><span>${xPend?`<span class="pendb" title="Oportunidades sem resposta">${xPend} sem resposta</span> `:""}${extN}${RO?"":` <button class="lnk" type="button" data-a="addext">+ Extra</button>`}</span></h3><div class="scr">${XA.length||p.extrasItens.length?`<ol>${grp(XA).map(g=>`<li>${gname(g)}${g.its.map(i=>`<div class="dl ${xs(i)===true?"xok":xs(i)===false?"xno":""}"><span class="dt">${esc(i.dt)}</span>${RO?(xs(i)===true?`<span class="tag sim">Executada</span>`:xs(i)===false?`<span class="tag nao">Não executada</span>`:`<span class="tag">pendente</span>`):`<span class="xbt">${btnX(i.k,1,"Sim",xs(i)===true,"sim")}${btnX(i.k,0,"Não",xs(i)===false,"nao")}</span>`}</div>`).join("")}</li>`).join("")}${p.extrasItens.map((_,ii)=>`<li><span data-p="${P}.extrasItens.${ii}"${RO?"":ce}>${esc(p.extrasItens[ii])}</span> ${x("delext",ii,"Remover extra")}<div class="dl xok">${RO?`<span class="tag sim">Executada</span>`:`<span class="xbt"><span class="sg2 sim on" title="Extra lançada em texto conta sempre como executada">Sim</span></span><select class="exdia" data-exdia="${ii}" title="Leva esta extra para a programação diária do dia escolhido (seção Oportunidades/Extra), já marcada como executada" aria-label="Levar para a programação diária"><option value="">Levar p/ diária…</option>${DN.map((n,d)=>`<option value="${d}">${n} ${ddmm(addDays(W().ini,d))}</option>`).join("")}</select>`}</div></li>`).join("")}</ol>`:`<p class="empty">Nenhuma.</p>`}</div></section>
+   <section class="card lst" data-fit><h3><span>Oportunidades / Extra</span><span>${xPend?`<span class="pendb" title="Oportunidades sem resposta">${xPend} sem resposta</span> `:""}${extN}${RO?"":` <button class="lnk" type="button" data-a="addext">+ Extra</button>`}</span></h3><div class="scr">${XA.length||p.extrasItens.length?`<ol>${grp(XA).map(g=>`<li>${gname(g)}${g.its.map(i=>`<div class="dl ${xs(i)===true?"xok":xs(i)===false?"xno":""}"><span class="dt">${esc(i.dt)}</span>${RO?(xs(i)===true?`<span class="tag sim">Executada</span>`:xs(i)===false?`<span class="tag nao">Não executada</span>`:`<span class="tag">pendente</span>`):`<span class="xbt">${btnX(i.k,1,"Sim",xs(i)===true,"sim")}${btnX(i.k,0,"Não",xs(i)===false,"nao")}</span>`}</div>`).join("")}</li>`).join("")}${p.extrasItens.map((_,ii)=>`<li><span data-p="${P}.extrasItens.${ii}"${RO?"":ce}>${esc(p.extrasItens[ii])}</span> ${x("delext",ii,"Remover extra")}${(ok=>`<div class="dl ${ok?"xok":"xno"}">${RO?(ok?`<span class="tag sim">Executada</span>`:`<span class="tag nao">Não executada</span>`):`<span class="xbt"><button type="button" class="sg2 sim${ok?" on":""}" data-a="extxt" data-v="${ii}~1" aria-pressed="${ok}">Sim</button><button type="button" class="sg2 nao${ok?"":" on"}" data-a="extxt" data-v="${ii}~0" aria-pressed="${!ok}">Não</button></span><select class="exdia" data-exdia="${ii}" title="Leva esta extra para a programação diária do dia escolhido (seção Oportunidades/Extra), já marcada como executada" aria-label="Levar para a programação diária"><option value="">Levar p/ diária…</option>${DN.map((n,d)=>`<option value="${d}">${n} ${ddmm(addDays(W().ini,d))}</option>`).join("")}</select>`}</div>`)(extTxtOk(p,ii))}</li>`).join("")}</ol>`:`<p class="empty">Nenhuma.</p>`}</div></section>
   </div></div>`}
 
 /* Em telas largas: reduz fonte e espaçamento até a planilha caber sem rolagem */
@@ -1707,7 +1708,8 @@ const A={
   if(f==="feito"){const nv=val==="1";s.feito=s.feito===nv?null:nv}else s.resp=s.resp===val?"":val;
   if(s.feito==null&&!s.resp&&!s.motivo)delete p.status[k]},
  addext(){const p=pg();p.extrasItens.push("Nova atividade extra");return()=>{const c=document.querySelector(`[data-p="${pathP()}.extrasItens.${p.extrasItens.length-1}"]`);if(c){c.focus();document.getSelection()?.selectAllChildren(c)}}},
- delext(v){pg().extrasItens.splice(v,1)},
+ delext(v){const p=pg();p.extrasItens.splice(v,1);if(Array.isArray(p.extTxtSt))p.extTxtSt.splice(v,1)},
+ extxt(v){const[i,b]=v.split("~"),p=pg();if(!Array.isArray(p.extTxtSt))p.extTxtSt=[];while(p.extTxtSt.length<p.extrasItens.length)p.extTxtSt.push(1);p.extTxtSt[+i]=+b},
  xst(v){const[k,val]=v.split("~"),p=pg(),nv=val==="1";if(p.extStatus[k]===nv)delete p.extStatus[k];else p.extStatus[k]=nv},
  ader(v){const[si,ri,...id]=v.split("."),r=pg().secoes[si].linhas[ri],pid=id.join(".");if(r.ader===pid)delete r.ader;else r.ader=pid},
  seed(){const o=clone(ORIG);S.site=o.site;S.semanas=o.semanas;setCur(48)},
@@ -1731,8 +1733,8 @@ document.addEventListener("change",e=>{const t=e.target;
  if(t.dataset.exdia!==undefined){const d=+t.value,ii=+t.dataset.exdia,p=pg(),w=W(),desc=(p.extrasItens[ii]||"").trim();if(t.value===""||!desc)return;
   const pr=w.pages.find(q=>q.tipo==="programacao");if(!pr){aviso("A semana não tem página de programação.");t.value="";return}
   snap();let s=pr.secoes.find(x=>x.extra||/oportunidade|extra/i.test(x.nome));if(!s){s={nome:"Oportunidades/Extra",linhas:[],extra:true};pr.secoes.push(s)}
-  const r=novaLinha();r.desc=desc;r.ader=p.id;r.dias[d]=1;s.linhas.push(r);p.extStatus[r.uid+"|"+d]=true;p.extrasItens.splice(ii,1);norm(w);save();render();
-  aviso("Extra levada para a programação diária de "+DN[d]+" "+ddmm(addDays(w.ini,d))+" ("+s.nome+"), marcada como executada.");return} // extra em texto → linha da semana neste dia, ligada a esta aderência
+  const r=novaLinha();r.desc=desc;r.ader=p.id;r.dias[d]=1;s.linhas.push(r);p.extStatus[r.uid+"|"+d]=extTxtOk(p,ii);p.extrasItens.splice(ii,1);if(Array.isArray(p.extTxtSt))p.extTxtSt.splice(ii,1);norm(w);save();render();
+  aviso("Extra levada para a programação diária de "+DN[d]+" "+ddmm(addDays(w.ini,d))+" ("+s.nome+"), "+(p.extStatus[r.uid+"|"+d]?"marcada como executada":"marcada como não executada")+".");return} // extra em texto → linha da semana neste dia, ligada a esta aderência
  if(t.dataset.mot){const p=pg(),k=t.dataset.mot,v=t.value.trim(),s=p.status[k]||(p.status[k]={});if((s.motivo||"")===v)return;snap();s.motivo=v;save();rerender();return}
  if(!t.dataset.chk)return;
  const sc=document.querySelector(".sheet")?.scrollTop||0;
@@ -1976,7 +1978,7 @@ const SLA0=()=>({prog:0,ex:0,nv:0,nn:0,pe:0,xt:0});
 function slaSemana(w){const out={}; // {página: contagens}
  w.pages.filter(q=>q.tipo==="aderencia").forEach(p=>{const st=k=>(p.status||{})[k]||{},xs=k=>(p.extStatus||{})[k],a=out[p.nome]=SLA0();
   itens(p,w).forEach(i=>{const s=st(i.k);a.prog++;if(s.feito===true)a.ex++;else if(s.feito===false){if(s.resp==="VALE")a.nv++;else a.nn++}else a.pe++});
-  a.xt=extrasAuto(p,w).filter(i=>xs(i.k)===true).length+(p.extrasItens||[]).length});
+  a.xt=extrasAuto(p,w).filter(i=>xs(i.k)===true).length+extTxtN(p)});
  return out}
 function slaGuardar(ws){const h=S.site.slaHist=S.site.slaHist||{};ws.forEach(w=>{h[w.ini]={n:w.n,ini:w.ini,pags:slaSemana(w)}})}
 /* Período de apuração: do dia 21 de um mês ao dia 20 do mês seguinte. A semana entra inteira no período em que ela termina
