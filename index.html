@@ -941,7 +941,8 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
  <p class="note" id="dxNota" hidden>Entra na seção <b>Oportunidades/Extra</b> da programação semanal, marcada neste dia.</p>
  <div class="pecampos dx"><label style="grid-column:1/-1">Descrição da atividade<input id="dxDesc" type="text" maxlength="200" autocomplete="off"></label>
   <label>Nota<input id="dxNota2" type="text" maxlength="40" autocomplete="off"></label><label>Local/Ativo<input id="dxAtivo" type="text" maxlength="80" autocomplete="off"></label>
-  <label>Site<input id="dxSite" type="text" maxlength="60" autocomplete="off"></label><label>Liderança<input id="dxLider" type="text" maxlength="60" autocomplete="off"></label></div>
+  <label>Site<input id="dxSite" type="text" maxlength="60" autocomplete="off"></label><label>Liderança<input id="dxLider" type="text" maxlength="60" autocomplete="off"></label>
+  <label id="dxAderL" style="grid-column:1/-1">Entra na aderência<select id="dxAder"></select></label></div>
  <div class="msg" id="dxMsg"></div>
  <div class="row"><button class="pb" data-close type="button">Cancelar</button><button class="pb pri" id="dxOk" type="button">Adicionar</button></div>
 </div></div>
@@ -1736,7 +1737,7 @@ document.addEventListener("change",e=>{const t=e.target;
  if(t.dataset.sec!==undefined){snap();const p=pg(),n=t.dataset.sec;p.secoes=t.checked?[...new Set([...p.secoes,n])]:p.secoes.filter(x=>x!==n);save();render();return}
  if(t.dataset.exdia!==undefined){const d=+t.value,ii=+t.dataset.exdia,p=pg(),desc=(p.extrasItens[ii]||"").trim();t.value="";if(isNaN(d)||!desc)return; // extra em texto → abre a janela da extra do dia para completar nota, site etc.
   DXA={pid:p.id,ii,d,ini:W().ini,txt:p.extrasItens[ii]};["dxNota2","dxAtivo","dxSite","dxLider"].forEach(i=>$(i).value="");$("dxDesc").value=desc;$("dxMsg").textContent="";
-  $("dxTit").textContent="Levar extra para a diária · "+DN[d]+" "+ddmm(addDays(DXA.ini,d));$("dxOk").textContent="Levar para a diária";open("pDExtra");$("dxNota2").focus();return}
+  $("dxTit").textContent="Levar extra para a diária · "+DN[d]+" "+ddmm(addDays(DXA.ini,d));$("dxOk").textContent="Levar para a diária";$("dxAderL").hidden=true;open("pDExtra");$("dxNota2").focus();return}
  if(t.dataset.mot){const p=pg(),k=t.dataset.mot,v=t.value.trim(),s=p.status[k]||(p.status[k]={});if((s.motivo||"")===v)return;snap();s.motivo=v;save();rerender();return}
  if(!t.dataset.chk)return;
  const sc=document.querySelector(".sheet")?.scrollTop||0;
@@ -2518,7 +2519,7 @@ function tirar(id,uid){const sd=semanaDoDia(DIA);if(!sd||RO)return;const al=aloc
   if(t.id==="dAddP"){abrePessoa(null);return}
   const ta=t.closest("[data-tiraatv]");if(ta){tiraDaDiaria(ta.dataset.tiraatv);return}
   if(t.id==="dAddE"){listaExist();open("pDExist");return}
-  if(t.id==="dAddX"){DXA=null;$("dxTit").textContent="Atividade extra do dia";$("dxOk").textContent="Adicionar";["dxDesc","dxNota2","dxAtivo","dxSite","dxLider"].forEach(i=>$(i).value="");$("dxMsg").textContent="";open("pDExtra");$("dxDesc").focus();return}});
+  if(t.id==="dAddX"){DXA=null;$("dxTit").textContent="Atividade extra do dia";$("dxOk").textContent="Adicionar";dxAderOpc();["dxDesc","dxNota2","dxAtivo","dxSite","dxLider"].forEach(i=>$(i).value="");$("dxMsg").textContent="";open("pDExtra");$("dxDesc").focus();return}});
  let txSnap=null;
  el.addEventListener("focusin",e=>{if(e.target.dataset&&e.target.dataset.dtx!==undefined&&txSnap!==e.target){txSnap=e.target;snap()}}); // um "desfazer" por campo
  el.addEventListener("input",e=>{if(e.target.id==="dBusca"){DBUSCA=e.target.value;const c=e.target.selectionStart;renderDiaria();const i=$("dBusca");if(i){i.focus();try{i.setSelectionRange(c,c)}catch(_){}}return}});
@@ -2996,6 +2997,8 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  snap();if(sd.w.diaria)delete sd.w.diaria[sd.d];SELP=null;save();render();aviso(`Efetivo de ${ddmm(DIA)} limpo.`)});
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#dCarga")){e.preventDefault();$("cgFile").click()}});
 // atividade extra do dia → seção Oportunidades/Extra da semana, marcada neste dia
+function dxAderOpc(){const sd=semanaDoDia(DIA),ads=sd?sd.w.pages.filter(q=>q.tipo==="aderencia"):[]; // aderência em que a extra do dia entra (como oportunidade/extra)
+ $("dxAder").innerHTML=ads.map(q=>`<option value="${esc(q.id)}">${esc(q.nome)}</option>`).join("")+`<option value="">Nenhuma</option>`;$("dxAderL").hidden=false}
 let DXA=null; // extra em texto da aderência sendo levada para a diária: {pid,ii,d,ini,txt}
 $("dxOk").onclick=()=>{const desc=$("dxDesc").value.trim();if(!desc){$("dxMsg").textContent="Escreva a descrição da atividade.";$("dxDesc").focus();return}
  const A=DXA,sd=A?{w:W(),d:A.d}:semanaDoDia(DIA);if(A){const p=sd.w.ini===A.ini&&sd.w.pages.find(q=>q.id===A.pid),ii=p?(p.extrasItens[A.ii]===A.txt?A.ii:p.extrasItens.indexOf(A.txt)):-1;if(ii<0){DXA=null;close();aviso("Essa extra mudou enquanto a janela estava aberta. Tente de novo.");return}A.p=p;A.ii=ii}if(!sd||sd.d>6){$("dxMsg").textContent="Este dia não pertence a uma semana cadastrada.";return}
@@ -3004,7 +3007,8 @@ $("dxOk").onclick=()=>{const desc=$("dxDesc").value.trim();if(!desc){$("dxMsg").
  const r=novaLinha();r.desc=desc;r.nota=$("dxNota2").value.trim();r.ativo=$("dxAtivo").value.trim();r.site=$("dxSite").value.trim();r.lider=$("dxLider").value.trim();r.dias[sd.d]=1;
  if(A){const p=A.p,ok=extTxtOk(p,A.ii);r.ader=p.id;p.extStatus[r.uid+"|"+sd.d]=ok;p.extrasItens.splice(A.ii,1);if(Array.isArray(p.extTxtSt))p.extTxtSt.splice(A.ii,1);DXA=null;
   s.linhas.push(r);norm(sd.w);close();save();render();aviso("Extra levada para a programação diária de "+DN[sd.d]+" "+ddmm(addDays(sd.w.ini,sd.d))+" ("+s.nome+"), "+(ok?"marcada como executada":"marcada como não executada")+".");return}
- s.linhas.push(r);norm(sd.w);close();save();render();aviso("Atividade extra adicionada em "+s.nome+" ("+ddmm(DIA)+").")};
+ const ad=sd.w.pages.find(q=>q.tipo==="aderencia"&&q.id===$("dxAder").value);if(ad)r.ader=ad.id;
+ s.linhas.push(r);norm(sd.w);close();save();render();aviso("Atividade extra adicionada em "+s.nome+" ("+ddmm(DIA)+")"+(ad?" e na "+ad.nome:"")+".")};
 /* menu lateral: Programação diária, semanal (a de sempre) e mensal (em construção) */
 let VIEW="home";try{const v=sessionStorage.getItem("progsem-view");if(v==="diaria"||v==="mensal"||v==="semanal")VIEW=v}catch(e){} // ao abrir o site: Início; ao recarregar a aba: fica onde estava
 /* ---------- Início: quadro de post-its (só planejadores; config/postits) e números do dia ---------- */
