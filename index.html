@@ -653,7 +653,7 @@ footer{padding:0 16px 10px;color:var(--muted);font-size:12px;display:flex;gap:12
 .wtab small{font-weight:400;font-size:11px}
 .wtab:hover{background:var(--track);color:var(--ink)}
 .wtab.on{color:var(--teal);border-bottom-color:var(--teal);background:color-mix(in srgb,var(--teal) 8%,transparent)}
-.wtab.fora:not(.on){opacity:.55} /* semana antiga ainda não carregada: abre (e lê do Firebase) só ao clicar */
+.wtab.wfold{align-items:center;font-size:17px}.wtab.wfold small{font-size:11px}.wtab.fora:not(.on){opacity:.55} /* semana antiga ainda não carregada: abre (e lê do Firebase) só ao clicar */
 .wdel{flex:none;border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;padding:0 6px}.wdel:hover{color:var(--red)}
 .wadd{flex:none;border:1px dashed var(--line);background:none;color:var(--teal);border-radius:4px;margin:4px 6px;padding:0 12px;font-size:18px;font-weight:700;cursor:pointer;line-height:1}
 .wadd:hover{border-color:var(--teal);background:var(--track)}
@@ -827,7 +827,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
   <button class="btn tg" id="bEdit" type="button" title="Editar estrutura" aria-label="Editar estrutura" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.47.47 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button>
   <button class="btn" id="bLogin" type="button" hidden>Entrar com Google</button>
   <div class="perfil" id="perfil" hidden><button class="btn tg av" id="bPerfil" type="button" aria-haspopup="true" aria-expanded="false" title="Conta"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.2c-3.6 0-8 1.8-8 4.9V21h16v-1.9c0-3.1-4.4-4.9-8-4.9z"/></svg></button>
-   <div class="pmenu" id="pMenu" hidden><div class="pml">Conectado como</div><div class="who" id="who"></div><button class="pb" id="bImp" type="button" hidden>Importar base (uma vez)</button><input type="file" id="fImp" accept="application/json,.json" hidden><button class="pb" id="bVerJ" type="button" title="Abre um .json exportado antes, só para ver (nada é gravado)">Abrir semana salva (JSON)</button><input type="file" id="fVerJ" accept="application/json,.json" hidden><button class="pb" id="bExpJ" type="button" title="Baixa um arquivo .json com todas as semanas do período de medição SLA da semana aberta (programação, diária, aderência e cadastro; sem fotos)">Exportar período (JSON)</button><button class="pb" id="bSair" type="button">Sair</button></div></div>
+   <div class="pmenu" id="pMenu" hidden><div class="pml">Conectado como</div><div class="who" id="who"></div><button class="pb" id="bImp" type="button" hidden>Importar base (uma vez)</button><input type="file" id="fImp" accept="application/json,.json" hidden><button class="pb" id="bVerJ" type="button" title="Abre um .json exportado antes (backup do período), para ver ou editar o arquivo; nada vai para o banco">Abrir backup (JSON)</button><input type="file" id="fVerJ" accept="application/json,.json" hidden><button class="pb" id="bExpJ" type="button" title="Baixa um arquivo .json com todas as semanas do período de medição SLA da semana aberta (programação, diária, aderência e cadastro; sem fotos)">Exportar período (JSON)</button><button class="pb" id="bSair" type="button">Sair</button></div></div>
   <button class="btn tg" id="bTheme" type="button" aria-label="Alternar tema" title="Alternar tema"><i data-ic="sol"></i></button>
  </div>
 </div></header>
@@ -994,6 +994,11 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
  <h3>SLA · Período de apuração: <span class="slaper"><button type="button" class="slaseta" id="slaAnt" title="Período anterior" aria-label="Período anterior">◀</button><span id="slaPer"></span><button type="button" class="slaseta" id="slaProx" title="Próximo período" aria-label="Próximo período">▶</button></span><span class="slacard" id="slaCard" title="Aderência SLA do período: total do Cálculo SLA ÷ total de programadas" hidden></span><span class="slaexp"><button type="button" class="slaicon" id="slaExp" title="Exportar" aria-label="Exportar" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1zM4 17a1 1 0 0 1 1 1v1h14v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/></svg></button><span class="slamenu" id="slaMenu" hidden><button type="button" data-slaexp="pdf">PDF</button><button type="button" data-slaexp="img">Imagem</button></span></span></h3>
  <div id="slaBody"></div>
  <div class="row"><button class="pb pri" data-close type="button">Fechar</button></div>
+</div></div>
+<div class="panel" id="pArq"><div class="card">
+ <h3 id="arqTit">Período arquivado</h3>
+ <p class="note" id="arqTx"></p>
+ <div class="row"><button class="pb pri" id="arqSel" type="button">Selecionar arquivo JSON</button><button class="pb" id="arqLoc" type="button" hidden>Abrir a cópia deste computador</button><button class="pb" data-close type="button">Fechar</button></div>
 </div></div>
 <div class="panel" id="pData"><div class="card">
  <h3>Dados do site</h3>
@@ -1644,7 +1649,8 @@ function renderTabs(){
  const cur=S.semanas.length?W():null;
  const fora=VIEWJSON?[]:Object.values(semIdx()).filter(x=>x&&x.ini&&!S.semanas.some(w=>w.ini===x.ini)).map(x=>({n:x.n,ini:x.ini,fora:1}));
  const todas=[...S.semanas,...fora].sort((a,b)=>a.ini<b.ini?-1:1);
- $("wtabs").innerHTML=`<div class="wrow">${todas.map(x=>x.fora?`<button type="button" class="wtab fora${WIN.pend===x.ini?" on":""}" role="tab" data-wi="${esc(x.ini)}" title="Semana ${x.n} · ${ddmm(x.ini)} a ${ddmm(addDays(x.ini,5))} · clique para abrir">S${x.n}<small>${ddmm(x.ini)}</small></button>`:`<button type="button" class="wtab${x===cur?" on":""}" role="tab" aria-selected="${x===cur}" data-w="${x.n}" title="Semana ${x.n} · ${ddmm(x.ini)} a ${ddmm(addDays(x.ini,5))}">S${x.n}<small>${ddmm(x.ini)}</small></button>${x===cur&&edit&&!RO&&S.semanas.length>1?`<button type="button" class="wdel" data-w="${x.n}" data-del="1" title="Excluir a semana ${x.n}" aria-label="Excluir a semana ${x.n}">×</button>`:""}`).join("")}${RO?"":`<button type="button" class="wadd" id="addW" title="Nova semana em branco" aria-label="Nova semana em branco">+</button>`}</div>`}
+ const arq=VIEWJSON?"":Object.values((S.site&&S.site.arq)||{}).filter(a=>a&&a.fim).sort((a,b)=>a.fim<b.fim?-1:1).map(a=>`<button type="button" class="wtab wfold" data-arq="${esc(a.fim)}" title="Período ${ddmm(a.ini)} a ${ddmm(a.fim)} (${a.sem.length} semanas) · fora do banco, no arquivo .json · clique para abrir">${ic("pasta")}<small>${ddmm(a.ini)} a ${ddmm(a.fim)}</small></button>`).join("");
+ $("wtabs").innerHTML=`<div class="wrow">${arq}${todas.map(x=>x.fora?`<button type="button" class="wtab fora${WIN.pend===x.ini?" on":""}" role="tab" data-wi="${esc(x.ini)}" title="Semana ${x.n} · ${ddmm(x.ini)} a ${ddmm(addDays(x.ini,5))} · clique para abrir">S${x.n}<small>${ddmm(x.ini)}</small></button>`:`<button type="button" class="wtab${x===cur?" on":""}" role="tab" aria-selected="${x===cur}" data-w="${x.n}" title="Semana ${x.n} · ${ddmm(x.ini)} a ${ddmm(addDays(x.ini,5))}">S${x.n}<small>${ddmm(x.ini)}</small></button>${x===cur&&edit&&!RO&&S.semanas.length>1?`<button type="button" class="wdel" data-w="${x.n}" data-del="1" title="Excluir a semana ${x.n}" aria-label="Excluir a semana ${x.n}">×</button>`:""}`).join("")}${RO?"":`<button type="button" class="wadd" id="addW" title="Nova semana em branco" aria-label="Nova semana em branco">+</button>`}</div>`}
 /* Guarda a posição de rolagem (planilha, listas e página) para que clicar em um botão não faça a tela pular */
 let lastView="";
 function render(){
@@ -3043,15 +3049,42 @@ $("bPerfil").onclick=e=>{e.stopPropagation();const m=$("pMenu");m.hidden=!m.hidd
 document.addEventListener("click",e=>{if(!e.target.closest("#perfil")){$("pMenu").hidden=true;$("bPerfil").setAttribute("aria-expanded","false")}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("pMenu").hidden=true});
 $("bSla").onclick=()=>{open("pSla");renderSLA();if(FB)semSinc()};
-// abrir um .json exportado: só visualização, só para quem abriu; "Fechar" recarrega a página e volta ao normal
-$("bVerJ").onclick=()=>{$("pMenu").hidden=true;$("fVerJ").value="";$("fVerJ").click()};
-$("fVerJ").onchange=async e=>{const f=e.target.files[0];if(!f)return;let d=null;try{d=JSON.parse(await f.text())}catch(x){}
+// abrir um .json exportado: só para quem abriu, nada vai para o banco; "Fechar" recarrega a página e volta ao normal
+// planejador pode "Editar" o arquivo: as mudanças ficam só na tela até clicar em "Gravar arquivo", que substitui o .json (no navegador sem esse recurso, baixa de novo com o mesmo nome)
+let VJ=null;
+async function pegaJson(){$("pMenu").hidden=true;
+ if("showOpenFilePicker" in window){try{const [h]=await showOpenFilePicker({id:"progsem-json",types:[{description:"Arquivo JSON",accept:{"application/json":[".json"]}}]});const f=await h.getFile();let d=null;try{d=JSON.parse(await f.text())}catch(x){}abreJson(d,f.name,h)}
+  catch(e){if(e&&e.name!=="AbortError")aviso("Não foi possível abrir o arquivo ("+(e.message||e.name)+").")}return}
+ $("fVerJ").value="";$("fVerJ").click()}
+$("bVerJ").onclick=pegaJson;
+$("fVerJ").onchange=async e=>{const f=e.target.files[0];if(!f)return;let d=null;try{d=JSON.parse(await f.text())}catch(x){}abreJson(d,f.name,null)};
+const vjEstado=()=>stab({site:S.site,semanas:S.semanas});
+function abreJson(d,nome,h){
  if(!d||!Array.isArray(d.semanas)||!d.semanas.length||!d.site){aviso("Arquivo inválido: use um .json exportado pelo site.");return}
- VIEWJSON=true;RO=true;clearTimeout(wT);S={site:d.site,semanas:d.semanas.map(norm)};setCur(S.semanas[S.semanas.length-1].n);hist=[];fut=[];histUI();
- setST("Visualizando "+f.name+" · somente visualização, nada é gravado");
- const bn=document.createElement("div");bn.id="vjBan";bn.style.cssText="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:200;background:#111;color:#fff;padding:9px 14px;border-radius:8px;font-size:13px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35)";
- bn.innerHTML=`<span>Visualizando arquivo salvo · nada é gravado</span><button type="button" class="pb" style="background:#fff;color:#111;border:0;border-radius:5px;padding:4px 10px;cursor:pointer">Fechar</button>`;
- bn.querySelector("button").onclick=()=>location.reload();document.body.append(bn);render()};
+ const pode=VJ?VJ.pode:(!RO&&!PONTO&&!DENIED);
+ close();VIEWJSON=true;RO=true;clearTimeout(wT);S={site:d.site,semanas:d.semanas.map(norm)};setCur(S.semanas[S.semanas.length-1].n);hist=[];fut=[];histUI();
+ VJ={d,nome,h,pode,ed:false,j:vjEstado()};
+ setST("Visualizando "+nome+" · nada vai para o banco");
+ let bn=$("vjBan");if(!bn){bn=document.createElement("div");bn.id="vjBan";bn.style.cssText="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:200;background:#111;color:#fff;padding:9px 14px;border-radius:8px;font-size:13px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35)";document.body.append(bn)}
+ vjBanner();render()}
+function vjBanner(){const bn=$("vjBan");if(!bn||!VJ)return;const B='class="pb" style="background:#fff;color:#111;border:0;border-radius:5px;padding:4px 10px;cursor:pointer"';
+ bn.innerHTML=VJ.ed?`<span>Editando o arquivo ${esc(VJ.nome)} · nada vai para o banco</span><button type="button" data-vj="grava" class="pb" style="background:#2e9e4f;color:#fff;border:0;border-radius:5px;padding:4px 10px;cursor:pointer;font-weight:700">Gravar arquivo</button><button type="button" data-vj="fecha" ${B}>Fechar</button>`
+  :`<span>Visualizando arquivo salvo · nada é gravado</span>${VJ.pode?`<button type="button" data-vj="edita" ${B}>Editar</button>`:""}<button type="button" data-vj="fecha" ${B}>Fechar</button>`;
+ bn.onclick=e=>{const b=e.target.closest("[data-vj]");if(!b)return;const a=b.dataset.vj;
+  if(a==="fecha"){if(VJ.ed&&vjEstado()!==VJ.j&&!confirm("Há mudanças não gravadas no arquivo. Sair sem gravar?"))return;location.reload()}
+  else if(a==="edita"){VJ.ed=true;RO=false;DB=new Proxy({},{get:()=>()=>{throw new Error("arquivo em edição: nada vai para o banco")}}); // nada vai para o Firebase enquanto edita o arquivo
+   setST("Editando "+VJ.nome+" · nada vai para o banco");vjBanner();render()}
+  else if(a==="grava")vjGrava()}}
+async function vjGrava(){const d=VJ.d,o=Object.assign({},d,{editadoEm:new Date().toISOString(),site:clone(S.site),semanas:S.semanas.map(clone)});
+ const blob=new Blob([JSON.stringify(o)],{type:"application/json"});let ok="";
+ try{if(VJ.h){let q=await VJ.h.queryPermission({mode:"readwrite"});if(q!=="granted")q=await VJ.h.requestPermission({mode:"readwrite"});
+   if(q==="granted"){const w=await VJ.h.createWritable();await w.write(blob);await w.close();ok="Arquivo gravado: "+VJ.h.name}}
+  if(!ok&&"showSaveFilePicker" in window){try{const h=await showSaveFilePicker({id:"progsem-json",suggestedName:VJ.nome,types:[{description:"Arquivo JSON",accept:{"application/json":[".json"]}}]});
+   const w=await h.createWritable();await w.write(blob);await w.close();VJ.h=h;VJ.nome=h.name;ok="Arquivo gravado: "+h.name}catch(e){if(e&&e.name==="AbortError")return;throw e}}
+  if(!ok){baixar(blob,VJ.nome);ok="Arquivo baixado de novo em Downloads ("+VJ.nome+"): substitua o antigo por ele."}}
+ catch(e){aviso("Não foi possível gravar o arquivo ("+(e.message||e.name)+").",null,null,10000);return}
+ const fim=d.periodo&&d.periodo.fim;if(fim)try{if(await bkpLe(fim))await bkpPoe(fim,JSON.stringify(o))}catch(e){} // a cópia deste computador também fica atualizada
+ VJ.d=o;VJ.j=vjEstado();aviso(ok,null,null,8000)}
 // backup: baixa TODAS as semanas do período de medição SLA da semana aberta (21 a 20), com o contexto do site; sem fotos
 // backup automático: ao criar a primeira semana de um período novo, o período anterior (fechado) é baixado sozinho neste computador
 async function semanasPeriodo(fim){const inis=new Set([...S.semanas.map(w=>w.ini),...Object.values(semIdx()).map(x=>x&&x.ini).filter(Boolean)].filter(i=>semPer(i)===fim));
@@ -3064,13 +3097,40 @@ async function semanasPeriodo(fim){const inis=new Set([...S.semanas.map(w=>w.ini
 async function expPeriodo(fim,auto){const ws=await semanasPeriodo(fim),ini=perIniDe(fim);if(!ws.length)throw new Error("nenhuma semana nesse período");
  const o={tipo:"programacao-npe-periodo",versao:2,periodo:{ini,fim},exportadoEm:new Date().toISOString(),site:clone(S.site),semanas:ws.map(clone)};
  const blob=new Blob([JSON.stringify(o)],{type:"application/json"}),nome=`programacao-periodo-${ini}-a-${fim}.json`,txt=`${ddmm(ini)} a ${ddmm(fim)}/${fim.slice(2,4)}`;
- if(auto&&FS_OK&&PASTA){try{if(await PASTA.queryPermission({mode:"readwrite"})==="granted"){await gravarEm(PASTA,nome,blob);return `Backup do período ${txt} (${ws.length} semanas) salvo em ${PASTA.name}/${nome}`}}catch(e){}}
- baixar(blob,nome);return `${auto?"Backup do período":"Período"} ${txt} exportado (${ws.length} ${ws.length===1?"semana":"semanas"}): ${nome}`}
+ const R={o,ws,nome};
+ if(auto&&FS_OK&&PASTA){try{if(await PASTA.queryPermission({mode:"readwrite"})==="granted"){await gravarEm(PASTA,nome,blob);R.msg=`Backup do período ${txt} (${ws.length} semanas) salvo em ${PASTA.name}/${nome}.`;return R}}catch(e){}}
+ baixar(blob,nome);R.msg=`${auto?"Backup do período":"Período"} ${txt} exportado (${ws.length} ${ws.length===1?"semana":"semanas"}): ${nome}`;return R}
 $("bExpJ").onclick=async()=>{$("pMenu").hidden=true;if(!S.semanas.length){aviso("Nenhuma semana aberta.");return}const fim=semPer(W().ini);
- aviso("Buscando os dados atuais de todas as semanas do período…");try{aviso(await expPeriodo(fim,false),null,null,10000)}catch(e){aviso("Não foi possível exportar: "+(e.message||e)+". Tente de novo.",null,null,10000)}};
-async function backupPeriodo(fim){const k="progsem-bkp-"+fim;try{if(localStorage.getItem(k))return}catch(e){} // um backup por período neste computador
- try{const m=await expPeriodo(fim,true);try{localStorage.setItem(k,"1")}catch(e){}aviso(m,null,null,12000)}
- catch(e){aviso("Backup automático do período anterior não foi feito ("+(e.message||e)+"). Use Exportar período (JSON) no menu do perfil.","Tentar de novo",()=>backupPeriodo(fim),20000)}}
+ aviso("Buscando os dados atuais de todas as semanas do período…");try{aviso((await expPeriodo(fim,false)).msg,null,null,10000)}catch(e){aviso("Não foi possível exportar: "+(e.message||e)+". Tente de novo.",null,null,10000)}};
+/* Período fechado (passou o dia 20 e já existe semana do período seguinte): as semanas dele vão para um .json no PC (backup) e SAEM do Firebase.
+   No lugar delas fica uma pastinha nas abas de semana; ao clicar, seleciona o .json e vê tudo só neste computador (nada vai para o banco).
+   O resumo do SLA das semanas fica guardado (config/slaHist); uma cópia do arquivo fica também no navegador de quem fez o backup (IndexedDB progsem-bkp). */
+const bkpDB=()=>new Promise((ok,ko)=>{try{const r=indexedDB.open("progsem-bkp",1);r.onupgradeneeded=()=>r.result.createObjectStore("per");r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}});
+const bkpPoe=(k,v)=>bkpDB().then(d=>new Promise((ok,ko)=>{const t=d.transaction("per","readwrite");t.objectStore("per").put(v,k);t.oncomplete=()=>ok();t.onerror=()=>ko(t.error)}));
+const bkpLe=k=>bkpDB().then(d=>new Promise((ok,ko)=>{const t=d.transaction("per"),q=t.objectStore("per").get(k);t.oncomplete=()=>ok(q.result);t.onerror=()=>ko(t.error)}));
+async function fotosApaga(ini){const q=await DB.collection("fotos").where("semana","==","w"+ini).get();if(q.empty)return;let b=DB.batch(),n=0;verPoe(b,["fotos/w"+ini]);
+ for(const d of q.docs){b.delete(d.ref);b.delete(DB.doc("fotosData/"+d.id));if((n+=2)>=400){await b.commit();b=DB.batch();n=0}}if(n)await b.commit()}
+let ARQ_ON=false;
+async function arquivaPeriodo(fim){if(ARQ_ON||RO||PONTO||VIEWJSON||DENIED||!FB||!FBU||!S.site)return;const A=S.site.arq=S.site.arq||{};if(A[fim])return;
+ if(!(fim<hojeIso())||!S.semanas.some(w=>semPer(w.ini)>fim))return; // só período fechado, com a semana nova já criada
+ ARQ_ON=true;try{const r=await expPeriodo(fim,true);
+  try{await bkpPoe(fim,JSON.stringify(r.o))}catch(e){}
+  slaGuardar(r.ws); // o SLA do período continua aparecendo
+  A[fim]={ini:perIniDe(fim),fim,nome:r.nome,sem:r.ws.map(w=>({n:w.n,ini:w.ini})),em:new Date().toISOString()};
+  for(const w of r.ws){try{await fotosApaga(w.ini)}catch(e){console.warn("fotos do período",e)}}
+  const ids=new Set(r.ws.map(w=>w.ini)),cur=W();ids.forEach(i=>{idxRemove(i);WIN.extra.delete("w"+i)});
+  S.semanas=S.semanas.filter(w=>!ids.has(w.ini));if(!S.semanas.includes(cur))setCur(S.semanas[S.semanas.length-1].n);
+  save();semSinc();render();aviso(r.msg+" As semanas desse período saíram do banco e ficam na pastinha das semanas.",null,null,15000)}
+ catch(e){aviso("Backup do período anterior não foi feito ("+(e.message||e)+"). Nada foi apagado.","Tentar de novo",()=>arquivaPeriodo(fim),20000)}
+ finally{ARQ_ON=false}}
+async function arquivaFechados(){if(RO||PONTO||VIEWJSON||!FB||!S.site)return;const hj=hojeIso(),A=S.site.arq||{};
+ const pers=[...new Set([...S.semanas.map(w=>w.ini),...Object.values(semIdx()).map(x=>x&&x.ini).filter(Boolean)].map(semPer))].filter(f=>f<hj&&!A[f]).sort();
+ for(const f of pers)await arquivaPeriodo(f)}
+async function abreArq(fim){const a=((S.site&&S.site.arq)||{})[fim];if(!a)return;
+ $("arqTit").textContent=`Período ${ddmm(a.ini)} a ${ddmm(a.fim)}/${a.fim.slice(2,4)}`;
+ $("arqTx").textContent=`As semanas ${a.sem.map(x=>"S"+x.n).join(", ")} saíram do banco e estão no arquivo ${a.nome}. Selecione o arquivo para ver a programação, a diária e a aderência (só neste computador; nada é gravado).`;
+ $("arqLoc").hidden=true;open("pArq");try{const v=await bkpLe(fim);if(v){$("arqLoc").hidden=false;$("arqLoc").onclick=()=>{try{abreJson(JSON.parse(v),a.nome,null)}catch(e){aviso("Cópia deste computador com problema; selecione o arquivo.")}}}}catch(e){}}
+$("arqSel").onclick=pegaJson;
 async function novaSemana(){
  const base=S.semanas.length?S.semanas.reduce((a,b)=>a.ini>b.ini?a:b):(ORIG.semanas[1]||ORIG.semanas[0]);
  if(FB&&S.semanas.length){setST("Preparando a nova semana…");try{await carregaTudo(base)}catch(e){}
@@ -3079,9 +3139,9 @@ async function novaSemana(){
  for(const p of w.pages)if(p.tipo==="aderencia")p.periodo=`${ddmm(w.ini)} a ${ddmm(addDays(w.ini,4))}`;
  snap();S.semanas.push(w);S.semanas.sort((a,b)=>a.ini<b.ini?-1:1);
  setCur(w.n);save();render();setTimeout(()=>{idxAtualiza();limpaFotosFechadas()},4000); // semana anterior fechou: fotos dela saem do Firebase
- if(S.semanas.includes(base)&&semPer(w.ini)!==semPer(base.ini)&&!RO&&!VIEWJSON)setTimeout(()=>backupPeriodo(semPer(base.ini)),1500); // abriu período novo: backup do período que fechou
+ if(!RO&&!VIEWJSON)setTimeout(arquivaFechados,1500); // abriu período novo: backup do período que fechou e as semanas dele saem do banco
  const t=document.querySelector(".wtab.on"),rw=t&&t.parentElement;if(rw)rw.scrollLeft=rw.scrollWidth}
-$("wtabs").addEventListener("click",e=>{const fo=e.target.closest("[data-wi]");if(fo){carregaSemana(fo.dataset.wi,true);renderTabs();return}const t=e.target.closest("[data-w]");
+$("wtabs").addEventListener("click",e=>{const fa=e.target.closest("[data-arq]");if(fa){abreArq(fa.dataset.arq);return}const fo=e.target.closest("[data-wi]");if(fo){carregaSemana(fo.dataset.wi,true);renderTabs();return}const t=e.target.closest("[data-w]");
  if(t){const n=+t.dataset.w;if(t.dataset.del){if(S.semanas.length<2)return;snap();S.semanas.filter(x=>x.n===n).forEach(x=>idxRemove(x.ini));S.semanas=S.semanas.filter(x=>x.n!==n);setCur(S.semanas[S.semanas.length-1].n);save();render();return}
   setCur(n);render();return}
  if(e.target.closest("#addW"))novaSemana()});
@@ -3295,7 +3355,7 @@ function semVer(){if(ready||!FB||VIEWJSON)return;
  if(WIN.busca===true)return;
  for(const k of semQuero()){if(k.includes("|p|"))continue;if(!SP.have[k])return}
  for(const id of semQuero()){if(id.includes("|"))continue;if(SP.gone[kT(id)]&&!SP.have[id])return}
- ready=true;clearTimeout(lt);setTimeout(escVirada,4000);setTimeout(limpaFotosFechadas,6000);
+ ready=true;clearTimeout(lt);setTimeout(escVirada,4000);setTimeout(limpaFotosFechadas,6000);setTimeout(arquivaFechados,9000);
  if(!S.semanas.length&&!Object.keys(semIdx()).length&&FBU&&!RO&&!DENIED&&!PONTO){ // banco vazio: já carrega a programação-modelo
   DB.collection("semanas").limit(1).get({source:"server"}).then(q2=>{if(!q2.empty||S.semanas.length)return;
    const o=clone(ORIG);S.site=Object.assign(S.site||{},{titulo:o.site.titulo});S.semanas=o.semanas;setCur(S.semanas[S.semanas.length-1].n);save();rerender()}).catch(()=>{})}
