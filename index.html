@@ -1000,6 +1000,11 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
  <p class="note" id="arqTx"></p>
  <div class="row"><button class="pb pri" id="arqSel" type="button">Selecionar arquivo JSON</button><button class="pb" id="arqLoc" type="button" hidden>Abrir a cópia deste computador</button><button class="pb" data-close type="button">Fechar</button></div>
 </div></div>
+<div class="panel" id="pArqQ"><div class="card">
+ <h3>Tirar do banco de dados?</h3>
+ <p class="note" id="arqQTx"></p>
+ <div class="row"><button class="pb pri" id="arqQSim" type="button">Sim, tirar do banco</button><button class="pb" id="arqQNao" type="button">Não, manter no banco</button></div>
+</div></div>
 <div class="panel" id="pData"><div class="card">
  <h3>Dados do site</h3>
  
@@ -1649,7 +1654,7 @@ function renderTabs(){
  const cur=S.semanas.length?W():null;
  const fora=VIEWJSON?[]:Object.values(semIdx()).filter(x=>x&&x.ini&&!S.semanas.some(w=>w.ini===x.ini)).map(x=>({n:x.n,ini:x.ini,fora:1}));
  const todas=[...S.semanas,...fora].sort((a,b)=>a.ini<b.ini?-1:1);
- const arq=VIEWJSON?"":Object.values((S.site&&S.site.arq)||{}).filter(a=>a&&a.fim).sort((a,b)=>a.fim<b.fim?-1:1).map(a=>`<button type="button" class="wtab wfold" data-arq="${esc(a.fim)}" title="Período ${ddmm(a.ini)} a ${ddmm(a.fim)} (${a.sem.length} semanas) · fora do banco, no arquivo .json · clique para abrir">${ic("pasta")}<small>${ddmm(a.ini)} a ${ddmm(a.fim)}</small></button>`).join("");
+ const arq=VIEWJSON?"":Object.values((S.site&&S.site.arq)||{}).filter(a=>a&&a.fim&&!a.manter).sort((a,b)=>a.fim<b.fim?-1:1).map(a=>`<button type="button" class="wtab wfold" data-arq="${esc(a.fim)}" title="Período ${ddmm(a.ini)} a ${ddmm(a.fim)} (${a.sem.length} semanas) · fora do banco, no arquivo .json · clique para abrir">${ic("pasta")}<small>${ddmm(a.ini)} a ${ddmm(a.fim)}</small></button>`).join("");
  $("wtabs").innerHTML=`<div class="wrow">${arq}${todas.map(x=>x.fora?`<button type="button" class="wtab fora${WIN.pend===x.ini?" on":""}" role="tab" data-wi="${esc(x.ini)}" title="Semana ${x.n} · ${ddmm(x.ini)} a ${ddmm(addDays(x.ini,5))} · clique para abrir">S${x.n}<small>${ddmm(x.ini)}</small></button>`:`<button type="button" class="wtab${x===cur?" on":""}" role="tab" aria-selected="${x===cur}" data-w="${x.n}" title="Semana ${x.n} · ${ddmm(x.ini)} a ${ddmm(addDays(x.ini,5))}">S${x.n}<small>${ddmm(x.ini)}</small></button>${x===cur&&edit&&!RO&&S.semanas.length>1?`<button type="button" class="wdel" data-w="${x.n}" data-del="1" title="Excluir a semana ${x.n}" aria-label="Excluir a semana ${x.n}">×</button>`:""}`).join("")}${RO?"":`<button type="button" class="wadd" id="addW" title="Nova semana em branco" aria-label="Nova semana em branco">+</button>`}</div>`}
 /* Guarda a posição de rolagem (planilha, listas e página) para que clicar em um botão não faça a tela pular */
 let lastView="";
@@ -3115,8 +3120,11 @@ async function arquivaPeriodo(fim){if(ARQ_ON||RO||PONTO||VIEWJSON||DENIED||!FB||
  if(!(fim<hojeIso())||!S.semanas.some(w=>semPer(w.ini)>fim))return; // só período fechado, com a semana nova já criada
  ARQ_ON=true;try{const r=await expPeriodo(fim,true);
   try{await bkpPoe(fim,JSON.stringify(r.o))}catch(e){}
-  slaGuardar(r.ws); // o SLA do período continua aparecendo
+  const tira=await new Promise(ok=>{$("arqQTx").textContent=r.msg+` Deseja tirar as semanas ${r.ws.map(w=>"S"+w.n).join(", ")} do banco de dados? Se sim, elas ficam numa pastinha nas abas de semana e abrem pelo arquivo .json do computador. Se não, continuam no site normalmente.`;
+   $("arqQSim").onclick=()=>{close();ok(true)};$("arqQNao").onclick=()=>{close();ok(false)};open("pArqQ")});
   A[fim]={ini:perIniDe(fim),fim,nome:r.nome,sem:r.ws.map(w=>({n:w.n,ini:w.ini})),em:new Date().toISOString()};
+  if(!tira){A[fim].manter=1;save();render();aviso("Backup feito; as semanas continuam no banco.",null,null,8000);return} // manter: não pergunta de novo para esse período
+  slaGuardar(r.ws); // o SLA do período continua aparecendo
   for(const w of r.ws){try{await fotosApaga(w.ini)}catch(e){console.warn("fotos do período",e)}}
   const ids=new Set(r.ws.map(w=>w.ini)),cur=W();ids.forEach(i=>{idxRemove(i);WIN.extra.delete("w"+i)});
   S.semanas=S.semanas.filter(w=>!ids.has(w.ini));if(!S.semanas.includes(cur))setCur(S.semanas[S.semanas.length-1].n);
