@@ -148,10 +148,9 @@ header{background:var(--head);color:#fff}
 .sidel{display:flex;flex-direction:column;padding:8px}
 .sidel button{background:none;border:0;border-left:3px solid transparent;color:var(--ink);font-family:inherit;font-size:15px;font-weight:500;text-align:left;padding:11px 12px;border-radius:4px;cursor:pointer}
 .sidel button:hover{background:var(--bg)}
-.sidet{margin:6px 12px 0;padding:12px 12px 2px;border-top:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.sideb button{font-size:14px;padding:9px 12px}.sideb button[hidden]{display:none}
-/* opções no lugar certo: engrenagem (editar estrutura) só na programação semanal; SLA só na semanal e na mensal */
-body.vhome #bEdit,body.vdiaria #bEdit,body.vmensal #bEdit,body.vhome #bSla,body.vdiaria #bSla{display:none!important}
+/* engrenagem = Configurações (Editar estrutura só na programação semanal; Backup em todas as telas); SLA só na semanal e na mensal */
+body.vhome #bSla,body.vdiaria #bSla,body.vhome #bEst,body.vdiaria #bEst,body.vmensal #bEst{display:none!important}
+.cfgw{position:relative}.cfgm .pml+.pb{margin-top:2px}.cfgm .pb[hidden]{display:none}.cfgm .pml.sep{margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}
 .sidel button.on{border-left-color:var(--teal);background:var(--bg);color:var(--teal);font-weight:700}
 /* Programação diária (troca a tela inteira) */
 .dtop{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}
@@ -828,7 +827,9 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
  <div class="hist"><button class="btn tg" id="bUndo" type="button" disabled title="Desfazer (Ctrl+Z)" aria-label="Desfazer"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 5 2 11.5 9 18v-4.2c5.4 0 9.2 1.6 12 5.2-1-5.2-4.2-10.2-12-11.3z"/></svg></button><button class="btn tg" id="bRedo" type="button" disabled title="Refazer (Ctrl+Y)" aria-label="Refazer"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M15 5l7 6.5-7 6.5v-4.2c-5.4 0-9.2 1.6-12 5.2 1-5.2 4.2-10.2 12-11.3z"/></svg></button></div>
  <div class="hact">
   <button class="btn" id="bSla" type="button" title="SLA de cada semana">SLA</button>
-  <button class="btn tg" id="bEdit" type="button" title="Editar estrutura" aria-label="Editar estrutura" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.47.47 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button>
+  <div class="cfgw" id="cfg"><button class="btn tg" id="bEdit" type="button" title="Configurações" aria-label="Configurações" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.47.47 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.47.47 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button>
+   <div class="pmenu cfgm" id="cfgMenu" hidden><div class="pml">Configurações</div><button class="pb" id="bEst" type="button">Editar estrutura</button>
+    <div class="pml sep">Backup</div><button class="pb" id="bExpJ" type="button" title="Baixa um arquivo .json com todas as semanas do período de medição SLA da semana aberta (programação, diária, aderência e cadastro; sem fotos)">Exportar período (JSON)</button><button class="pb" id="bArq" type="button" title="Faz o backup do período da semana aberta (já fechado) e pergunta se quer tirar as semanas dele do banco">Arquivar período</button><button class="pb" id="bVerJ" type="button" title="Abre um .json exportado antes (backup do período), para ver ou editar o arquivo; nada vai para o banco">Abrir backup (JSON)</button><input type="file" id="fVerJ" accept="application/json,.json" hidden><button class="pb" id="bImp" type="button" hidden>Importar base (uma vez)</button><input type="file" id="fImp" accept="application/json,.json" hidden></div></div>
   <button class="btn" id="bLogin" type="button" hidden>Entrar com Google</button>
   <div class="perfil" id="perfil" hidden><button class="btn tg av" id="bPerfil" type="button" aria-haspopup="true" aria-expanded="false" title="Conta"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.2c-3.6 0-8 1.8-8 4.9V21h16v-1.9c0-3.1-4.4-4.9-8-4.9z"/></svg></button>
    <div class="pmenu" id="pMenu" hidden><div class="pml">Conectado como</div><div class="who" id="who"></div><button class="pb" id="bSair" type="button">Sair</button></div></div>
@@ -964,12 +965,6 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
   <button type="button" data-view="diaria">Programação diária</button>
   <button type="button" data-view="semanal">Programação semanal</button>
   <button type="button" data-view="mensal">Programação mensal</button>
- </nav>
- <div class="sidet">Backup</div>
- <nav class="sidel sideb">
-  <button type="button" id="bExpJ" title="Baixa um arquivo .json com todas as semanas do período de medição SLA da semana aberta (programação, diária, aderência e cadastro; sem fotos)">Exportar período (JSON)</button>
-  <button type="button" id="bVerJ" title="Abre um .json exportado antes (backup do período), para ver ou editar o arquivo; nada vai para o banco">Abrir backup (JSON)</button><input type="file" id="fVerJ" accept="application/json,.json" hidden>
-  <button type="button" id="bImp" hidden>Importar base (uma vez)</button><input type="file" id="fImp" accept="application/json,.json" hidden>
  </nav>
 </aside>
 <div class="wtabs" id="wtabs" role="tablist" aria-label="Semanas"></div>
@@ -1677,7 +1672,7 @@ function render(){
 function renderCore(){
  watchFotos();
  readC();
- for(const id of ["bEdit","bUndo","bRedo","bApply","bDelW","bReset","fileL"])$(id).hidden=RO;
+ for(const id of ["bEst","bArq","bUndo","bRedo","bApply","bDelW","bReset","fileL"])$(id).hidden=RO;
  renderTabs();
  if(RO)edit=false;
  $("foot").textContent=ST;
@@ -1693,7 +1688,7 @@ function renderCore(){
  $("etools").innerHTML=edit?`<button class="pb" type="button" data-a="mvl">◀ Mover</button><button class="pb" type="button" data-a="mvr">Mover ▶</button><button class="pb" type="button" data-a="dup">Duplicar página</button><button class="pb" type="button" data-a="delpage"${w.pages.length<2?" disabled":""}>Excluir página</button>`:"";
  const carregando=p&&(p.__off||(p.tipo==="aderencia"&&(progDe(w)||{}).__off));
  $("main").innerHTML=!p?`<p class="empty">Esta semana não tem páginas.</p>`:carregando?`<div class="card" style="margin:auto;max-width:520px;text-align:center"><h3 style="justify-content:center">Carregando a aba…</h3></div>`:(p.tipo==="aderencia"?renderAder(p,P):renderProg(p,P));
- {const b=$("bEdit");b.title=edit?"Concluir edição da estrutura":"Editar estrutura";b.setAttribute("aria-label",b.title);b.setAttribute("aria-pressed",String(edit));b.classList.toggle("on",edit)}
+ {const b=$("bEst");b.textContent=edit?"Concluir edição da estrutura":"Editar estrutura";$("bEdit").classList.toggle("on",edit);$("bEdit").title=edit?"Configurações · editando a estrutura":"Configurações"}
  const na=document.querySelector("nav a.on");if(na){const nv=na.parentElement;if(na.offsetLeft<nv.scrollLeft||na.offsetLeft+na.offsetWidth>nv.scrollLeft+nv.clientWidth)nv.scrollLeft=na.offsetLeft-16}
  document.title=`S${w.n} · ${p?p.nome:""} | NPE`;
  fit()}
@@ -1827,7 +1822,11 @@ function abaixo(t){
 function focar(a){const el=a.mot?document.querySelector(`.mot[data-mot="${CSS.escape(a.mot)}"]`):document.querySelector(`[data-p="${a.p}"]`);if(!el)return;
  el.focus({preventScroll:true});el.scrollIntoView({block:"nearest",inline:"nearest"});
  if(el.isContentEditable){const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}else if(el.select){const n=el.value.length;el.setSelectionRange(n,n)}}
-$("bEdit").onclick=()=>{edit=!edit;render()};
+const cfgMenu=o=>{$("cfgMenu").hidden=!o;$("bEdit").setAttribute("aria-expanded",String(o))};
+$("bEdit").onclick=e=>{e.stopPropagation();cfgMenu($("cfgMenu").hidden)};
+$("bEst").onclick=()=>{edit=!edit;render()};
+$("cfgMenu").addEventListener("click",e=>{if(e.target.closest("button"))cfgMenu(false)}); // escolheu uma opção: fecha o menu
+document.addEventListener("click",e=>{if(!e.target.closest("#cfg"))cfgMenu(false)});document.addEventListener("keydown",e=>{if(e.key==="Escape")cfgMenu(false)});
 $("bUndo").onclick=()=>{if(!hist.length)return;const e=hist.pop();if(e.d==null)e.d=JSON.stringify(S);
  if(e.d!==e.a)S=m3S(JSON.parse(e.d),JSON.parse(e.a),S);fut.push(e);histUI();save();render()};
 $("bRedo").onclick=()=>{if(!fut.length)return;const e=fut.pop();if(e.d!==e.a)S=m3S(JSON.parse(e.a),JSON.parse(e.d),S);hist.push(e);histUI();save();render()};
@@ -3056,8 +3055,7 @@ function setMenu(o){$("side").hidden=!o;$("sideBg").hidden=!o;$("bMenu").setAttr
 function setView(v,inicio){if(v==="home"&&VIEW!=="home"&&!inicio&&PTLER)PTLER();VIEW=v;document.body.classList.toggle("vdiaria",v==="diaria");document.body.classList.toggle("vmensal",v==="mensal");document.body.classList.toggle("vhome",v==="home");try{localStorage.setItem("progsem-view",v);sessionStorage.setItem("progsem-view",v)}catch(e){}
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===v));
  if(!inicio)render()}
-$("bMenu").onclick=()=>setMenu($("side").hidden);document.querySelector(".sideb").addEventListener("click",e=>{if(e.target.closest("button"))setMenu(false)}); // backup: fecha o menu e segue a ação
-$("sideX").onclick=()=>setMenu(false);$("sideBg").onclick=()=>setMenu(false);
+$("bMenu").onclick=()=>setMenu($("side").hidden);$("sideX").onclick=()=>setMenu(false);$("sideBg").onclick=()=>setMenu(false);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-view]");if(!b)return;setMenu(false);if(b.dataset.view==="diaria"&&b.closest("#home"))DIA=hojeIso();setView(b.dataset.view)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("side").hidden)setMenu(false)});
 setView(VIEW,true);
@@ -3127,8 +3125,10 @@ const bkpLe=k=>bkpDB().then(d=>new Promise((ok,ko)=>{const t=d.transaction("per"
 async function fotosApaga(ini){const q=await DB.collection("fotos").where("semana","==","w"+ini).get();if(q.empty)return;let b=DB.batch(),n=0;verPoe(b,["fotos/w"+ini]);
  for(const d of q.docs){b.delete(d.ref);b.delete(DB.doc("fotosData/"+d.id));if((n+=2)>=400){await b.commit();b=DB.batch();n=0}}if(n)await b.commit()}
 let ARQ_ON=false;
-async function arquivaPeriodo(fim){if(ARQ_ON||RO||PONTO||VIEWJSON||DENIED||!FB||!FBU||!S.site)return;const A=S.site.arq=S.site.arq||{};if(A[fim])return;
- if(!(fim<hojeIso())||!S.semanas.some(w=>semPer(w.ini)>fim))return; // só período fechado, com a semana nova já criada
+async function arquivaPeriodo(fim){if(ARQ_ON||RO||PONTO||VIEWJSON||DENIED||!FB||!FBU||!S.site)return;const A=S.site.arq=S.site.arq||{};const txt=`${ddmm(perIniDe(fim))} a ${ddmm(fim)}`;
+ if(A[fim]&&!A[fim].manter){aviso(`O período ${txt} já está arquivado (pastinha nas abas de semana).`);return}
+ if(!(fim<hojeIso())){aviso(`O período ${txt} ainda não fechou (vai até o dia 20). Só dá para arquivar período fechado.`,null,null,8000);return}
+ if(!S.semanas.some(w=>semPer(w.ini)>fim)){aviso(`Crie (ou abra) uma semana do período seguinte antes de arquivar o período ${txt}.`,null,null,8000);return}
  ARQ_ON=true;try{const r=await expPeriodo(fim,true);
   try{await bkpPoe(fim,JSON.stringify(r.o))}catch(e){}
   const tira=await new Promise(ok=>{$("arqQTx").textContent=r.msg+` Deseja tirar as semanas ${r.ws.map(w=>"S"+w.n).join(", ")} do banco de dados? Se sim, elas ficam numa pastinha nas abas de semana e abrem pelo arquivo .json do computador. Se não, continuam no site normalmente.`;
@@ -3142,9 +3142,7 @@ async function arquivaPeriodo(fim){if(ARQ_ON||RO||PONTO||VIEWJSON||DENIED||!FB||
   save();semSinc();render();aviso(r.msg+" As semanas desse período saíram do banco e ficam na pastinha das semanas.",null,null,15000)}
  catch(e){aviso("Backup do período anterior não foi feito ("+(e.message||e)+"). Nada foi apagado.","Tentar de novo",()=>arquivaPeriodo(fim),20000)}
  finally{ARQ_ON=false}}
-async function arquivaFechados(){if(RO||PONTO||VIEWJSON||!FB||!S.site)return;const hj=hojeIso(),A=S.site.arq||{};
- const pers=[...new Set([...S.semanas.map(w=>w.ini),...Object.values(semIdx()).map(x=>x&&x.ini).filter(Boolean)].map(semPer))].filter(f=>f<hj&&!A[f]).sort();
- for(const f of pers)await arquivaPeriodo(f)}
+$("bArq").onclick=()=>{if(!S.semanas.length){aviso("Nenhuma semana aberta.");return}arquivaPeriodo(semPer(W().ini))}; // manual: período da semana aberta
 async function abreArq(fim){const a=((S.site&&S.site.arq)||{})[fim];if(!a)return;
  $("arqTit").textContent=`Período ${ddmm(a.ini)} a ${ddmm(a.fim)}/${a.fim.slice(2,4)}`;
  $("arqTx").textContent=`As semanas ${a.sem.map(x=>"S"+x.n).join(", ")} saíram do banco e estão no arquivo ${a.nome}. Selecione o arquivo para ver a programação, a diária e a aderência (só neste computador; nada é gravado).`;
@@ -3158,7 +3156,6 @@ async function novaSemana(){
  for(const p of w.pages)if(p.tipo==="aderencia")p.periodo=`${ddmm(w.ini)} a ${ddmm(addDays(w.ini,4))}`;
  snap();S.semanas.push(w);S.semanas.sort((a,b)=>a.ini<b.ini?-1:1);
  setCur(w.n);save();render();setTimeout(()=>{idxAtualiza();limpaFotosFechadas()},4000); // semana anterior fechou: fotos dela saem do Firebase
- if(!RO&&!VIEWJSON)setTimeout(arquivaFechados,1500); // abriu período novo: backup do período que fechou e as semanas dele saem do banco
  const t=document.querySelector(".wtab.on"),rw=t&&t.parentElement;if(rw)rw.scrollLeft=rw.scrollWidth}
 $("wtabs").addEventListener("click",e=>{const fa=e.target.closest("[data-arq]");if(fa){abreArq(fa.dataset.arq);return}const fo=e.target.closest("[data-wi]");if(fo){carregaSemana(fo.dataset.wi,true);renderTabs();return}const t=e.target.closest("[data-w]");
  if(t){const n=+t.dataset.w;if(t.dataset.del){if(S.semanas.length<2)return;snap();S.semanas.filter(x=>x.n===n).forEach(x=>idxRemove(x.ini));S.semanas=S.semanas.filter(x=>x.n!==n);setCur(S.semanas[S.semanas.length-1].n);save();render();return}
@@ -3374,7 +3371,7 @@ function semVer(){if(ready||!FB||VIEWJSON)return;
  if(WIN.busca===true)return;
  for(const k of semQuero()){if(k.includes("|p|"))continue;if(!SP.have[k])return}
  for(const id of semQuero()){if(id.includes("|"))continue;if(SP.gone[kT(id)]&&!SP.have[id])return}
- ready=true;clearTimeout(lt);setTimeout(escVirada,4000);setTimeout(limpaFotosFechadas,6000);setTimeout(arquivaFechados,9000);
+ ready=true;clearTimeout(lt);setTimeout(escVirada,4000);setTimeout(limpaFotosFechadas,6000);
  if(!S.semanas.length&&!Object.keys(semIdx()).length&&FBU&&!RO&&!DENIED&&!PONTO){ // banco vazio: já carrega a programação-modelo
   DB.collection("semanas").limit(1).get({source:"server"}).then(q2=>{if(!q2.empty||S.semanas.length)return;
    const o=clone(ORIG);S.site=Object.assign(S.site||{},{titulo:o.site.titulo});S.semanas=o.semanas;setCur(S.semanas[S.semanas.length-1].n);save();rerender()}).catch(()=>{})}
@@ -3680,7 +3677,7 @@ header,.pt-top{position:relative;overflow:visible}
 .nt-luz .h{animation:ntHalo 2.6s ease-in-out infinite}.nt-luz .g1 .h{animation-delay:-.9s}.nt-luz .g2 .h{animation-delay:-1.7s}
 @keyframes ntLuz{0%,100%{opacity:1}50%{opacity:.55}}@keyframes ntHalo{0%,100%{opacity:.75}50%{opacity:.1}}
 /* trenó com as renas cruzando a barra de cima */
-header>.wrap{position:relative;z-index:2}.pt-top>*:not(.nt-luz):not(.nt-treno):not(.nt-hat){position:relative;z-index:2}
+header{position:relative;z-index:30}header>.wrap{position:relative;z-index:2} /* header acima do conteúdo: os menus (Configurações, Conta) abrem por cima das tabelas */.pt-top>*:not(.nt-luz):not(.nt-treno):not(.nt-hat){position:relative;z-index:2}
 .nt-treno{position:absolute;top:50%;left:0;height:40px;margin-top:-22px;pointer-events:none;z-index:1;opacity:.95;animation:ntVoa 32s linear infinite;will-change:transform}
 .nt-treno svg{height:100%;width:auto;display:block;animation:ntBob 1.4s ease-in-out infinite alternate}
 @keyframes ntVoa{0%{transform:translateX(-360px)}55%{transform:translateX(calc(100vw + 40px))}100%{transform:translateX(calc(100vw + 40px))}}
