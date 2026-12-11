@@ -2546,19 +2546,19 @@ const xdNome=ext=>limpaNome(`Programação NPE ${DIA.split("-").reverse().join("
 const xdCam=it=>/caminh/i.test(it.sec||""); // atividade do caminhão: total separado da van/ônibus
 const xdEnc=p=>/^encarregad/i.test(semAc(cargoBase(p&&p.cargo)));
 // ordem dos cargos no resumo: a mesma das cartinhas de cada equipe (ordCargo)
-function xdDados(){const sd=semanaDoDia(DIA);if(!sd||sd.d>6)return null;const {w,d}=sd,E=EFET(),pr=w.pages.find(q=>q.tipo==="programacao"),al=alocDia(w,d,false),tx=txDia(w,d,false);
+function xdDados(DIA_=DIA,EQ=XD.eq){/* DIA_/EQ: outro dia/equipe (widget do Windows); padrão = o que está na tela */const sd=semanaDoDia(DIA_);if(!sd||sd.d>6)return null;const {w,d}=sd,E=EFET(),pr=w.pages.find(q=>q.tipo==="programacao"),al=alocDia(w,d,false),tx=txDia(w,d,false);
  const off=new Set(diaLista(w,"diariaOff",d,false)),on=new Set(diaLista(w,"diariaOn",d,false)),sites=new Map(),todos=new Map(),eqAt=new Map(); // eqAt: equipe da atividade, para quem não tem equipe no cadastro
  (pr?pr.secoes:[]).filter(secDiaria).forEach(s=>s.linhas.forEach(r=>{if(!(((r.dias&&r.dias[d])||on.has(r.uid))&&!off.has(r.uid)))return; // as mesmas atividades que a diária mostra
   const ps=(al[r.uid]||[]).map(id=>E.find(p=>p.id===id)).filter(Boolean).sort(ordPes(ordTipo(s.nome)));
-  if(XD.eq){const n=s.nome||"";if(s.extra||secCam(s)){if(!ps.some(p=>eqPes(p)===XD.eq))return} // extra: entra se alguém da equipe escolhida está nela
-   else if(!(XD.eq==="REC"?/REC/i:/PAC/i).test(n))return}
+  if(EQ){const n=s.nome||"";if(s.extra||secCam(s)){if(!ps.some(p=>eqPes(p)===EQ))return} // extra: entra se alguém da equipe escolhida está nela
+   else if(!(EQ==="REC"?/REC/i:/PAC/i).test(n))return}
   if(!ps.length)return; // atividade sem nenhum efetivo escalado não aparece na exportação
   const enc=ps.find(xdEnc)||null;let k=String(r.site||"").trim()||"Sem site definido";if(/canteiro\s*externo/i.test(k))k="Pipe shop"; // canteiro externo é sempre o Pipe shop
   ps.forEach(p=>todos.set(p.id,p));
   {const n=s.nome||"",e=/PAC/i.test(n)?"PAC":/REC/i.test(n)?"REC":(eqPes(enc||{})||(ps.map(eqPes).find(Boolean))||"");if(e)ps.forEach(p=>{if(!eqAt.has(p.id))eqAt.set(p.id,e)})}
   if(!sites.has(k))sites.set(k,[]);
   sites.get(k).push({r,sec:s.nome||"",ps,enc,eq:ps.filter(p=>p!==enc),txt:tx[r.uid]||""})}));
- const fe=feriasNoDia(DIA),au=new Set(ausDia(w,d,false)),disp=E.filter(p=>!fe.has(p.id)&&!au.has(p.id));
+ const fe=feriasNoDia(DIA_),au=new Set(ausDia(w,d,false)),disp=E.filter(p=>!fe.has(p.id)&&!au.has(p.id));
  const esc2=[...todos.values()],G=new Map();
  esc2.forEach(p=>{const g=eqNome(eqPes(p)||eqAt.get(p.id))||"Sem equipe",c=cargoBase(p.cargo);if(!G.has(g))G.set(g,new Map());const m=G.get(g);m.set(c,(m.get(c)||0)+1)});
  const grupos=[...G.entries()].sort((a,b)=>a[0].localeCompare(b[0],"pt-BR")).map(([g,m])=>({g,n:[...m.values()].reduce((a,b)=>a+b,0),cargos:[...m.entries()].sort((a,b)=>ordCargo(a[0],ordTipo(g))-ordCargo(b[0],ordTipo(g))||b[1]-a[1]||a[0].localeCompare(b[0],"pt-BR"))}));
@@ -3665,6 +3665,19 @@ function podeAtualizar(){return !writing&&!typing()&&!document.querySelector(".p
 function novaVersao(){if(temNova)return;temNova=true;
  aviso("Nova versão do site disponível. Vou atualizar quando você parar de mexer.","Atualizar agora",()=>location.reload(),15000);
  const t=setInterval(()=>{if(podeAtualizar()){clearInterval(t);location.reload()}},5000)}
+/* Widget do Windows 11 ("Atividade de hoje", só no Edge com o site instalado como app): o site guarda neste PC, no cache "progsem-widget",
+   as atividades de hoje e dos próximos dias com a equipe escalada (LTREC/LTPAC), a partir do que já está carregado na tela (não lê nada a mais do Firebase).
+   O sw.js monta o widget a partir dessa cópia; ela se atualiza sempre que o site estiver aberto neste PC. */
+let WG_ULT="";
+function widgetSalva(){if(VIEWJSON||!("caches" in window)||(FB&&(!FBU||DENIED)))return;
+ try{const dias={};
+  for(let k=0;k<7;k++){const iso=addDays(hojeIso(),k),sd=semanaDoDia(iso);if(!sd||sd.d>6||!semPronta(sd.w,true))continue;const o={};
+   ["REC","PAC"].forEach(eq=>{const D=xdDados(iso,eq);if(!D)return;o[eq]=D.sites.flatMap(([site,l])=>l.map(a=>({t:a.r.desc||"(sem descrição)",nota:a.r.nota&&a.r.nota!=="-"?a.r.nota:"",ativo:a.r.ativo&&a.r.ativo!=="-"?a.r.ativo:"",site,
+    txt:String(a.txt||"").trim().slice(0,240),ps:a.ps.map(p=>({n:p.nome,c:p.cargo?cargoBase(p.cargo):"",e:a.enc===p?1:0}))})))});
+   dias[iso]=o}
+  if(!Object.keys(dias).length)return;const js=JSON.stringify({dias,em:Date.now()});if(js===WG_ULT)return;WG_ULT=js;
+  caches.open("progsem-widget").then(c=>c.put("dados",new Response(js,{headers:{"content-type":"application/json"}}))).then(()=>{const sw=navigator.serviceWorker&&navigator.serviceWorker.controller;if(sw)sw.postMessage({t:"widget"})}).catch(()=>{})}catch(e){}}
+setTimeout(widgetSalva,8000);setInterval(widgetSalva,60000);
 if("serviceWorker" in navigator)addEventListener("load",async()=>{
  const tinha=!!navigator.serviceWorker.controller; // na primeira visita não recarrega
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(tinha)novaVersao()});
