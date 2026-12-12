@@ -29,44 +29,5 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ],
-  "widgets": [
-    {
-      "name": "Atividade de hoje",
-      "short_name": "Hoje NPE",
-      "description": "Card da atividade de hoje com a equipe escalada (LTREC ou LTPAC).",
-      "tag": "hoje",
-      "ms_ac_template": "widgets/hoje.json",
-      "data": "widgets/hoje-dados.json",
-      "type": "application/json",
-      "auth": false,
-      "update": 900,
-      "screenshots": [
-        {
-          "src": "widgets/screenshot.png",
-          "sizes": "600x400",
-          "label": "Atividade de hoje com a equipe escalada"
-        }
-      ],
-      "icons": [
-        {
-          "src": "icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "Modo mini (atividade de hoje)",
-      "short_name": "Modo mini",
-      "url": "./index.html?mini=1",
-      "icons": [
-        {
-          "src": "icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    }
   ]
 }
