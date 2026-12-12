@@ -1,6 +1,6 @@
 // Service worker da Programação Semanal NPE
 // Ao alterar qualquer arquivo do app, aumente a versão abaixo para forçar a atualização.
-const VERSAO = 'programacao-npe-v307';
+const VERSAO = 'programacao-npe-v308';
 const CACHE_APP = VERSAO + '-app';
 const CACHE_EXT = VERSAO + '-ext';
 
@@ -125,11 +125,33 @@ async function wDados() {
   return o;
 }
 async function wResposta() { return new Response(JSON.stringify(await wDados()), { headers: { 'content-type': 'application/json' } }); }
+// Card já montado aqui (sem $when/$data do modelo): o painel do Windows não mostrava o corpo em alguns casos (ex.: LTPAC).
+function wCard(o) {
+  const tb = (text, x) => Object.assign({ type: 'TextBlock', text: String(text), wrap: true }, x || {});
+  const bt = (title, verb, x) => Object.assign({ type: 'Action.Execute', title, verb }, x || {});
+  const body = [{ type: 'ColumnSet', columns: [
+    { type: 'Column', width: 'stretch', verticalContentAlignment: 'Center', items: [tb(o.titulo, { weight: 'Bolder', size: 'Medium' }), tb(o.sub, { isSubtle: true, size: 'Small', spacing: 'None' })] },
+    { type: 'Column', width: 'auto', items: [{ type: 'ActionSet', actions: [bt(o.tRec, 'rec', { style: o.stRec }), bt(o.tPac, 'pac', { style: o.stPac })] }] }] }];
+  if (o.tem) {
+    const it = [tb(o.atv, { weight: 'Bolder', maxLines: 3 })];
+    if (o.meta) it.push(tb(o.meta, { isSubtle: true, size: 'Small', spacing: 'None' }));
+    if (o.txt) it.push(tb(o.txt, { size: 'Small', maxLines: 3 }));
+    it.push(tb('Equipe escalada (' + o.nPes + ')', { weight: 'Bolder', size: 'Small', spacing: 'Medium' }));
+    o.pessoas.forEach(p => it.push(tb(p.l, { size: 'Small', spacing: 'None' })));
+    body.push({ type: 'Container', style: 'emphasis', spacing: 'Small', items: it });
+  } else body.push(tb(o.vazio || 'Sem atividade para mostrar.', { isSubtle: true, spacing: 'Medium' }));
+  if (o.total > 1) body.push({ type: 'ColumnSet', spacing: 'Small', columns: [
+    { type: 'Column', width: 'auto', items: [{ type: 'ActionSet', actions: [bt('◀', 'ant')] }] },
+    { type: 'Column', width: 'stretch', verticalContentAlignment: 'Center', items: [tb(o.pos, { horizontalAlignment: 'Center', isSubtle: true, size: 'Small' })] },
+    { type: 'Column', width: 'auto', items: [{ type: 'ActionSet', actions: [bt('▶', 'prox')] }] }] });
+  if (o.rodape) body.push(tb(o.rodape, { isSubtle: true, size: 'Small', spacing: 'Small' }));
+  return { type: 'AdaptiveCard', $schema: 'http://adaptivecards.io/schemas/adaptive-card.json', version: '1.5', body };
+}
 async function wAtualiza() {
   if (!self.widgets) return;
   const w = await self.widgets.getByTag(W_TAG); if (!w) return;
-  const tpl = await (await fetch(w.definition.msAcTemplate)).text();
-  await self.widgets.updateByTag(W_TAG, { template: tpl, data: JSON.stringify(await wDados()) });
+  const o = await wDados();
+  await self.widgets.updateByTag(W_TAG, { template: JSON.stringify(wCard(o)), data: JSON.stringify(o) });
 }
 async function wPeriodico(w) { // atualiza sozinho (troca de dia) enquanto o widget estiver na tela
   try { if (self.registration.periodicSync) await self.registration.periodicSync.register(W_TAG, { minInterval: ((w && w.definition && w.definition.update) || 900) * 1000 }); } catch (_) {}
