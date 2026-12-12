@@ -55,5 +55,18 @@
         }
       ]
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Modo mini (atividade de hoje)",
+      "short_name": "Modo mini",
+      "url": "./index.html?mini=1",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
