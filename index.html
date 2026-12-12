@@ -431,21 +431,7 @@ body.vhome #bSla,body.vdiaria #bSla,body.vhome #bEst,body.vdiaria #bEst,body.vme
 .pecampos input{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:7px 9px;font:inherit;font-size:14px}
 #diaria{padding-block:14px}
 body:not(.vdiaria) #diaria{display:none}
-/* modo mini (?mini=1): janela pequena só com a atividade de hoje */
-body.mini>header,body.mini>.tabbar,body.mini>#main,body.mini>#pres,body.mini>#efvZ,body.mini>#efv,body.mini>#diaria,body.mini>#home,body.mini>#mensal,body.mini>#ponto,body.mini>#sideBg,body.mini>#side,body.mini>#wtabs,body.mini>footer{display:none!important}
-body.mini{min-width:0}body.mini #mini{display:block}
-.mn{padding:10px;font-size:14px;color:var(--ink,#1d2433);max-width:560px;margin:0 auto}
-.mn-top{display:flex;align-items:center;gap:8px;justify-content:space-between}.mn-top b{font-size:16px}.mn-top small{display:block;color:var(--muted,#6b7280);font-size:12px}
-.mn-eq{display:flex;gap:4px}.mn-eq .sg2{padding:4px 10px;min-height:0}
-.mn-card{background:var(--card,#fff);border:1px solid var(--line,#dde3ec);border-top:3px solid var(--navy,#324587);border-radius:10px;padding:10px 12px;margin-top:8px}
-.mn-card h4{margin:0;font-size:15px;line-height:1.25}.mn-meta{color:var(--muted,#6b7280);font-size:12px;margin-top:2px}.mn-txt{font-size:12px;margin-top:6px;white-space:pre-wrap}
-.mn-ps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}
-.mn-p{display:flex;align-items:center;gap:6px;min-width:0}.mn-p .av{width:30px;height:30px;border-radius:50%;overflow:hidden;flex:none;background:#e7ebf2;display:flex;align-items:center;justify-content:center}
-.mn-p .av img,.mn-p .av svg{width:100%;height:100%;object-fit:cover}.mn-p span{min-width:0;line-height:1.15}.mn-p b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mn-p small{font-size:11px;color:var(--muted,#6b7280)}
-.mn-p.enc b::before{content:"★ ";color:#d4a017}
-.mn-nav{display:flex;align-items:center;justify-content:space-between;margin-top:8px}.mn-nav span{font-size:12px;color:var(--muted,#6b7280)}
-.mn-vazio{color:var(--muted,#6b7280);padding:18px 4px;text-align:center}
-.mn-pe{display:flex;gap:6px;justify-content:flex-end;margin-top:10px}.mn-pe .pb{font-size:12px;padding:4px 10px;min-height:0}
+
 body.vdiaria #main,body.vdiaria .tabbar,body.vdiaria .wtabs{display:none}
 #login{position:fixed;inset:0;z-index:150;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}#login[hidden]{display:none}
 html.login-on body>header,html.login-on body>.tabbar,html.login-on body>main,html.login-on body>footer,html.login-on #wtabs,html.login-on #home,html.login-on #diaria,html.login-on #mensal{display:none!important}
@@ -983,13 +969,11 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
   <button type="button" data-view="diaria">Programação diária</button>
   <button type="button" data-view="semanal">Programação semanal</button>
   <button type="button" data-view="mensal">Programação mensal</button>
-  <button type="button" id="bMini" title="Abre uma janela pequena só com a atividade de hoje e a equipe escalada">Modo mini (atividade de hoje)</button>
  </nav>
 </aside>
 <div class="wtabs" id="wtabs" role="tablist" aria-label="Semanas"></div>
 <footer><span id="foot"></span><span>Developer by Pedro Santos and Douglas Bigão</span></footer>
 <div id="toast" hidden></div>
-<div id="mini" hidden></div>
 
 <div class="panel pdfp" id="pPdf"><div class="card">
  <h3>Exportar programação semanal</h3>
@@ -1053,7 +1037,6 @@ const ic=n=>`<svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" aria-h
 document.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=ic(e.dataset.ic));
 const COLS=[{k:"id",l:"ID",w:40},{k:"nota",l:"Nota",w:118},{k:"desc",l:"Descrição das atividades",w:260},{k:"ativo",l:"Local/Ativo",w:88},{k:"site",l:"Site",w:92},{k:"racs",l:"RAC's envolvidas",w:120},{k:"obs",l:"Obs. cadeia de ajuda",w:120}];
 const COLS2=[{k:"lider",l:"Liderança enc./sup.",w:112}];
-const MINI=/[?&]mini=1/.test(location.search); // modo mini (só a atividade de hoje): não grava a tela escolhida, a janela principal continua abrindo onde estava
 const DN=["SEG","TER","QUA","QUI","SEX","SÁB","DOM"];
 const R=(id,nota,desc,ativo,site,racs,obs,lider,d)=>({id,nota,desc,ativo,site,racs,obs,lider,dias:d.split("").map(Number)});
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -1689,7 +1672,7 @@ function render(){
  const view=(S.semanas.length?wid(W()):"")+"#"+location.hash,same=view===lastView;lastView=view;
  const pos=same?{win:scrollY,sheet:document.querySelector(".sheet")?.scrollTop||0,scr:[...document.querySelectorAll("#main .scr")].map(e=>e.scrollTop)}:null;
  if(!same)SEL=null;
- renderCore();pintaSel();if(VIEW==="diaria")renderDiaria();if(MINI)renderMini();if(VIEW==="home"&&!PONTO)renderHome();if(PRES.on)requestAnimationFrame(presDesenha);if(FB)semSinc();
+ renderCore();pintaSel();if(VIEW==="diaria")renderDiaria();if(VIEW==="home"&&!PONTO)renderHome();if(PRES.on)requestAnimationFrame(presDesenha);if(FB)semSinc();
  if(pos){const sh=document.querySelector(".sheet");if(sh)sh.scrollTop=pos.sheet;document.querySelectorAll("#main .scr").forEach((e,i)=>{if(pos.scr[i]!=null)e.scrollTop=pos.scr[i]});if(scrollY!==pos.win)scrollTo(0,pos.win);requestAnimationFrame(()=>{if(scrollY!==pos.win)scrollTo(0,pos.win)})}}
 function renderCore(){
  watchFotos();
@@ -2564,7 +2547,7 @@ const xdNome=ext=>limpaNome(`Programação NPE ${DIA.split("-").reverse().join("
 const xdCam=it=>/caminh/i.test(it.sec||""); // atividade do caminhão: total separado da van/ônibus
 const xdEnc=p=>/^encarregad/i.test(semAc(cargoBase(p&&p.cargo)));
 // ordem dos cargos no resumo: a mesma das cartinhas de cada equipe (ordCargo)
-function xdDados(DIA_=DIA,EQ=XD.eq){/* DIA_/EQ: outro dia/equipe (widget do Windows); padrão = o que está na tela */const sd=semanaDoDia(DIA_);if(!sd||sd.d>6)return null;const {w,d}=sd,E=EFET(),pr=w.pages.find(q=>q.tipo==="programacao"),al=alocDia(w,d,false),tx=txDia(w,d,false);
+function xdDados(DIA_=DIA,EQ=XD.eq){/* DIA_/EQ: outro dia/equipe; padrão = o que está na tela */const sd=semanaDoDia(DIA_);if(!sd||sd.d>6)return null;const {w,d}=sd,E=EFET(),pr=w.pages.find(q=>q.tipo==="programacao"),al=alocDia(w,d,false),tx=txDia(w,d,false);
  const off=new Set(diaLista(w,"diariaOff",d,false)),on=new Set(diaLista(w,"diariaOn",d,false)),sites=new Map(),todos=new Map(),eqAt=new Map(); // eqAt: equipe da atividade, para quem não tem equipe no cadastro
  (pr?pr.secoes:[]).filter(secDiaria).forEach(s=>s.linhas.forEach(r=>{if(!(((r.dias&&r.dias[d])||on.has(r.uid))&&!off.has(r.uid)))return; // as mesmas atividades que a diária mostra
   const ps=(al[r.uid]||[]).map(id=>E.find(p=>p.id===id)).filter(Boolean).sort(ordPes(ordTipo(s.nome)));
@@ -3098,9 +3081,7 @@ function setView(v,inicio){if(v==="home"&&VIEW!=="home"&&!inicio&&PTLER)PTLER();
 $("bMenu").onclick=()=>setMenu($("side").hidden);$("sideX").onclick=()=>setMenu(false);$("sideBg").onclick=()=>setMenu(false);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-view]");if(!b)return;setMenu(false);if(b.dataset.view==="diaria"&&b.closest("#home"))DIA=hojeIso();setView(b.dataset.view)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("side").hidden)setMenu(false)});
-if(MINI){VIEW="diaria";DIA=hojeIso();document.body.classList.add("vdiaria","mini");$("mini").hidden=false;document.title="Hoje · Programação NPE";
- try{if(window.matchMedia("(display-mode: standalone)").matches||window.opener)resizeTo(460,480)}catch(e){}}
-else setView(VIEW,true);
+setView(VIEW,true);
 $("bPerfil").onclick=e=>{e.stopPropagation();const m=$("pMenu");m.hidden=!m.hidden;$("bPerfil").setAttribute("aria-expanded",String(!m.hidden))};
 document.addEventListener("click",e=>{if(!e.target.closest("#perfil")){$("pMenu").hidden=true;$("bPerfil").setAttribute("aria-expanded","false")}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("pMenu").hidden=true});
@@ -3586,7 +3567,7 @@ $("bPerfil").title=u?"Conta: "+(u.email||""):"Conta";
 
   presPara();loginTela(!u);
   if(!u){setST("Acesso restrito · entre com uma conta Google liberada");render();return}
-  if(LOGIN_G){LOGIN_G=false;if(!MINI)setView("home",true)} // entrou pelo Google na tela de login: abre o Início
+  if(LOGIN_G){LOGIN_G=false;setView("home",true)} // entrou pelo Google na tela de login: abre o Início
   setTimeout(presInicia,1500);
   baseCarrega();
   setST("Carregando a programação…");render();
@@ -3685,50 +3666,6 @@ function podeAtualizar(){return !writing&&!typing()&&!document.querySelector(".p
 function novaVersao(){if(temNova)return;temNova=true;
  aviso("Nova versão do site disponível. Vou atualizar quando você parar de mexer.","Atualizar agora",()=>location.reload(),15000);
  const t=setInterval(()=>{if(podeAtualizar()){clearInterval(t);location.reload()}},5000)}
-/* Modo mini (index.html?mini=1): só o card da atividade de hoje, com a equipe escolhida (LTREC/LTPAC) e setas quando há mais de uma.
-   Usa os mesmos dados da diária (nenhuma leitura a mais além de ter o site aberto). "Fixar por cima" usa a janela sempre visível do Edge/Chrome. */
-var MINI_EQ=(()=>{try{return localStorage.getItem("progsem-mini-eq")==="PAC"?"PAC":"REC"}catch(e){return "REC"}})(),MINI_I=0,MINI_EL=null,MINI_PIP=null;
-function renderMini(){const el=MINI_EL||$("mini");if(!el)return;if(DIA!==hojeIso()){DIA=hojeIso();MINI_I=0}
- const dt=new Date(DIA+"T12:00:00"),top=`<div class="mn-top"><div><b>Hoje · ${eqNome(MINI_EQ)}</b><small>${DSEMANA[dt.getDay()].replace(/^./,c=>c.toUpperCase())}, ${ddmm(DIA)}/${DIA.slice(0,4)}</small></div>
-  <div class="mn-eq" role="group" aria-label="Equipe">${["REC","PAC"].map(e=>`<button type="button" class="sg2 npe${MINI_EQ===e?" on":""}" data-mneq="${e}" aria-pressed="${MINI_EQ===e}">${eqNome(e)}</button>`).join("")}</div></div>`;
- const pe=`<div class="mn-pe">${"documentPictureInPicture" in window&&!MINI_PIP?`<button type="button" class="pb" data-mn="pip" title="Deixa esta janela sempre por cima das outras">📌 Fixar por cima</button>`:""}<button type="button" class="pb" data-mn="site">Abrir o site</button></div>`;
- if(FB&&(!FBU||DENIED)){el.innerHTML=`<div class="mn">${top}<div class="mn-vazio">${DENIED?"Esta conta não está liberada.":"Entre com a sua conta na janela do site."}</div></div>`;return}
- const sd=semanaDoDia(DIA);if(sd&&!semPronta(sd.w,true)){el.innerHTML=`<div class="mn">${top}<div class="mn-vazio">Carregando…</div>${pe}</div>`;return}
- const D=xdDados(DIA,MINI_EQ),L=D?D.sites.flatMap(([site,l])=>l.map(a=>({...a,site}))):[],n=L.length;MINI_I=n?((MINI_I%n)+n)%n:0;const a=L[MINI_I];
- let corpo;
- if(!a)corpo=`<div class="mn-vazio">${!sd||sd.d>6?"Sem programação para hoje.":"Nenhuma atividade da "+eqNome(MINI_EQ)+" com equipe escalada hoje."}</div>`;
- else{const meta=[a.r.nota&&a.r.nota!=="-"?"Nota "+a.r.nota:"",a.r.ativo&&a.r.ativo!=="-"?"Local/Ativo "+a.r.ativo:"",a.site].filter(Boolean).map(esc).join(" · "),tx=String(a.txt||"").trim();
-  corpo=`<div class="mn-card"><h4>${esc(a.r.desc||"(sem descrição)")}</h4>${meta?`<div class="mn-meta">${meta}</div>`:""}${tx?`<div class="mn-txt">${esc(tx)}</div>`:""}
-   <div class="mn-ps">${a.ps.map(p=>`<div class="mn-p${a.enc===p?" enc":""}" title="${esc(p.nome)}${p.cargo?" · "+esc(p.cargo):""}"><span class="av">${fotoPes(p)?`<img src="${fotoPes(p)}" alt="">`:PESSOA_SVG}</span><span><b>${esc(p.nome)}</b><small>${esc(p.cargo?cargoBase(p.cargo):"—")}</small></span></div>`).join("")}</div></div>
-   ${n>1?`<div class="mn-nav"><button type="button" class="pb" data-mn="ant" aria-label="Atividade anterior">◀</button><span>${MINI_I+1} de ${n}</span><button type="button" class="pb" data-mn="prox" aria-label="Próxima atividade">▶</button></div>`:""}`}
- el.innerHTML=`<div class="mn">${top}${corpo}${pe}</div>`}
-async function miniFixa(){if(!("documentPictureInPicture" in window)||MINI_PIP)return; // janela sempre visível com o mesmo card
- try{const pw=await documentPictureInPicture.requestWindow({width:420,height:520});MINI_PIP=pw;
-  [...document.styleSheets].forEach(sh=>{try{const st=pw.document.createElement("style");st.textContent=[...sh.cssRules].map(r=>r.cssText).join("\n");pw.document.head.appendChild(st)}catch(e){}});
-  pw.document.documentElement.className=document.documentElement.className;pw.document.body.className="mini";pw.document.title=document.title;
-  const el=pw.document.createElement("div");el.id="mini";pw.document.body.appendChild(el);MINI_EL=el;el.addEventListener("click",miniClick);
-  pw.addEventListener("pagehide",()=>{MINI_PIP=null;MINI_EL=null;renderMini()});renderMini();$("mini").innerHTML=`<div class="mn"><div class="mn-vazio">O card está na janela fixada por cima.</div></div>`}catch(e){aviso("Não foi possível fixar a janela por cima.")}}
-function miniClick(e){const t=e.target.closest("[data-mneq],[data-mn]");if(!t)return;
- if(t.dataset.mneq){MINI_EQ=t.dataset.mneq;MINI_I=0;try{localStorage.setItem("progsem-mini-eq",MINI_EQ)}catch(_){}}
- else if(t.dataset.mn==="ant")MINI_I--;else if(t.dataset.mn==="prox")MINI_I++;
- else if(t.dataset.mn==="site"){window.open(location.pathname,"_blank");return}else if(t.dataset.mn==="pip"){miniFixa();return}
- renderMini()}
-$("mini").addEventListener("click",miniClick);
-if(MINI)setInterval(()=>{if(DIA!==hojeIso())render();else renderMini()},60000); // vira o dia sozinho
-$("bMini").onclick=()=>{setMenu(false);const w=window.open(location.pathname+"?mini=1","npe-mini","popup,width=460,height=480");if(!w)location.href=location.pathname+"?mini=1"};
-/* Widget do Windows 11 ("Atividade de hoje", só no Edge com o site instalado como app): o site guarda neste PC, no cache "progsem-widget",
-   as atividades de hoje e dos próximos dias com a equipe escalada (LTREC/LTPAC), a partir do que já está carregado na tela (não lê nada a mais do Firebase).
-   O sw.js monta o widget a partir dessa cópia; ela se atualiza sempre que o site estiver aberto neste PC. */
-let WG_ULT="";
-function widgetSalva(){if(VIEWJSON||!("caches" in window)||(FB&&(!FBU||DENIED)))return;
- try{const dias={};
-  for(let k=0;k<7;k++){const iso=addDays(hojeIso(),k),sd=semanaDoDia(iso);if(!sd||sd.d>6||!semPronta(sd.w,true))continue;const o={};
-   ["REC","PAC"].forEach(eq=>{const D=xdDados(iso,eq);if(!D)return;o[eq]=D.sites.flatMap(([site,l])=>l.map(a=>({t:a.r.desc||"(sem descrição)",nota:a.r.nota&&a.r.nota!=="-"?a.r.nota:"",ativo:a.r.ativo&&a.r.ativo!=="-"?a.r.ativo:"",site,
-    txt:String(a.txt||"").trim().slice(0,240),ps:a.ps.map(p=>({n:p.nome,c:p.cargo?cargoBase(p.cargo):"",e:a.enc===p?1:0}))})))});
-   dias[iso]=o}
-  if(!Object.keys(dias).length)return;const js=JSON.stringify({dias,em:Date.now()});if(js===WG_ULT)return;WG_ULT=js;
-  caches.open("progsem-widget").then(c=>c.put("dados",new Response(js,{headers:{"content-type":"application/json"}}))).then(()=>{const sw=navigator.serviceWorker&&navigator.serviceWorker.controller;if(sw)sw.postMessage({t:"widget"})}).catch(()=>{})}catch(e){}}
-setTimeout(widgetSalva,8000);setInterval(widgetSalva,60000);
 if("serviceWorker" in navigator)addEventListener("load",async()=>{
  const tinha=!!navigator.serviceWorker.controller; // na primeira visita não recarrega
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(tinha)novaVersao()});
