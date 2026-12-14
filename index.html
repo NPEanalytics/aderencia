@@ -1122,6 +1122,7 @@ function renderProg(p,P){
  const w=W(),dates=DN.map((_,i)=>ddmm(addDays(w.ini,i))),N=COLS.length+DN.length+COLS2.length+4;
  const ADS=w.pages.filter(q=>q.tipo==="aderencia"),short=q=>q.nome.replace(/^ader[eê]ncia\s*/i,"")||q.nome;
  const aderCell=(s,si,r,ri)=>{
+  if(secCam(s)){const eqs=["REC","PAC"];return `<td class="adr">${eqs.map(e=>{const on=r.eq===e;return RO?(on?`<span class="tag npe">${eqNome(e)}</span>`:""):`<button type="button" class="sg2 npe${on?" on":""}" data-a="eqcam" data-v="${si}.${ri}.${e}" aria-pressed="${on}" title="Atividade do caminhão da equipe ${eqNome(e)} (aderência e exportação da diária)">${eqNome(e)}</button>`}).join("")}${RO&&!r.eq?`<span class="note">—</span>`:""}</td>`} // caminhão: escolhe a equipe (LTREC ou LTPAC)
   if(!s.extra){const ls=ADS.filter(q=>q.secoes.includes(s.nome)).map(short);return `<td class="adr"><span class="note">${esc(ls.join(", ")||"—")}</span></td>`}
   return `<td class="adr">${ADS.map(q=>{const on=r.ader===q.id;return RO?(on?`<span class="tag npe">${esc(short(q))}</span>`:""):`<button type="button" class="sg2 npe${on?" on":""}" data-a="ader" data-v="${si}.${ri}.${esc(q.id)}" aria-pressed="${on}" title="Entra na ${esc(q.nome)} como oportunidade/extra">${esc(short(q))}</button>`}).join("")}${RO&&!r.ader?`<span class="note">—</span>`:""}</td>`};
  const cnt=DN.map((_,d)=>p.secoes.reduce((n,s)=>/rotina/i.test(s.nome||"")?n:n+s.linhas.filter(r=>r.dias[d]).length,0)); // Rotina do canteiro não entra na soma
@@ -1146,7 +1147,8 @@ function gauge(v){
  return `<svg viewBox="0 0 200 110" role="img" aria-label="Aderência ${pct(v)}">${arcs}<g id="needle" style="transform-origin:100px 100px;transform:rotate(${Math.max(0,Math.min(1,v))*180}deg)"><path d="M100 96 L30 100 L100 104Z" fill="currentColor"/></g><circle cx="100" cy="100" r="7" fill="currentColor"/></svg>`}
 function itens(p,w=W()){ // atividades-dia programadas nas seções ligadas a esta aderência
  const pr=w.pages.find(q=>q.tipo==="programacao");if(!pr)return[];const out=[];
- pr.secoes.filter(s=>p.secoes.includes(s.nome)).forEach(s=>s.linhas.forEach(r=>r.dias.forEach((on,d)=>{if(on)out.push({k:r.uid+"|"+d,d,r,sec:s.nome,dt:ddmm(addDays(w.ini,d))})})));
+ const eqA=/PAC/i.test(p.nome||"")?"PAC":/REC/i.test(p.nome||"")?"REC":""; // caminhão com equipe escolhida: só na aderência dessa equipe
+ pr.secoes.filter(s=>p.secoes.includes(s.nome)).forEach(s=>s.linhas.forEach(r=>{if(eqA&&r.eq&&secCam(s)&&r.eq!==eqA)return;r.dias.forEach((on,d)=>{if(on)out.push({k:r.uid+"|"+d,d,r,sec:s.nome,dt:ddmm(addDays(w.ini,d))})})}));
  return out.sort((a,b)=>a.d-b.d||(a.r.desc>b.r.desc?1:-1))}
 function pie(vals,cols){
  const T=vals.reduce((a,b)=>a+b,0);if(!T)return `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="var(--track)"/></svg>`;
@@ -1716,6 +1718,7 @@ const A={
  delext(v){const p=pg();p.extrasItens.splice(v,1);if(Array.isArray(p.extTxtSt))p.extTxtSt.splice(v,1)},
  extxt(v){const[i,b]=v.split("~"),p=pg();if(!Array.isArray(p.extTxtSt))p.extTxtSt=[];while(p.extTxtSt.length<p.extrasItens.length)p.extTxtSt.push(1);p.extTxtSt[+i]=+b},
  xst(v){const[k,val]=v.split("~"),p=pg(),nv=val==="1";if(p.extStatus[k]===nv)delete p.extStatus[k];else p.extStatus[k]=nv},
+ eqcam(v){const[si,ri,e]=v.split("."),r=pg().secoes[si].linhas[ri];if(r.eq===e)delete r.eq;else r.eq=e},
  ader(v){const[si,ri,...id]=v.split("."),r=pg().secoes[si].linhas[ri],pid=id.join(".");if(r.ader===pid)delete r.ader;else r.ader=pid},
  seed(){const o=clone(ORIG);S.site=o.site;S.semanas=o.semanas;setCur(48)},
  newprog(){const id=uid("programacao");W().pages.push({id,nome:"Nova programação",tipo:"programacao",obs:"",secoes:[{nome:"Nova seção",linhas:[blank()]}]});return id},
@@ -2551,12 +2554,12 @@ function xdDados(DIA_=DIA,EQ=XD.eq){/* DIA_/EQ: outro dia/equipe; padrão = o qu
  const off=new Set(diaLista(w,"diariaOff",d,false)),on=new Set(diaLista(w,"diariaOn",d,false)),sites=new Map(),todos=new Map(),eqAt=new Map(); // eqAt: equipe da atividade, para quem não tem equipe no cadastro
  (pr?pr.secoes:[]).filter(secDiaria).forEach(s=>s.linhas.forEach(r=>{if(!(((r.dias&&r.dias[d])||on.has(r.uid))&&!off.has(r.uid)))return; // as mesmas atividades que a diária mostra
   const ps=(al[r.uid]||[]).map(id=>E.find(p=>p.id===id)).filter(Boolean).sort(ordPes(ordTipo(s.nome)));
-  if(EQ){const n=s.nome||"";if(s.extra||secCam(s)){if(!ps.some(p=>eqPes(p)===EQ))return} // extra: entra se alguém da equipe escolhida está nela
+  if(EQ){const n=s.nome||"";if(secCam(s)&&r.eq){if(r.eq!==EQ)return}else if(s.extra||secCam(s)){if(!ps.some(p=>eqPes(p)===EQ))return} // extra: entra se alguém da equipe escolhida está nela
    else if(!(EQ==="REC"?/REC/i:/PAC/i).test(n))return}
   if(!ps.length)return; // atividade sem nenhum efetivo escalado não aparece na exportação
   const enc=ps.find(xdEnc)||null;let k=String(r.site||"").trim()||"Sem site definido";if(/canteiro\s*externo/i.test(k))k="Pipe shop"; // canteiro externo é sempre o Pipe shop
   ps.forEach(p=>todos.set(p.id,p));
-  {const n=s.nome||"",e=/PAC/i.test(n)?"PAC":/REC/i.test(n)?"REC":(eqPes(enc||{})||(ps.map(eqPes).find(Boolean))||"");if(e)ps.forEach(p=>{if(!eqAt.has(p.id))eqAt.set(p.id,e)})}
+  {const n=s.nome||"",e=secCam(s)&&r.eq?r.eq:/PAC/i.test(n)?"PAC":/REC/i.test(n)?"REC":(eqPes(enc||{})||(ps.map(eqPes).find(Boolean))||"");if(e)ps.forEach(p=>{if(!eqAt.has(p.id))eqAt.set(p.id,e)})}
   if(!sites.has(k))sites.set(k,[]);
   sites.get(k).push({r,sec:s.nome||"",ps,enc,eq:ps.filter(p=>p!==enc),txt:tx[r.uid]||""})}));
  const fe=feriasNoDia(DIA_),au=new Set(ausDia(w,d,false)),disp=E.filter(p=>!fe.has(p.id)&&!au.has(p.id));
