@@ -667,7 +667,8 @@ footer{padding:0 16px 10px;color:var(--muted);font-size:12px;display:flex;gap:12
 .pdfp label{display:block;font-weight:600;font-size:13px;margin:10px 0 3px}
 .pdfp input[type=text],.pdfp textarea{width:100%;border:1px solid var(--line);border-radius:4px;padding:6px 8px;background:var(--bg);color:var(--ink);font:14px Barlow,sans-serif}
 .pdfp textarea{height:90px;resize:vertical}
-.exdia{margin-left:6px;font-size:11px;padding:1px 4px;max-width:150px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:inherit}
+.exdia{margin-left:6px;font-size:11px;padding:1px 8px;min-height:0}
+.dxdias{display:flex;flex-wrap:wrap;gap:6px}.dxdias label{display:inline-flex;flex-direction:row;align-items:center;gap:4px;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer;background:var(--card)}.dxdias label:has(input:checked){border-color:var(--navy,#324587);background:rgba(50,69,135,.1);font-weight:600}
 .xbt{display:inline-flex;gap:0;margin-left:4px;vertical-align:middle}.xbt .sg2{padding:0 8px;min-height:22px;font-size:11px}
 .lst li.xok{background:color-mix(in srgb,var(--green) 9%,transparent)}.lst li.xno{background:color-mix(in srgb,var(--red) 7%,transparent);color:var(--muted)}.lst li.xno b{text-decoration:line-through}
 .dts{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px;align-items:center}
@@ -943,6 +944,7 @@ td.sabc{width:30px!important;background:var(--track)!important}td.sabc i{display
  <div class="pecampos dx"><label style="grid-column:1/-1">Descrição da atividade<input id="dxDesc" type="text" maxlength="200" autocomplete="off"></label>
   <label>Nota<input id="dxNota2" type="text" maxlength="40" autocomplete="off"></label><label>Local/Ativo<input id="dxAtivo" type="text" maxlength="80" autocomplete="off"></label>
   <label>Site<input id="dxSite" type="text" maxlength="60" autocomplete="off"></label><label>Liderança<input id="dxLider" type="text" maxlength="60" autocomplete="off"></label>
+  <div id="dxDiasL" style="grid-column:1/-1"><span class="dxlab">Dias (marque um ou mais)</span><div id="dxDias" class="dxdias" role="group" aria-label="Dias"></div></div>
   <div id="dxAderL" style="grid-column:1/-1"><span class="dxlab">Equipe (entra na aderência)</span><div id="dxAder" class="dxeq" role="group" aria-label="Equipe"></div></div></div>
  <div class="msg" id="dxMsg"></div>
  <div class="row"><button class="pb" data-close type="button">Cancelar</button><button class="pb pri" id="dxOk" type="button">Adicionar</button></div>
@@ -1651,7 +1653,7 @@ function renderAder(p,P){
    <section class="card lst" data-fit><h3><span>Atividades executadas</span><span>${exN}</span></h3><div class="scr">${ex.length?`<ol>${grp(ex).map(g=>{const u=g.r.uid||g.r.desc||"",o=(p.exObs||{})[u]||""; // observação opcional da atividade executada
     return `<li>${gname(g)}<div class="dts">${g.its.map(i=>`<span class="dt">${esc(i.dt)}</span>`).join("")}${RO?"":`<button type="button" class="exob" data-exob="${esc(u)}" title="${o?"Editar observação":"Adicionar observação (opcional)"}">${o?"✎":"+"}</button>`}</div>${EXO===u&&!RO?`<textarea class="mot exot" data-exo="${esc(u)}" rows="2" placeholder="Observação (opcional)">${esc(o)}</textarea>`:o?`<div class="exot">${esc(o)}</div>`:""}</li>`}).join("")}</ol>`:`<p class="empty">Nenhuma ainda.</p>`}</div></section>
    <section class="card lst" data-fit><h3><span>Atividades não executadas</span><span class="rc"><span class="tag npe">NPE ${npe}</span><span class="tag vale">Vale ${vale}</span></span></h3><div class="scr">${nx.length?`<ol>${grp(nx).map(g=>`<li>${gname(g)}${g.its.map(i=>{const s=st(i.k);return `<div class="dl"><span class="dt">${esc(i.dt)}</span>${s.resp?`<span class="tag ${s.resp==="NPE"?"npe":"vale"}">${s.resp==="NPE"?"NPE":"Vale"}</span>`:`<span class="tag">sem responsável</span>`}<span class="mtx">${esc(s.motivo||"Motivo não informado")}</span></div>`}).join("")}</li>`).join("")}</ol>`:`<p class="empty">Nenhuma.</p>`}</div></section>
-   <section class="card lst" data-fit><h3><span>Oportunidades / Extra</span><span>${xPend?`<span class="pendb" title="Oportunidades sem resposta">${xPend} sem resposta</span> `:""}${extN}${RO?"":` <button class="lnk" type="button" data-a="addext">+ Extra</button>`}</span></h3><div class="scr">${XA.length||p.extrasItens.length?`<ol>${grp(XA).map(g=>`<li>${gname(g)} ${x("delextr",[...new Set(g.its.map(i=>i.r.uid))].join(","),"Excluir extra (sai da programação semanal e da diária)")}${g.its.map(i=>`<div class="dl ${xs(i)===true?"xok":xs(i)===false?"xno":""}"><span class="dt">${esc(i.dt)}</span>${RO?(xs(i)===true?`<span class="tag sim">Executada</span>`:xs(i)===false?`<span class="tag nao">Não executada</span>`:`<span class="tag">pendente</span>`):`<span class="xbt">${btnX(i.k,1,"Sim",xs(i)===true,"sim")}${btnX(i.k,0,"Não",xs(i)===false,"nao")}</span>`}</div>`).join("")}</li>`).join("")}${p.extrasItens.map((_,ii)=>`<li><span data-p="${P}.extrasItens.${ii}"${RO?"":ce}>${esc(p.extrasItens[ii])}</span> ${x("delext",ii,"Remover extra")}${(ok=>`<div class="dl ${ok?"xok":"xno"}">${RO?(ok?`<span class="tag sim">Executada</span>`:`<span class="tag nao">Não executada</span>`):`<span class="xbt"><button type="button" class="sg2 sim${ok?" on":""}" data-a="extxt" data-v="${ii}~1" aria-pressed="${ok}">Sim</button><button type="button" class="sg2 nao${ok?"":" on"}" data-a="extxt" data-v="${ii}~0" aria-pressed="${!ok}">Não</button></span><select class="exdia" data-exdia="${ii}" title="Leva esta extra para a programação diária do dia escolhido (seção Oportunidades/Extra), já marcada como executada" aria-label="Levar para a programação diária"><option value="">Levar p/ diária…</option>${DN.map((n,d)=>`<option value="${d}">${n} ${ddmm(addDays(W().ini,d))}</option>`).join("")}</select>`}</div>`)(extTxtOk(p,ii))}</li>`).join("")}</ol>`:`<p class="empty">Nenhuma.</p>`}</div></section>
+   <section class="card lst" data-fit><h3><span>Oportunidades / Extra</span><span>${xPend?`<span class="pendb" title="Oportunidades sem resposta">${xPend} sem resposta</span> `:""}${extN}${RO?"":` <button class="lnk" type="button" data-a="addext">+ Extra</button>`}</span></h3><div class="scr">${XA.length||p.extrasItens.length?`<ol>${grp(XA).map(g=>`<li>${gname(g)} ${x("delextr",[...new Set(g.its.map(i=>i.r.uid))].join(","),"Excluir extra (sai da programação semanal e da diária)")}${g.its.map(i=>`<div class="dl ${xs(i)===true?"xok":xs(i)===false?"xno":""}"><span class="dt">${esc(i.dt)}</span>${RO?(xs(i)===true?`<span class="tag sim">Executada</span>`:xs(i)===false?`<span class="tag nao">Não executada</span>`:`<span class="tag">pendente</span>`):`<span class="xbt">${btnX(i.k,1,"Sim",xs(i)===true,"sim")}${btnX(i.k,0,"Não",xs(i)===false,"nao")}</span>`}</div>`).join("")}</li>`).join("")}${p.extrasItens.map((_,ii)=>`<li><span data-p="${P}.extrasItens.${ii}"${RO?"":ce}>${esc(p.extrasItens[ii])}</span> ${x("delext",ii,"Remover extra")}${(ok=>`<div class="dl ${ok?"xok":"xno"}">${RO?(ok?`<span class="tag sim">Executada</span>`:`<span class="tag nao">Não executada</span>`):`<span class="xbt"><button type="button" class="sg2 sim${ok?" on":""}" data-a="extxt" data-v="${ii}~1" aria-pressed="${ok}">Sim</button><button type="button" class="sg2 nao${ok?"":" on"}" data-a="extxt" data-v="${ii}~0" aria-pressed="${!ok}">Não</button></span><button type="button" class="pb exdia" data-exdia="${ii}" title="Leva esta extra para a programação diária (seção Oportunidades/Extra) nos dias marcados, com a resposta Sim/Não">Levar p/ diária…</button>`}</div>`)(extTxtOk(p,ii))}</li>`).join("")}</ol>`:`<p class="empty">Nenhuma.</p>`}</div></section>
   </div></div>`}
 
 /* Em telas largas: reduz fonte e espaçamento até a planilha caber sem rolagem */
@@ -1739,9 +1741,7 @@ document.addEventListener("focusout",e=>{const t=e.target;if(!t.dataset||t.datas
  if(v!==o){snap();if(!p.exObs)p.exObs={};if(v)p.exObs[u]=v;else delete p.exObs[u];save()}setTimeout(rerender,0)});
 document.addEventListener("change",e=>{const t=e.target;
  if(t.dataset.sec!==undefined){snap();const p=pg(),n=t.dataset.sec;p.secoes=t.checked?[...new Set([...p.secoes,n])]:p.secoes.filter(x=>x!==n);save();render();return}
- if(t.dataset.exdia!==undefined){const d=+t.value,ii=+t.dataset.exdia,p=pg(),desc=(p.extrasItens[ii]||"").trim();t.value="";if(isNaN(d)||!desc)return; // extra em texto → abre a janela da extra do dia para completar nota, site etc.
-  DXA={pid:p.id,ii,d,ini:W().ini,txt:p.extrasItens[ii]};["dxNota2","dxAtivo","dxSite","dxLider"].forEach(i=>$(i).value="");$("dxDesc").value=desc;$("dxMsg").textContent="";
-  $("dxTit").textContent="Levar extra para a diária · "+DN[d]+" "+ddmm(addDays(DXA.ini,d));$("dxOk").textContent="Levar para a diária";$("dxAderL").hidden=true;open("pDExtra");$("dxNota2").focus();return}
+
  if(t.dataset.mot){const p=pg(),k=t.dataset.mot,v=t.value.trim(),s=p.status[k]||(p.status[k]={});if((s.motivo||"")===v)return;snap();s.motivo=v;save();rerender();return}
  if(!t.dataset.chk)return;
  const sc=document.querySelector(".sheet")?.scrollTop||0;
@@ -2523,7 +2523,7 @@ function tirar(id,uid){const sd=semanaDoDia(DIA);if(!sd||RO)return;const al=aloc
   if(t.id==="dAddP"){abrePessoa(null);return}
   const ta=t.closest("[data-tiraatv]");if(ta){tiraDaDiaria(ta.dataset.tiraatv);return}
   if(t.id==="dAddE"){listaExist();open("pDExist");return}
-  if(t.id==="dAddX"){DXA=null;$("dxTit").textContent="Atividade extra do dia";$("dxOk").textContent="Adicionar";dxAderOpc();["dxDesc","dxNota2","dxAtivo","dxSite","dxLider"].forEach(i=>$(i).value="");$("dxMsg").textContent="";open("pDExtra");$("dxDesc").focus();return}});
+  if(t.id==="dAddX"){DXA=null;$("dxTit").textContent="Atividade extra";$("dxOk").textContent="Adicionar";dxAderOpc();{const sd=semanaDoDia(DIA);if(sd&&sd.d<=6)dxDiasOpc(sd.w.ini,[sd.d]);else $("dxDiasL").hidden=true}["dxDesc","dxNota2","dxAtivo","dxSite","dxLider"].forEach(i=>$(i).value="");$("dxMsg").textContent="";open("pDExtra");$("dxDesc").focus();return}});
  let txSnap=null;
  el.addEventListener("focusin",e=>{if(e.target.dataset&&e.target.dataset.dtx!==undefined&&txSnap!==e.target){txSnap=e.target;snap()}}); // um "desfazer" por campo
  el.addEventListener("input",e=>{if(e.target.id==="dBusca"){DBUSCA=e.target.value;const c=e.target.selectionStart;renderDiaria();const i=$("dBusca");if(i){i.focus();try{i.setSelectionRange(c,c)}catch(_){}}return}});
@@ -3006,17 +3006,26 @@ function dxAderOpc(){const sd=semanaDoDia(DIA),ads=sd?sd.w.pages.filter(q=>q.tip
  $("dxAder").innerHTML=ads.map(q=>`<button type="button" class="sg2 npe" data-dxad="${esc(q.id)}" aria-pressed="false">${esc(short(q))}</button>`).join("");$("dxAderL").hidden=!ads.length}
 $("dxAder").addEventListener("click",e=>{const b=e.target.closest("[data-dxad]");if(!b)return;$("dxAder").dataset.v=b.dataset.dxad;
  $("dxAder").querySelectorAll("[data-dxad]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});$("dxMsg").textContent=""});
-let DXA=null; // extra em texto da aderência sendo levada para a diária: {pid,ii,d,ini,txt}
+let DXA=null; // extra em texto da aderência sendo levada para a diária: {pid,ii,ini,txt}
+function dxDiasOpc(ini,marca){$("dxDias").innerHTML=DN.map((n,d)=>`<label><input type="checkbox" value="${d}"${marca.includes(d)?" checked":""}> ${n} ${ddmm(addDays(ini,d))}</label>`).join("");$("dxDiasL").hidden=false}
+$("dxDias").addEventListener("change",()=>{$("dxMsg").textContent=""});
+const dxDiasSel=()=>[...$("dxDias").querySelectorAll("input:checked")].map(c=>+c.value);
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-exdia]");if(!t||RO)return; // extra em texto → janela da extra para completar nota, site e marcar os dias
+ const ii=+t.dataset.exdia,p=pg(),desc=(p.extrasItens[ii]||"").trim();if(!desc)return;
+ DXA={pid:p.id,ii,ini:W().ini,txt:p.extrasItens[ii]};["dxNota2","dxAtivo","dxSite","dxLider"].forEach(i=>$(i).value="");$("dxDesc").value=desc;$("dxMsg").textContent="";
+ dxDiasOpc(DXA.ini,[]);$("dxTit").textContent="Levar extra para a diária";$("dxOk").textContent="Levar para a diária";$("dxAderL").hidden=true;open("pDExtra");$("dxNota2").focus()});
 $("dxOk").onclick=()=>{const desc=$("dxDesc").value.trim();if(!desc){$("dxMsg").textContent="Escreva a descrição da atividade.";$("dxDesc").focus();return}
- const A=DXA,sd=A?{w:W(),d:A.d}:semanaDoDia(DIA);if(A){const p=sd.w.ini===A.ini&&sd.w.pages.find(q=>q.id===A.pid),ii=p?(p.extrasItens[A.ii]===A.txt?A.ii:p.extrasItens.indexOf(A.txt)):-1;if(ii<0){DXA=null;close();aviso("Essa extra mudou enquanto a janela estava aberta. Tente de novo.");return}A.p=p;A.ii=ii}if(!sd||sd.d>6){$("dxMsg").textContent="Este dia não pertence a uma semana cadastrada.";return}
+ const A=DXA,sd=A?{w:W(),d:0}:semanaDoDia(DIA);if(A){const p=sd.w.ini===A.ini&&sd.w.pages.find(q=>q.id===A.pid),ii=p?(p.extrasItens[A.ii]===A.txt?A.ii:p.extrasItens.indexOf(A.txt)):-1;if(ii<0){DXA=null;close();aviso("Essa extra mudou enquanto a janela estava aberta. Tente de novo.");return}A.p=p;A.ii=ii}if(!sd||sd.d>6){$("dxMsg").textContent="Este dia não pertence a uma semana cadastrada.";return}
+ const dias=$("dxDiasL").hidden?[sd.d]:dxDiasSel();if(!dias.length){$("dxMsg").textContent="Marque pelo menos um dia.";return}
  if(!A&&$("dxAder").children.length&&!$("dxAder").dataset.v){$("dxMsg").textContent="Escolha a equipe: "+[...$("dxAder").children].map(b=>b.textContent).join(" ou ")+".";return}
  snap();const pr=sd.w.pages.find(q=>q.tipo==="programacao");if(!pr){$("dxMsg").textContent="A semana não tem página de programação.";return}
  let s=pr.secoes.find(x=>x.extra||/oportunidade|extra/i.test(x.nome));if(!s){s={nome:"Oportunidades/Extra",linhas:[],extra:true};pr.secoes.push(s)}
- const r=novaLinha();r.desc=desc;r.nota=$("dxNota2").value.trim();r.ativo=$("dxAtivo").value.trim();r.site=$("dxSite").value.trim();r.lider=$("dxLider").value.trim();r.dias[sd.d]=1;
- if(A){const p=A.p,ok=extTxtOk(p,A.ii);r.ader=p.id;p.extStatus[r.uid+"|"+sd.d]=ok;p.extrasItens.splice(A.ii,1);if(Array.isArray(p.extTxtSt))p.extTxtSt.splice(A.ii,1);DXA=null;
-  s.linhas.push(r);norm(sd.w);close();save();render();aviso("Extra levada para a programação diária de "+DN[sd.d]+" "+ddmm(addDays(sd.w.ini,sd.d))+" ("+s.nome+"), "+(ok?"marcada como executada":"marcada como não executada")+".");return}
+ const r=novaLinha();r.desc=desc;r.nota=$("dxNota2").value.trim();r.ativo=$("dxAtivo").value.trim();r.site=$("dxSite").value.trim();r.lider=$("dxLider").value.trim();dias.forEach(d=>r.dias[d]=1);
+ const dtx=dias.map(d=>DN[d]+" "+ddmm(addDays(sd.w.ini,d))).join(", ");
+ if(A){const p=A.p,ok=extTxtOk(p,A.ii);r.ader=p.id;dias.forEach(d=>p.extStatus[r.uid+"|"+d]=ok);p.extrasItens.splice(A.ii,1);if(Array.isArray(p.extTxtSt))p.extTxtSt.splice(A.ii,1);DXA=null;
+  s.linhas.push(r);norm(sd.w);close();save();render();aviso("Extra levada para a programação diária de "+dtx+" ("+s.nome+"), "+(ok?"marcada como executada":"marcada como não executada")+".");return}
  const ad=sd.w.pages.find(q=>q.tipo==="aderencia"&&q.id===$("dxAder").dataset.v);if(ad)r.ader=ad.id;
- s.linhas.push(r);norm(sd.w);close();save();render();aviso("Atividade extra adicionada em "+s.nome+" ("+ddmm(DIA)+")"+(ad?" e na "+ad.nome:"")+".")};
+ s.linhas.push(r);norm(sd.w);close();save();render();aviso("Atividade extra adicionada em "+s.nome+" ("+dtx+")"+(ad?" e na "+ad.nome:"")+".")};
 /* menu lateral: Programação diária, semanal (a de sempre) e mensal (em construção) */
 let VIEW="home";try{const v=sessionStorage.getItem("progsem-view");if(v==="diaria"||v==="mensal"||v==="semanal")VIEW=v}catch(e){} // ao abrir o site: Início; ao recarregar a aba: fica onde estava
 /* ---------- Início: quadro de post-its (só planejadores; config/postits) e números do dia ---------- */
