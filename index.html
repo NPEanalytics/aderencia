@@ -712,7 +712,7 @@ td.fprog .fdel{display:none}td.fprog .fw:hover .fdel{display:flex}
 .eih label{display:flex;flex:none;gap:4px;align-items:center;font-size:12px;color:var(--muted);white-space:nowrap}.eih input{width:16px;height:16px;flex:none}.eih input{accent-color:var(--teal)}
 .eif{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0}.eif .fth{width:40px;height:40px}.eif .fadd{height:40px}
 .eis{display:flex;flex-wrap:wrap;gap:4px}.eis .sg2{margin:0}.elay{display:flex;gap:4px;margin:4px 0}.elay button{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:3px 4px;cursor:pointer;line-height:0;color:var(--muted)}.elay button.on{border-color:var(--accent,#2b3a8c);color:var(--accent,#2b3a8c);box-shadow:0 0 0 1px var(--accent,#2b3a8c)}.elay svg path{fill:currentColor}
-.sg2.st-ok.on{background:#1e9e5a;border-color:#1e9e5a;color:#fff}.sg2.st-and.on{background:#2c7bb8;border-color:#2c7bb8;color:#fff}.sg2.st-fab.on{background:#e9a912;border-color:#e9a912;color:#1e212e}
+.sg2.st-ok.on{background:#1e9e5a;border-color:#1e9e5a;color:#fff}.sg2.st-and.on{background:#2c7bb8;border-color:#2c7bb8;color:#fff}.sg2.st-fab.on{background:#e9a912;border-color:#e9a912;color:#1e212e}.sg2.st-agu.on{background:#d62f2f;border-color:#d62f2f;color:#fff}.sg2.st-ni.on{background:#6b7a80;border-color:#6b7a80;color:#fff}
 @media(max-width:900px){.expb{grid-template-columns:1fr;grid-template-rows:auto auto}.expc{height:auto;max-height:calc(100dvh - 20px)!important;overflow:auto!important}.expl{max-height:none}}
 .fw{position:relative;display:inline-block;vertical-align:middle;margin-right:5px}.fw .fth{margin:0}
 .fdel{position:absolute;top:-6px;right:-6px;width:17px;height:17px;border-radius:50%;border:1.5px solid var(--card);background:var(--red);color:#fff;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;line-height:0;z-index:1}
@@ -1338,7 +1338,7 @@ document.addEventListener("change",async e=>{const t=e.target;if(!t.dataset||t.d
 document.addEventListener("click",e=>{const b=e.target.closest("[data-foto-ver]");if(b)verFoto(b.dataset.fotoVer)});
 /* ---------- Exportação da aderência em PDF (canvas, no estilo do Report de Check) ---------- */
 let EXPON=false,EXP=null,expT=null;const IMGC={};
-const EST={ok:["Concluído","#178a4c","#1e9e5a"],and:["Em andamento","#2c7bb8","#2c7bb8"],fab:["Fabricando","#b86e00","#e9a912"]};
+const EST={ok:["Concluído","#178a4c","#1e9e5a"],and:["Em andamento","#2c7bb8","#2c7bb8"],fab:["Fabricando","#b86e00","#e9a912"],agu:["Aguardando","#c42828","#d62f2f"],ni:["Não iniciado","#5f6f75","#6b7a80"]};
 const gKey=r=>(r.desc||"").trim().toUpperCase()+"|"+(r.nota||"").trim();
 function modeloExp(p){
  const st=k=>p.status[k]||{},xs=k=>p.extStatus[k],w=W();
@@ -1349,7 +1349,7 @@ function modeloExp(p){
   const e=p.exp[x.g]||{};x.st=EST[e.st]?e.st:"";x.off=!!e.off;x.lay=e.lay||""});
  const exN=L.filter(i=>st(i.k).feito===true).length,prog=L.length,xDone=XA.filter(i=>xs(i.k)===true).length,v=prog?exN/prog:0;
  let a=0;const Z=ZONES(),lv=Z.find(z=>(a+=z[1])>Math.round(v*1000)/1000+1e-9)||Z[3]; // limite pertence à faixa de cima: 40% Ruim, 70% Médio, 90% Bom
- const on=G.filter(x=>!x.off),cont={ok:0,and:0,fab:0};on.forEach(x=>{if(x.st)cont[x.st]++});
+ const on=G.filter(x=>!x.off),cont={ok:0,and:0,fab:0,agu:0,ni:0};on.forEach(x=>{if(x.st)cont[x.st]++});
  return {p,w,G,on,prog,exN,naoN:prog-exN,extN:xDone+extTxtN(p),v,lv,cont,nome:p.nome.replace(/^ader[eê]ncia\s*/i,"")||p.nome}}
 function expLista(){
  const M=EXP=modeloExp(pg());let n=0;
