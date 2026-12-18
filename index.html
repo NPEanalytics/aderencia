@@ -1342,7 +1342,7 @@ const EST={ok:["Concluído","#178a4c","#1e9e5a"],and:["Em andamento","#2c7bb8","
 const gKey=r=>(r.desc||"").trim().toUpperCase()+"|"+(r.nota||"").trim();
 function modeloExp(p){
  const st=k=>p.status[k]||{},xs=k=>p.extStatus[k],w=W();
- const junta=(arr,tipo)=>{const m=new Map();arr.forEach(i=>{const g=gKey(i.r);if(!m.has(g))m.set(g,{g,tipo,r:i.r,its:[]});m.get(g).its.push(i)});return[...m.values()]};
+ const junta=(arr,tipo)=>{const m=new Map();arr.forEach(i=>{const g=(tipo==="extra"?"x|":"")+gKey(i.r);if(!m.has(g))m.set(g,{g,tipo,r:i.r,its:[]});m.get(g).its.push(i)});return[...m.values()]};
  const L=itens(p),XA=extrasAuto(p),G=[...junta(L,"prog"),...junta(XA,"extra")];
  G.forEach(x=>{x.dias=[...new Set(x.its.map(i=>i.dt))];x.fotos=x.its.flatMap(i=>FOTOS[p.id+"|"+i.k]||[]).sort((a,b)=>a.em-b.em);if(!x.fotos.length&&x.its.length)x.fotos=fotosIguais(x.its[0].k);
   x.exec=x.its.filter(i=>x.tipo==="prog"?st(i.k).feito===true:xs(i.k)===true).length;x.nao=x.its.filter(i=>x.tipo==="prog"?st(i.k).feito===false:xs(i.k)===false).length;x.tot=x.its.length;
